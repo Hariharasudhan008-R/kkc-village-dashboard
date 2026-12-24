@@ -133,7 +133,7 @@ async function sendViaFormSubmit(fetchImpl, targetEmail, originUrl, { name, phon
   const payload = await readJson(res);
   const msg = String(payload?.message || "");
   if (/<!doctype html|<html|just a moment|cloudflare/i.test(msg)) {
-    const err = new Error("FormSubmit blocked the request with an anti-bot challenge. Configure WEB3FORMS_ACCESS_KEY or RESEND_API_KEY in Vercel.");
+    const err = new Error("Direct email service is temporarily unavailable. Please try again shortly.");
     err.code = "delivery_unavailable";
     throw err;
   }
