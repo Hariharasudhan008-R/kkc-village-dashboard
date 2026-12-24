@@ -673,12 +673,14 @@
   langSelect.addEventListener("change", (e) => window.applyLanguage(e.target.value));
 
   // Feedback Form (Sends to Admin Email via FormSubmit + mailto fallback + local backup)
-  document.getElementById("feedbackForm").addEventListener("submit", async (e) => {
+  const feedbackFormEl = document.getElementById("feedbackForm");
+  feedbackFormEl.addEventListener("submit", async (e) => {
     e.preventDefault();
     const t = window.t || ((k) => k);
     const statusEl = document.getElementById("fbStatus");
     const fallbackWrap = document.getElementById("fbFallbackWrap");
     const submitBtn = document.getElementById("fbSubmitBtn");
+    const defaultBtnText = submitBtn.textContent;
 
     const name = document.getElementById("fbName").value.trim().slice(0, 80);
     const phone = document.getElementById("fbPhone").value.trim().slice(0, 20);
@@ -692,15 +694,14 @@
       return;
     }
 
-    // Client-side rate limit (30 seconds cooldown between submissions)
+    // Short client-side rate limit (5 seconds cooldown between successful submissions)
     const lastSent = Number(localStorage.getItem("kk_fb_last_sent") || 0);
-    const waitMs = 30000 - (Date.now() - lastSent);
+    const waitMs = 5000 - (Date.now() - lastSent);
     if (waitMs > 0) {
       statusEl.className = "error-text";
       statusEl.textContent = `Please wait ${Math.ceil(waitMs / 1000)}s before sending another message.`;
       return;
     }
-    localStorage.setItem("kk_fb_last_sent", String(Date.now()));
 
     // Save local backup copy (capped to latest 50 entries)
     let list = [];
@@ -735,12 +736,18 @@
     const canFetch = window.location.protocol === "http:" || window.location.protocol === "https:";
     if (canFetch) {
       submitBtn.disabled = true;
+      submitBtn.textContent = t("fbSending") || "Sending...";
       statusEl.className = "success-text";
       statusEl.textContent = t("fbSending");
+
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      const timeoutId = controller ? window.setTimeout(() => controller.abort(), 7000) : 0;
 
       try {
         const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(targetEmail)}`, {
           method: "POST",
+          keepalive: true,
+          signal: controller ? controller.signal : undefined,
           headers: {
             "Content-Type": "application/json",
             Accept: "application/json"
@@ -750,8 +757,7 @@
             phone: phone || "Not provided",
             message,
             submittedAt: dateStr,
-            _subject: `Karuppukurichi Feedback from ${name}`,
-            _template: "table"
+            _subject: `Karuppukurichi Feedback from ${name}`
           })
         });
 
@@ -760,17 +766,21 @@
           throw new Error(payload.message || "Email delivery failed");
         }
 
+        localStorage.setItem("kk_fb_last_sent", String(Date.now()));
         statusEl.className = "success-text";
         statusEl.textContent = t("fbSentEmail");
         e.target.reset();
-        submitBtn.disabled = false;
         return;
       } catch {
+        // Fall through to fast mailto fallback
+      } finally {
+        if (timeoutId) window.clearTimeout(timeoutId);
         submitBtn.disabled = false;
+        submitBtn.textContent = defaultBtnText;
       }
     }
 
-    // Fallback when opened via file:// or if direct API delivery fails
+    // Fallback when opened via file:// or if direct API delivery fails/times out
     statusEl.className = "error-text";
     statusEl.textContent = t("fbMailtoFallback");
     const link = document.createElement("a");
