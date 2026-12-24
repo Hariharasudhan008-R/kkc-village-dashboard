@@ -1,0 +1,153 @@
+(function () {
+  const SESSION_KEY = "kk_supabase_session";
+  let configPromise;
+
+  function getConfig() {
+    if (!configPromise) {
+      configPromise = fetch("/api/config", { cache: "no-store" }).then(async (response) => {
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(payload.error || `Configuration request failed (${response.status}).`);
+        }
+        if (!payload.supabaseUrl || !payload.publishableKey) {
+          throw new Error("Supabase configuration is incomplete.");
+        }
+        return payload;
+      }).catch((error) => {
+        configPromise = null;
+        throw error;
+      });
+    }
+    return configPromise;
+  }
+
+  async function request(path, options = {}, accessToken = "") {
+    const config = await getConfig();
+    const response = await fetch(`${config.supabaseUrl}${path}`, {
+      ...options,
+      headers: {
+        apikey: config.publishableKey,
+        Authorization: `Bearer ${accessToken || config.publishableKey}`,
+        ...(options.headers || {})
+      }
+    });
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) {
+      const error = new Error(payload?.message || payload?.msg || payload?.error_description || `Supabase request failed (${response.status}).`);
+      error.status = response.status;
+      error.code = payload?.code || payload?.error_code || "";
+      throw error;
+    }
+    return payload;
+  }
+
+  function readSession() {
+    try {
+      const session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+      return session && session.access_token && session.refresh_token ? session : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function storeSession(session) {
+    const stored = {
+      access_token: session.access_token,
+      refresh_token: session.refresh_token,
+      expires_at: Date.now() + Number(session.expires_in || 3600) * 1000,
+      user: session.user
+    };
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(stored));
+    return stored;
+  }
+
+  async function getSession() {
+    const session = readSession();
+    if (!session) return null;
+    if (session.expires_at > Date.now() + 60000) return session;
+
+    try {
+      const refreshed = await request("/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: session.refresh_token })
+      });
+      return storeSession(refreshed);
+    } catch (error) {
+      sessionStorage.removeItem(SESSION_KEY);
+      throw error;
+    }
+  }
+
+  async function signIn(email, password) {
+    const result = await request("/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    return storeSession(result);
+  }
+
+  async function signOut() {
+    const session = readSession();
+    sessionStorage.removeItem(SESSION_KEY);
+    try {
+      if (session) {
+        await request("/auth/v1/logout?scope=local", { method: "POST" }, session.access_token);
+      }
+    } catch (error) {
+      error.localSessionCleared = true;
+      throw error;
+    }
+  }
+
+  async function isAdmin(session) {
+    return request("/rest/v1/rpc/is_site_admin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}"
+    }, session.access_token);
+  }
+
+  async function getContent(session) {
+    const rows = await request("/rest/v1/site_content?id=eq.site&select=content,updated_at", {}, session?.access_token || "");
+    return Array.isArray(rows) ? rows[0] || null : null;
+  }
+
+  async function saveContent(content, expectedUpdatedAt, changedFields, session) {
+    const result = await request("/rest/v1/rpc/update_site_content", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        p_content: content,
+        p_expected_updated_at: expectedUpdatedAt,
+        p_changed_fields: changedFields
+      })
+    }, session.access_token);
+    return Array.isArray(result) ? result[0] : result;
+  }
+
+  async function changePassword(password, session) {
+    return request("/auth/v1/user", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password })
+    }, session.access_token);
+  }
+
+  async function getAudit(session) {
+    return request("/rest/v1/site_content_audit?select=id,updated_at,changed_fields,editor_id&order=updated_at.desc&limit=25", {}, session.access_token);
+  }
+
+  window.VillageContent = {
+    getConfig,
+    getSession,
+    signIn,
+    signOut,
+    isAdmin,
+    getContent,
+    saveContent,
+    changePassword,
+    getAudit
+  };
+})();

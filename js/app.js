@@ -1,0 +1,787 @@
+(function () {
+  const DEFAULT_ANNOUNCEMENT = window.VILLAGE_DATA?.announcement || "";
+  const DEFAULT_BUS_NOTE = window.VILLAGE_DATA?.busStandNote || "";
+  const DEFAULT_MAP_URL =
+    window.VILLAGE_DATA?.busMapUrl ||
+    "https://www.google.com/maps/search/Karuppukurichi+Pudukkottai+Tamil+Nadu";
+  const DEFAULT_POOVALUR_BUS_NOTE = window.VILLAGE_DATA?.poovalurBusStandNote || "";
+  const DEFAULT_POOVALUR_MAP_URL =
+    window.VILLAGE_DATA?.poovalurBusMapUrl ||
+    "https://www.google.com/maps/search/Poovalur+Bus+Stop+Pudukkottai+Tamil+Nadu";
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeHttpUrl(url, fallback) {
+    if (!url) return fallback;
+    try {
+      const parsed = new URL(url, window.location.href);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        return parsed.href;
+      }
+    } catch {
+      return fallback;
+    }
+    return fallback;
+  }
+
+  function safeMediaSrc(src) {
+    if (!src) return "";
+    const trimmed = String(src).trim();
+    if (/^(javascript|vbscript|data|file):/i.test(trimmed)) return "";
+    if (/^(images\/|videos\/|\.\/|\.\.\/)/i.test(trimmed)) {
+      return trimmed;
+    }
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        return parsed.href;
+      }
+    } catch {
+      return "";
+    }
+    return "";
+  }
+
+  function getYouTubeEmbedUrl(url) {
+    try {
+      const parsed = new URL(url);
+      const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+      let videoId = "";
+      if (host === "youtu.be") {
+        videoId = parsed.pathname.slice(1).split("/")[0];
+      } else if (host === "youtube.com" || host === "m.youtube.com") {
+        if (parsed.pathname === "/watch") {
+          videoId = parsed.searchParams.get("v") || "";
+        } else if (parsed.pathname.startsWith("/shorts/") || parsed.pathname.startsWith("/embed/")) {
+          videoId = parsed.pathname.split("/")[2] || "";
+        }
+      }
+      if (/^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) {
+        return `https://www.youtube-nocookie.com/embed/${videoId}`;
+      }
+    } catch {
+      return "";
+    }
+    return "";
+  }
+
+  function getActiveData() {
+    const base = window.VILLAGE_DATA;
+    // Hosted dashboards display the published file for every visitor. Local
+    // drafts remain available in the admin panel and when opening a file.
+    if (/^https?:$/.test(location.protocol)) return base;
+    const saved = localStorage.getItem("kk_weekly_data");
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+
+        // Published village-data.js is newer than this browser's local copy: show the live data
+        const baseStamp = base.savedAt || base.lastUpdated || "";
+        const localStamp = parsed.savedAt || "";
+        if (baseStamp && localStamp && baseStamp > localStamp) {
+          return base;
+        }
+
+        return {
+          ...base,
+          ...parsed,
+          images: {
+            ...(base.images || {}),
+            ...(parsed.images || {})
+          },
+          water: {
+            ...(base.water || {}),
+            ...(parsed.water || {}),
+            slots: Array.isArray(parsed.water?.slots) ? parsed.water.slots : base.water?.slots || []
+          },
+          location: {
+            ...(base.location || {}),
+            ...(parsed.location || {})
+          },
+          postOffice: {
+            ...(base.postOffice || {}),
+            ...(parsed.postOffice || {})
+          },
+          buses: Array.isArray(parsed.buses) ? parsed.buses : base.buses,
+          poovalurBuses: Array.isArray(parsed.poovalurBuses) ? parsed.poovalurBuses : base.poovalurBuses || [],
+          highlights: Array.isArray(parsed.highlights) ? parsed.highlights : base.highlights,
+          sos: Array.isArray(parsed.sos) ? parsed.sos : base.sos,
+          events: Array.isArray(parsed.events) ? parsed.events : base.events || [],
+          villageImages: Array.isArray(parsed.villageImages) ? parsed.villageImages : base.villageImages || [],
+          villageVideos: Array.isArray(parsed.villageVideos) ? parsed.villageVideos : base.villageVideos || [],
+          news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
+          services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
+          adminConfig: {
+            feedbackEmail: parsed.adminConfig?.feedbackEmail || base.adminConfig?.feedbackEmail || ""
+          }
+        };
+      } catch {
+        return base;
+      }
+    }
+    return base;
+  }
+
+  function renderDashboard() {
+    const data = getActiveData();
+    const t = window.t || ((k) => k);
+
+    // 1st Photo (Road Board), 2nd Photo (Bus Stand), Village Address Photo & Post Office Photo
+    const roadImg = document.getElementById("roadBoardImg");
+    const busImg = document.getElementById("busStandImg");
+    const poovalurBusImg = document.getElementById("poovalurBusStandImg");
+    const villageImg = document.getElementById("villageAddressImg");
+    const postImg = document.getElementById("postOfficeImg");
+    if (roadImg && data.images?.roadBoard) roadImg.src = data.images.roadBoard;
+    if (busImg && data.images?.busStand) busImg.src = data.images.busStand;
+    if (poovalurBusImg && data.images?.poovalurBusStand) poovalurBusImg.src = data.images.poovalurBusStand;
+    if (villageImg && data.images?.villageAddress) villageImg.src = data.images.villageAddress;
+    if (postImg && data.images?.postOffice) postImg.src = data.images.postOffice;
+
+    const updatedBadge = document.getElementById("lastUpdatedBadge");
+    if (updatedBadge) {
+      updatedBadge.textContent = `${t("updatedLabel")}: ${data.lastUpdated || "-"}`;
+    }
+
+    const heroEl = document.getElementById("heroAnnouncement");
+    if (heroEl) {
+      const isCustomAnnouncement = data.announcement && data.announcement !== DEFAULT_ANNOUNCEMENT;
+      heroEl.dataset.customLocked = isCustomAnnouncement ? "true" : "false";
+      heroEl.textContent = isCustomAnnouncement ? data.announcement : t("heroDesc") || data.announcement;
+    }
+
+    const busNoteEl = document.getElementById("busStandNote");
+    if (busNoteEl) {
+      const isCustomBusNote = data.busStandNote && data.busStandNote !== DEFAULT_BUS_NOTE;
+      busNoteEl.dataset.customLocked = isCustomBusNote ? "true" : "false";
+      busNoteEl.textContent = isCustomBusNote ? data.busStandNote : t("busStandDesc") || data.busStandNote;
+    }
+
+    const mapLink = document.getElementById("busMapLink");
+    if (mapLink) {
+      mapLink.href = safeHttpUrl(data.busMapUrl, DEFAULT_MAP_URL);
+    }
+
+    const poovalurBusNoteEl = document.getElementById("poovalurBusStandNote");
+    if (poovalurBusNoteEl) {
+      const isCustomPoovalurBusNote =
+        data.poovalurBusStandNote && data.poovalurBusStandNote !== DEFAULT_POOVALUR_BUS_NOTE;
+      poovalurBusNoteEl.dataset.customLocked = isCustomPoovalurBusNote ? "true" : "false";
+      poovalurBusNoteEl.textContent = isCustomPoovalurBusNote
+        ? data.poovalurBusStandNote
+        : t("poovalurBusStandDesc") || data.poovalurBusStandNote;
+    }
+
+    const poovalurMapLink = document.getElementById("poovalurBusMapLink");
+    if (poovalurMapLink) {
+      poovalurMapLink.href = safeHttpUrl(data.poovalurBusMapUrl, DEFAULT_POOVALUR_MAP_URL);
+    }
+
+    // Highlights
+    const highlights = Array.isArray(data.highlights) ? data.highlights : [];
+    document.getElementById("highlightsGrid").innerHTML = highlights
+      .map(
+        (h) => `
+        <article class="glass-5 info-card">
+          <h3>${escapeHtml(h.title)}</h3>
+          <p>${escapeHtml(h.desc)}</p>
+        </article>`
+      )
+      .join("");
+
+    // Bus Table (Karuppukurichi Bus Stand)
+    const buses = Array.isArray(data.buses) ? data.buses : [];
+    document.getElementById("busCountTag").textContent = `${buses.length} ${t("busesCountLabel")}`;
+    document.getElementById("busTableBody").innerHTML = buses.length
+      ? buses
+          .map(
+            (b) => `
+          <tr>
+            <td><strong>${escapeHtml(b.time)}</strong></td>
+            <td>${escapeHtml(b.route)}</td>
+            <td>${escapeHtml(b.type)}</td>
+            <td>${escapeHtml(b.note || "-")}</td>
+          </tr>`
+          )
+          .join("")
+      : `<tr><td colspan="4">${escapeHtml(t("noBusesText"))}</td></tr>`;
+
+    // Bus Table (Poovalur Bus Stand)
+    const poovalurBuses = Array.isArray(data.poovalurBuses) ? data.poovalurBuses : [];
+    const poovalurCountEl = document.getElementById("poovalurBusCountTag");
+    const poovalurBodyEl = document.getElementById("poovalurBusTableBody");
+    if (poovalurCountEl) {
+      poovalurCountEl.textContent = `${poovalurBuses.length} ${t("busesCountLabel")}`;
+    }
+    if (poovalurBodyEl) {
+      poovalurBodyEl.innerHTML = poovalurBuses.length
+        ? poovalurBuses
+            .map(
+              (b) => `
+          <tr>
+            <td><strong>${escapeHtml(b.time)}</strong></td>
+            <td>${escapeHtml(b.route)}</td>
+            <td>${escapeHtml(b.type)}</td>
+            <td>${escapeHtml(b.note || "-")}</td>
+          </tr>`
+            )
+            .join("")
+        : `<tr><td colspan="4">${escapeHtml(t("noBusesText"))}</td></tr>`;
+    }
+
+    // Water Supply
+    const waterNotice = data.water?.notice || "";
+    const waterSlots = Array.isArray(data.water?.slots) ? data.water.slots : [];
+    document.getElementById("waterNotice").textContent = waterNotice;
+    document.getElementById("waterGrid").innerHTML = waterSlots
+      .map(
+        (s) => `
+        <article class="glass-5 info-card">
+          <h3>${escapeHtml(s.title)}</h3>
+          <p><strong>${escapeHtml(s.time)}</strong></p>
+          <p>${escapeHtml(s.area)}</p>
+        </article>`
+      )
+      .join("");
+
+    // Location & Post Office
+    const loc = data.location || {};
+    const villageMapUrl = safeHttpUrl(loc.locationUrl, "");
+    document.getElementById("villageLocationDetails").innerHTML = `
+      <p><strong>${escapeHtml(t("labelVillage"))}:</strong> ${escapeHtml(loc.village)}</p>
+      <p><strong>${escapeHtml(t("labelPost"))}:</strong> ${escapeHtml(loc.post)}</p>
+      <p><strong>${escapeHtml(t("labelTaluk"))}:</strong> ${escapeHtml(loc.taluk)}</p>
+      <p><strong>${escapeHtml(t("labelDistrict"))}:</strong> ${escapeHtml(loc.district)}</p>
+      <p><strong>${escapeHtml(t("labelState"))}:</strong> ${escapeHtml(loc.state)}</p>
+      ${
+        villageMapUrl
+          ? `<a href="${escapeHtml(villageMapUrl)}" target="_blank" rel="noopener noreferrer" class="neon-btn post-map-btn">${escapeHtml(t("openVillageMap"))}</a>`
+          : ""
+      }
+    `;
+
+    const post = data.postOffice || {};
+    const postMapUrl = safeHttpUrl(post.locationUrl, "");
+    document.getElementById("postOfficeDetails").innerHTML = `
+      <p><strong>${escapeHtml(t("labelOffice"))}:</strong> ${escapeHtml(post.name)}</p>
+      <p><strong>${escapeHtml(t("labelArea"))}:</strong> ${escapeHtml(post.serving)}</p>
+      <p><strong>${escapeHtml(t("labelHours"))}:</strong> ${escapeHtml(post.hours)}</p>
+      ${
+        postMapUrl
+          ? `<a href="${escapeHtml(postMapUrl)}" target="_blank" rel="noopener noreferrer" class="neon-btn post-map-btn">${escapeHtml(t("openPostMap"))}</a>`
+          : ""
+      }
+    `;
+
+    // SOS
+    const sosList = Array.isArray(data.sos) ? data.sos : [];
+    document.getElementById("sosList").innerHTML = sosList
+      .map((s) => {
+        const cleanTel = String(s.number || "").replace(/[^+\d]/g, "");
+        return `
+        <li>
+          <span>${escapeHtml(s.label)}</span>
+          <a href="tel:${escapeHtml(cleanTel)}">${escapeHtml(s.number)}</a>
+        </li>`;
+      })
+      .join("");
+
+    // Village Images (Dynamic or Coming Soon)
+    const villageImages = Array.isArray(data.villageImages) ? data.villageImages : [];
+    const imgComingSoon = document.getElementById("villageImagesComingSoon");
+    const imgPanel = document.getElementById("villageImagesPanel");
+    const imgGrid = document.getElementById("villageImagesGrid");
+    if (imgComingSoon && imgPanel && imgGrid) {
+      if (villageImages.length > 0) {
+        imgComingSoon.hidden = true;
+        imgPanel.hidden = false;
+        imgGrid.innerHTML = villageImages
+          .map((item) => {
+            const src = safeMediaSrc(item.url);
+            return `
+              <article class="glass-5 info-card">
+                ${
+                  src
+                    ? `<div class="photo-showcase" style="margin-bottom:12px;">
+                        <img src="${escapeHtml(src)}" alt="${escapeHtml(item.title || "Village Image")}" class="media-card-img" />
+                      </div>`
+                    : ""
+                }
+                <h3>${escapeHtml(item.title || "Village Photo")}</h3>
+                ${item.caption ? `<p>${escapeHtml(item.caption)}</p>` : ""}
+              </article>`;
+          })
+          .join("");
+      } else {
+        imgComingSoon.hidden = false;
+        imgPanel.hidden = true;
+        imgGrid.innerHTML = "";
+      }
+    }
+
+    // Village Videos (Dynamic or Coming Soon)
+    const villageVideos = Array.isArray(data.villageVideos) ? data.villageVideos : [];
+    const vidComingSoon = document.getElementById("villageVideosComingSoon");
+    const vidPanel = document.getElementById("villageVideosPanel");
+    const vidGrid = document.getElementById("villageVideosGrid");
+    if (vidComingSoon && vidPanel && vidGrid) {
+      if (villageVideos.length > 0) {
+        vidComingSoon.hidden = true;
+        vidPanel.hidden = false;
+        vidGrid.innerHTML = villageVideos
+          .map((item) => {
+            const embedUrl = getYouTubeEmbedUrl(item.url);
+            const mediaSrc = safeMediaSrc(item.url);
+            let playerHtml = "";
+            if (embedUrl) {
+              playerHtml = `<iframe class="video-frame" src="${escapeHtml(embedUrl)}" title="${escapeHtml(item.title || "Village Video")}" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+            } else if (mediaSrc) {
+              playerHtml = `<video class="video-frame" controls preload="metadata" src="${escapeHtml(mediaSrc)}"></video>`;
+            }
+            return `
+              <article class="glass-5 info-card">
+                ${playerHtml}
+                <h3>${escapeHtml(item.title || "Village Video")}</h3>
+                ${item.desc ? `<p>${escapeHtml(item.desc)}</p>` : ""}
+              </article>`;
+          })
+          .join("");
+      } else {
+        vidComingSoon.hidden = false;
+        vidPanel.hidden = true;
+        vidGrid.innerHTML = "";
+      }
+    }
+
+    // Events (Dynamic or Coming Soon)
+    const events = Array.isArray(data.events) ? data.events : [];
+    const eventsComingSoon = document.getElementById("eventsComingSoon");
+    const eventsPanel = document.getElementById("eventsPanel");
+    const eventsGrid = document.getElementById("eventsGrid");
+    if (eventsComingSoon && eventsPanel && eventsGrid) {
+      if (events.length > 0) {
+        eventsComingSoon.hidden = true;
+        eventsPanel.hidden = false;
+        eventsGrid.innerHTML = events
+          .map(
+            (ev) => `
+            <article class="glass-5 info-card">
+              ${ev.date ? `<div class="event-meta">${escapeHtml(ev.date)}${ev.place ? ` • ${escapeHtml(ev.place)}` : ""}</div>` : ""}
+              <h3>${escapeHtml(ev.title)}</h3>
+              ${ev.desc ? `<p>${escapeHtml(ev.desc)}</p>` : ""}
+            </article>`
+          )
+          .join("");
+      } else {
+        eventsComingSoon.hidden = false;
+        eventsPanel.hidden = true;
+        eventsGrid.innerHTML = "";
+      }
+    }
+
+    // News & Alerts (Dynamic or Coming Soon)
+    const newsList = Array.isArray(data.news) ? data.news : [];
+    const newsComingSoon = document.getElementById("newsComingSoon");
+    const newsPanel = document.getElementById("newsPanel");
+    const newsGrid = document.getElementById("newsGrid");
+    if (newsComingSoon && newsPanel && newsGrid) {
+      if (newsList.length > 0) {
+        newsComingSoon.hidden = true;
+        newsPanel.hidden = false;
+        newsGrid.innerHTML = newsList
+          .map((item) => {
+            const cat = String(item.category || "Notice");
+            const catLower = cat.toLowerCase();
+            const badgeClass =
+              catLower.includes("urgent") || catLower.includes("alert")
+                ? "urgent"
+                : catLower.includes("power") || catLower.includes("eb")
+                  ? "power"
+                  : "";
+            return `
+              <article class="glass-5 info-card">
+                <span class="news-category-badge ${badgeClass}">${escapeHtml(cat)}</span>
+                ${item.date ? `<div class="event-meta">${escapeHtml(item.date)}</div>` : ""}
+                <h3>${escapeHtml(item.title)}</h3>
+                ${item.desc ? `<p>${escapeHtml(item.desc)}</p>` : ""}
+              </article>`;
+          })
+          .join("");
+      } else {
+        newsComingSoon.hidden = false;
+        newsPanel.hidden = true;
+        newsGrid.innerHTML = "";
+      }
+    }
+
+    // Shops & Services (Dynamic or Coming Soon)
+    const servicesList = Array.isArray(data.services) ? data.services : [];
+    const servicesComingSoon = document.getElementById("servicesComingSoon");
+    const servicesPanel = document.getElementById("servicesPanel");
+    const servicesGrid = document.getElementById("servicesGrid");
+    if (servicesComingSoon && servicesPanel && servicesGrid) {
+      if (servicesList.length > 0) {
+        servicesComingSoon.hidden = true;
+        servicesPanel.hidden = false;
+        servicesGrid.innerHTML = servicesList
+          .map((item) => {
+            const cleanTel = String(item.phone || "").replace(/[^+\d]/g, "");
+            return `
+              <article class="glass-5 info-card">
+                ${item.category ? `<span class="news-category-badge">${escapeHtml(item.category)}</span>` : ""}
+                <h3>${escapeHtml(item.name)}</h3>
+                ${item.hours ? `<div class="event-meta">${escapeHtml(item.hours)}</div>` : ""}
+                ${item.note ? `<p>${escapeHtml(item.note)}</p>` : ""}
+                ${
+                  cleanTel
+                    ? `<a href="tel:${escapeHtml(cleanTel)}" class="neon-btn service-call-btn">${escapeHtml(t("callNowBtn") || "Call")}: ${escapeHtml(item.phone)}</a>`
+                    : ""
+                }
+              </article>`;
+          })
+          .join("");
+      } else {
+        servicesComingSoon.hidden = false;
+        servicesPanel.hidden = true;
+        servicesGrid.innerHTML = "";
+      }
+    }
+  }
+
+  // Smooth 60fps Draggable Transparent Liquid Glass Navigation Engine
+  const navBar = document.querySelector(".nav-bar");
+  const navPill = document.getElementById("navLiquidPill");
+  const navTabs = Array.from(document.querySelectorAll(".nav-tab"));
+
+  // Pure GPU transform glide (uses scaleX instead of width to eliminate layout lag)
+  function moveLiquidPillTo(x, width) {
+    if (!navPill) return;
+    const scaleX = Math.max(width, 20) / 100;
+    navPill.style.transform = `translate3d(${x}px, 0, 0) scaleX(${scaleX})`;
+    navPill.classList.add("ready");
+  }
+
+  function moveLiquidPill(tab) {
+    if (!navPill || !tab) return;
+    moveLiquidPillTo(tab.offsetLeft, tab.offsetWidth);
+  }
+
+  function activateSection(tab, event, scrollTab = true) {
+    if (!tab) return;
+    const sectionId = tab.dataset.section;
+    navTabs.forEach((t) => t.classList.remove("active"));
+    document.querySelectorAll(".page-section").forEach((s) => s.classList.remove("active"));
+    tab.classList.add("active");
+    moveLiquidPill(tab);
+    spawnTabRipple(tab, event);
+    if (scrollTab) {
+      tab.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+    const targetSection = document.getElementById(sectionId);
+    if (targetSection) {
+      requestAnimationFrame(() => targetSection.classList.add("active"));
+    }
+  }
+
+  function spawnTabRipple(tab, event) {
+    const old = tab.querySelector(".tab-liquid-ripple");
+    if (old) old.remove();
+    const rect = tab.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const ripple = document.createElement("span");
+    ripple.className = "tab-liquid-ripple";
+    ripple.style.width = `${size}px`;
+    ripple.style.height = `${size}px`;
+    const cx = event?.clientX ? event.clientX - rect.left : rect.width / 2;
+    const cy = event?.clientY ? event.clientY - rect.top : rect.height / 2;
+    ripple.style.left = `${cx - size / 2}px`;
+    ripple.style.top = `${cy - size / 2}px`;
+    tab.appendChild(ripple);
+    ripple.addEventListener("animationend", () => ripple.remove());
+  }
+
+  // Click tab to switch
+  let suppressClickAfterDrag = false;
+  navTabs.forEach((tab) => {
+    tab.addEventListener("click", (event) => {
+      if (suppressClickAfterDrag) {
+        suppressClickAfterDrag = false;
+        return;
+      }
+      activateSection(tab, event, true);
+    });
+  });
+
+  // Drag the transparent liquid glass pill smoothly across tabs (mouse + touch)
+  if (navBar && navPill) {
+    let isPointerDown = false;
+    let isDraggingPill = false;
+    let startX = 0;
+    let dragRaf = 0;
+    let lastClientX = 0;
+
+    function getNearestTabByX(clientX) {
+      const navRect = navBar.getBoundingClientRect();
+      const pointerContentX = clientX - navRect.left + navBar.scrollLeft;
+      let nearest = navTabs[0];
+      let bestDist = Infinity;
+      for (const tab of navTabs) {
+        const center = tab.offsetLeft + tab.offsetWidth / 2;
+        const dist = Math.abs(pointerContentX - center);
+        if (dist < bestDist) {
+          bestDist = dist;
+          nearest = tab;
+        }
+      }
+      return { nearest, pointerContentX };
+    }
+
+    function updateDragPill() {
+      dragRaf = 0;
+      if (!isDraggingPill) return;
+      const { nearest, pointerContentX } = getNearestTabByX(lastClientX);
+      if (!nearest) return;
+      const pillWidth = nearest.offsetWidth;
+      const minX = 8;
+      const maxX = Math.max(minX, navBar.scrollWidth - pillWidth - 8);
+      const clampedX = Math.min(maxX, Math.max(minX, pointerContentX - pillWidth / 2));
+      moveLiquidPillTo(clampedX, pillWidth);
+    }
+
+    navBar.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      const startedOnActive = Boolean(e.target.closest(".nav-tab.active"));
+      if (e.pointerType === "touch" && !startedOnActive) return;
+      isPointerDown = true;
+      isDraggingPill = false;
+      startX = e.clientX;
+      lastClientX = e.clientX;
+    });
+
+    navBar.addEventListener("pointermove", (e) => {
+      if (!isPointerDown) return;
+      lastClientX = e.clientX;
+      if (!isDraggingPill && Math.abs(e.clientX - startX) > 7) {
+        isDraggingPill = true;
+        navPill.classList.add("dragging");
+        try {
+          navBar.setPointerCapture(e.pointerId);
+        } catch {}
+      }
+      if (isDraggingPill && !dragRaf) {
+        dragRaf = requestAnimationFrame(updateDragPill);
+      }
+    });
+
+    function finishDrag(e) {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      if (isDraggingPill) {
+        isDraggingPill = false;
+        suppressClickAfterDrag = true;
+        navPill.classList.remove("dragging");
+        const { nearest } = getNearestTabByX(e.clientX);
+        if (nearest) activateSection(nearest, e, true);
+        setTimeout(() => {
+          suppressClickAfterDrag = false;
+        }, 60);
+      }
+    }
+
+    navBar.addEventListener("pointerup", finishDrag);
+    navBar.addEventListener("pointercancel", finishDrag);
+  }
+
+  window.addEventListener("resize", () => {
+    const activeTab = document.querySelector(".nav-tab.active");
+    moveLiquidPill(activeTab);
+  });
+
+  if (navBar) {
+    requestAnimationFrame(() => moveLiquidPill(document.querySelector(".nav-tab.active")));
+  }
+
+  // Language Selector Setup
+  const langSelect = document.getElementById("languageSelect");
+  window.INDIAN_LANGUAGES.forEach((lang) => {
+    const opt = document.createElement("option");
+    opt.value = lang.code;
+    opt.textContent = lang.label;
+    langSelect.appendChild(opt);
+  });
+
+  const savedLang = window.getCurrentLang ? window.getCurrentLang() : localStorage.getItem("kk_lang") || "en";
+  const hasSavedLang = window.INDIAN_LANGUAGES.some((l) => l.code === savedLang);
+  langSelect.value = hasSavedLang ? savedLang : "en";
+
+  window.onLanguageApplied = function () {
+    renderDashboard();
+    requestAnimationFrame(() => moveLiquidPill(document.querySelector(".nav-tab.active")));
+  };
+
+  langSelect.addEventListener("change", (e) => window.applyLanguage(e.target.value));
+
+  // Feedback Form (Sends to Admin Email via FormSubmit + mailto fallback + local backup)
+  document.getElementById("feedbackForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const t = window.t || ((k) => k);
+    const statusEl = document.getElementById("fbStatus");
+    const fallbackWrap = document.getElementById("fbFallbackWrap");
+    const submitBtn = document.getElementById("fbSubmitBtn");
+
+    const name = document.getElementById("fbName").value.trim().slice(0, 80);
+    const phone = document.getElementById("fbPhone").value.trim().slice(0, 20);
+    const message = document.getElementById("fbMsg").value.trim().slice(0, 1000);
+    const honeypot = (document.getElementById("fbWebsite")?.value || "").trim();
+    const dateStr = new Date().toLocaleString();
+
+    // Silent anti-bot honeypot check
+    if (honeypot) {
+      e.target.reset();
+      return;
+    }
+
+    // Client-side rate limit (30 seconds cooldown between submissions)
+    const lastSent = Number(localStorage.getItem("kk_fb_last_sent") || 0);
+    const waitMs = 30000 - (Date.now() - lastSent);
+    if (waitMs > 0) {
+      statusEl.className = "error-text";
+      statusEl.textContent = `Please wait ${Math.ceil(waitMs / 1000)}s before sending another message.`;
+      return;
+    }
+    localStorage.setItem("kk_fb_last_sent", String(Date.now()));
+
+    // Save local backup copy (capped to latest 50 entries)
+    let list = [];
+    try {
+      list = JSON.parse(localStorage.getItem("kk_feedbacks") || "[]");
+    } catch {
+      list = [];
+    }
+    list.push({ name, phone, message, date: dateStr });
+    if (list.length > 50) list = list.slice(-50);
+    localStorage.setItem("kk_feedbacks", JSON.stringify(list));
+
+    fallbackWrap.hidden = true;
+    fallbackWrap.innerHTML = "";
+
+    const activeData = getActiveData();
+    const targetEmail = (activeData.adminConfig?.feedbackEmail || "").trim();
+
+    if (!targetEmail) {
+      statusEl.className = "error-text";
+      statusEl.textContent = t("fbNotConfigured");
+      e.target.reset();
+      return;
+    }
+
+    const mailSubject = encodeURIComponent(`Karuppukurichi Feedback from ${name}`);
+    const mailBody = encodeURIComponent(
+      `Name: ${name}\nPhone: ${phone || "Not provided"}\nDate: ${dateStr}\n\nMessage:\n${message}`
+    );
+    const mailtoUrl = `mailto:${encodeURIComponent(targetEmail)}?subject=${mailSubject}&body=${mailBody}`;
+
+    const canFetch = window.location.protocol === "http:" || window.location.protocol === "https:";
+    if (canFetch) {
+      submitBtn.disabled = true;
+      statusEl.className = "success-text";
+      statusEl.textContent = t("fbSending");
+
+      try {
+        const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(targetEmail)}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: JSON.stringify({
+            name,
+            phone: phone || "Not provided",
+            message,
+            submittedAt: dateStr,
+            _subject: `Karuppukurichi Feedback from ${name}`,
+            _template: "table"
+          })
+        });
+
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok || payload.success === "false" || payload.success === false) {
+          throw new Error(payload.message || "Email delivery failed");
+        }
+
+        statusEl.className = "success-text";
+        statusEl.textContent = t("fbSentEmail");
+        e.target.reset();
+        submitBtn.disabled = false;
+        return;
+      } catch {
+        submitBtn.disabled = false;
+      }
+    }
+
+    // Fallback when opened via file:// or if direct API delivery fails
+    statusEl.className = "error-text";
+    statusEl.textContent = t("fbMailtoFallback");
+    const link = document.createElement("a");
+    link.href = mailtoUrl;
+    link.className = "neon-btn fb-fallback-btn";
+    link.textContent = t("fbOpenEmailBtn");
+    fallbackWrap.appendChild(link);
+    fallbackWrap.hidden = false;
+  });
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === "kk_weekly_data") {
+      renderDashboard();
+    }
+  });
+
+  let contentRefreshPending = false;
+  async function refreshPublishedContent() {
+    if (contentRefreshPending || document.hidden || !/^https?:$/.test(location.protocol)) return;
+    contentRefreshPending = true;
+    try {
+      const row = await window.VillageContent.getContent();
+      if (!row || !row.content || !Object.keys(row.content).length) return;
+      const previous = window.VILLAGE_DATA;
+      window.VILLAGE_DATA = {
+        ...previous,
+        ...row.content,
+        images: { ...(previous.images || {}), ...(row.content.images || {}) },
+        water: {
+          ...(previous.water || {}),
+          ...(row.content.water || {}),
+          slots: Array.isArray(row.content.water?.slots) ? row.content.water.slots : previous.water?.slots || []
+        },
+        location: { ...(previous.location || {}), ...(row.content.location || {}) },
+        postOffice: { ...(previous.postOffice || {}), ...(row.content.postOffice || {}) },
+        adminConfig: {
+          feedbackEmail: row.content.adminConfig?.feedbackEmail || previous.adminConfig?.feedbackEmail || ""
+        }
+      };
+      if (JSON.stringify(window.VILLAGE_DATA) !== JSON.stringify(previous)) {
+        if (window.applyLanguage) window.applyLanguage(langSelect.value);
+        else renderDashboard();
+      }
+    } catch (error) {
+      console.error("Could not refresh published content from Supabase:", error);
+    } finally {
+      contentRefreshPending = false;
+    }
+  }
+  if (/^https?:$/.test(location.protocol)) {
+    void refreshPublishedContent();
+    window.setInterval(refreshPublishedContent, 60000);
+    document.addEventListener("visibilitychange", refreshPublishedContent);
+  }
+
+  renderDashboard();
+  window.applyLanguage(langSelect.value);
+})();

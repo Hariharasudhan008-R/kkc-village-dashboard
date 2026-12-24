@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+.vercel/
+.refact/
+node_modules/
+*.log

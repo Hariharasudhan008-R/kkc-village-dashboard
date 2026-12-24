@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; media-src 'self' https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https://txslcwsxhgfuxrupolao.supabase.co https://formsubmit.co; form-action 'self' https://formsubmit.co mailto:; object-src 'none'; base-uri 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <title>Kkc village dashboard</title>
+  <link rel="icon" type="image/png" href="images/logo.png" />
+  <link rel="apple-touch-icon" href="images/logo.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Layer 1: Liquid Animated Neon Background -->
+  <div class="liquid-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <span class="orb orb-4"></span>
+  </div>
+  <!-- Liquid Glass Transition Wave Overlay -->
+  <div class="liquid-transition-wave" id="liquidWave" aria-hidden="true"></div>
+
+  <header class="glass-5 topbar">
+    <div class="brand">
+      <img src="images/logo.png" alt="KKC Village Logo" class="brand-logo" />
+      <div>
+        <h1 data-i18n="villageTitle">Karuppukurichi</h1>
+        <p data-i18n="villageSub">Poovalur Post • Avudaiyarkovil • Pudukkottai</p>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <select id="languageSelect" class="glass-select" aria-label="Select Language"></select>
+      <a href="admin.html" class="neon-btn" data-i18n="adminPanel">Admin</a>
+    </div>
+  </header>
+
+  <nav class="glass-5 nav-bar" role="tablist">
+    <button class="nav-tab active" data-section="home" data-i18n="navHome">Home</button>
+    <button class="nav-tab" data-section="bus" data-i18n="navBus">Bus Timings</button>
+    <button class="nav-tab" data-section="water" data-i18n="navWater">Water Supply</button>
+    <button class="nav-tab" data-section="location" data-i18n="navLocation">Location & Post</button>
+    <button class="nav-tab" data-section="feedback" data-i18n="navFeedback">Doubts & Feedback</button>
+    <button class="nav-tab" data-section="village-images" data-i18n="navVillageImages">Village Images</button>
+    <button class="nav-tab" data-section="village-videos" data-i18n="navVillageVideos">Village Videos</button>
+    <button class="nav-tab" data-section="events" data-i18n="navEvents">Events</button>
+    <button class="nav-tab" data-section="village-news" data-i18n="navNews">News & Alerts</button>
+    <button class="nav-tab" data-section="services" data-i18n="navServices">Shops & Services</button>
+    <span class="nav-liquid-pill" id="navLiquidPill" aria-hidden="true"></span>
+  </nav>
+
+  <main class="dashboard-wrap">
+    <!-- HOME SECTION: 1st Photo (Road Board Clearly Visible) -->
+    <section id="home" class="page-section active">
+      <div class="glass-5 hero-card">
+        <div class="photo-showcase road-board-frame">
+          <img
+            id="roadBoardImg"
+            src="images/road-board.png"
+            alt="Karuppukurichi Road Name Board"
+            class="road-board-img"
+          />
+          <span class="photo-tag" data-i18n="roadBoardTag">Village Road Board</span>
+        </div>
+
+        <div class="hero-text">
+          <span class="neon-pill" id="lastUpdatedBadge">Live Dashboard</span>
+          <h2 data-i18n="heroHeading">Welcome to Karuppukurichi</h2>
+          <p id="heroAnnouncement" data-i18n="heroDesc">
+            Check daily bus timings, drinking water supply schedules, post office location, and village updates anytime.
+          </p>
+
+          <div class="stats-row">
+            <div class="glass-mini">
+              <strong data-i18n="postName">Poovalur</strong>
+              <span data-i18n="postLabel">Post Office</span>
+            </div>
+            <div class="glass-mini">
+              <strong data-i18n="talukName">Avudaiyarkovil</strong>
+              <span data-i18n="talukLabel">Taluk</span>
+            </div>
+            <div class="glass-mini">
+              <strong data-i18n="districtName">Pudukkottai</strong>
+              <span data-i18n="districtLabel">District</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="section-label" data-i18n="highlightsTitle">Village Highlights</h3>
+      <div id="highlightsGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- BUS TIMINGS SECTION: 2nd Photo (Bus Stand Place) -->
+    <section id="bus" class="page-section">
+      <div class="glass-5 bus-hero-card">
+        <div class="photo-showcase bus-stand-frame">
+          <img
+            id="busStandImg"
+            src="images/bus-stand.png"
+            alt="Karuppukurichi Bus Stand Place"
+            class="bus-stand-img"
+          />
+          <span class="photo-tag" data-i18n="busStandTag">Karuppukurichi Bus Stand</span>
+        </div>
+
+        <div class="bus-hero-text">
+          <span class="neon-pill" data-i18n="busStopPill">Main Road Bus Stop</span>
+          <h2 data-i18n="busStandTitle">Karuppukurichi Bus Stand</h2>
+          <p id="busStandNote" data-i18n="busStandDesc">
+            Located at the Karuppukurichi main road entrance. All daily town and mofussil buses stop here.
+          </p>
+          <a
+            id="busMapLink"
+            href="https://www.google.com/maps/search/Karuppukurichi+Pudukkottai+Tamil+Nadu"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="neon-btn"
+            data-i18n="viewOnMap"
+          >
+            Open Bus Stand in Maps
+          </a>
+        </div>
+      </div>
+
+      <div class="glass-5 panel-card" style="margin-bottom:18px;">
+        <div class="panel-head">
+          <h3 data-i18n="kkcBusTableTitle">Karuppukurichi Daily Bus Schedule</h3>
+          <span class="muted-tag" id="busCountTag"></span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="colTime">Time</th>
+                <th data-i18n="colRoute">Route</th>
+                <th data-i18n="colBusType">Bus Type</th>
+                <th data-i18n="colStatus">Note</th>
+              </tr>
+            </thead>
+            <tbody id="busTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-5 bus-hero-card">
+        <div class="photo-showcase bus-stand-frame">
+          <img
+            id="poovalurBusStandImg"
+            src="images/poovalur-bus-stand.jpg"
+            alt="Poovalur Bus Stand Place"
+            class="bus-stand-img"
+          />
+          <span class="photo-tag" data-i18n="poovalurBusStandTag">Poovalur Bus Stand</span>
+        </div>
+
+        <div class="bus-hero-text">
+          <span class="neon-pill" data-i18n="busStopPill">Main Road Bus Stop</span>
+          <h2 data-i18n="poovalurBusStandTitle">Poovalur Bus Stand</h2>
+          <p id="poovalurBusStandNote" data-i18n="poovalurBusStandDesc">
+            Located at Poovalur near Karuppukurichi. Daily town and mofussil buses stop here.
+          </p>
+          <a
+            id="poovalurBusMapLink"
+            href="https://www.google.com/maps/search/Poovalur+Bus+Stop+Pudukkottai+Tamil+Nadu"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="neon-btn"
+            data-i18n="viewOnMap"
+          >
+            Open Bus Stand in Maps
+          </a>
+        </div>
+      </div>
+
+      <div class="glass-5 panel-card">
+        <div class="panel-head">
+          <h3 data-i18n="poovalurBusTableTitle">Poovalur Daily Bus Schedule</h3>
+          <span class="muted-tag" id="poovalurBusCountTag"></span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="colTime">Time</th>
+                <th data-i18n="colRoute">Route</th>
+                <th data-i18n="colBusType">Bus Type</th>
+                <th data-i18n="colStatus">Note</th>
+              </tr>
+            </thead>
+            <tbody id="poovalurBusTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- WATER SUPPLY SECTION -->
+    <section id="water" class="page-section">
+      <div class="glass-5 panel-card">
+        <h2 data-i18n="waterTitle">Water Supply Timings</h2>
+        <p class="sub-copy" id="waterNotice"></p>
+        <div id="waterGrid" class="cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- LOCATION, POST OFFICE & SOS SECTION -->
+    <section id="location" class="page-section">
+      <div class="cards-grid">
+        <article class="glass-5 info-card village-address-card">
+          <h3 data-i18n="villageAddrTitle">Village Address</h3>
+          <div class="photo-showcase village-address-frame">
+            <img
+              id="villageAddressImg"
+              src="images/village-address.jpg"
+              alt="Karuppukurichi Village"
+              class="village-address-img"
+            />
+            <span class="photo-tag" data-i18n="villageTitle">Karuppukurichi</span>
+          </div>
+          <div id="villageLocationDetails"></div>
+        </article>
+
+        <article class="glass-5 info-card post-office-card">
+          <h3 data-i18n="postOfficeTitle">Post Office Details</h3>
+          <div class="photo-showcase post-office-frame">
+            <img
+              id="postOfficeImg"
+              src="images/post-office.jpg"
+              alt="Poovalur Post Office"
+              class="post-office-img"
+            />
+            <span class="photo-tag" data-i18n="postOfficeTag">Poovalur Post Office</span>
+          </div>
+          <div id="postOfficeDetails"></div>
+        </article>
+
+        <article class="glass-5 info-card">
+          <h3 data-i18n="sosTitle">Emergency Helplines</h3>
+          <ul id="sosList" class="sos-list"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- DOUBTS & FEEDBACK SECTION -->
+    <section id="feedback" class="page-section">
+      <div class="glass-5 panel-card">
+        <h2 data-i18n="feedbackTitle">Doubts & Village Feedback</h2>
+        <p class="sub-copy" data-i18n="feedbackSub">
+          Send bus timing updates, water alerts, or questions directly.
+        </p>
+        <form id="feedbackForm" class="stack-form">
+          <input type="text" id="fbName" maxlength="80" placeholder="Your Name" data-i18n-placeholder="fbNamePlaceholder" required />
+          <input type="tel" id="fbPhone" maxlength="20" placeholder="Phone Number (Optional)" data-i18n-placeholder="fbPhonePlaceholder" />
+          <textarea id="fbMsg" rows="4" maxlength="1000" placeholder="Type your doubt or feedback..." data-i18n-placeholder="fbMsgPlaceholder" required></textarea>
+          <input type="text" id="fbWebsite" class="hp-field" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <button type="submit" id="fbSubmitBtn" class="neon-btn" data-i18n="sendBtn">Send Message</button>
+          <p id="fbStatus" class="success-text"></p>
+          <div id="fbFallbackWrap" hidden></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- VILLAGE IMAGES SECTION -->
+    <section id="village-images" class="page-section">
+      <div id="villageImagesComingSoon" class="glass-5 panel-card coming-soon-card">
+        <span class="neon-pill" data-i18n="comingSoonBadge">Coming Soon</span>
+        <h2 data-i18n="villageImagesTitle">Village Images</h2>
+        <p class="sub-copy" data-i18n="villageImagesDesc">
+          A dedicated gallery for Karuppukurichi village photos, festivals, and landmarks will be updated here soon.
+        </p>
+        <div class="coming-soon-box">
+          <div class="coming-soon-icon" aria-hidden="true">🖼️</div>
+          <strong data-i18n="comingSoonTitle">Coming Soon</strong>
+          <span data-i18n="comingSoonNote">This section will be updated in future features.</span>
+        </div>
+      </div>
+      <div id="villageImagesPanel" class="glass-5 panel-card" hidden>
+        <h2 data-i18n="villageImagesTitle">Village Images</h2>
+        <p class="sub-copy" data-i18n="villageImagesDesc">
+          A dedicated gallery for Karuppukurichi village photos, festivals, and landmarks will be updated here soon.
+        </p>
+        <div id="villageImagesGrid" class="cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- VILLAGE VIDEOS SECTION -->
+    <section id="village-videos" class="page-section">
+      <div id="villageVideosComingSoon" class="glass-5 panel-card coming-soon-card">
+        <span class="neon-pill" data-i18n="comingSoonBadge">Coming Soon</span>
+        <h2 data-i18n="villageVideosTitle">Village Videos</h2>
+        <p class="sub-copy" data-i18n="villageVideosDesc">
+          A dedicated section for Karuppukurichi village videos, events, and highlights will be updated here soon.
+        </p>
+        <div class="coming-soon-box">
+          <div class="coming-soon-icon" aria-hidden="true">🎬</div>
+          <strong data-i18n="comingSoonTitle">Coming Soon</strong>
+          <span data-i18n="comingSoonNote">This section will be updated in future features.</span>
+        </div>
+      </div>
+      <div id="villageVideosPanel" class="glass-5 panel-card" hidden>
+        <h2 data-i18n="villageVideosTitle">Village Videos</h2>
+        <p class="sub-copy" data-i18n="villageVideosDesc">
+          A dedicated section for Karuppukurichi village videos, events, and highlights will be updated here soon.
+        </p>
+        <div id="villageVideosGrid" class="cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- EVENTS SECTION -->
+    <section id="events" class="page-section">
+      <div id="eventsComingSoon" class="glass-5 panel-card coming-soon-card">
+        <span class="neon-pill" data-i18n="comingSoonBadge">Coming Soon</span>
+        <h2 data-i18n="eventsTitle">Events</h2>
+        <p class="sub-copy" data-i18n="eventsDesc">
+          Village festivals, temple functions, Gram Sabha meetings, and upcoming events will be updated here soon.
+        </p>
+        <div class="coming-soon-box">
+          <div class="coming-soon-icon" aria-hidden="true">📅</div>
+          <strong data-i18n="comingSoonTitle">Coming Soon</strong>
+          <span data-i18n="eventsComingSoonNote">Any events will be updated soon.</span>
+        </div>
+      </div>
+      <div id="eventsPanel" class="glass-5 panel-card" hidden>
+        <h2 data-i18n="eventsTitle">Events</h2>
+        <p class="sub-copy" data-i18n="eventsDesc">
+          Village festivals, temple functions, Gram Sabha meetings, and upcoming events will be updated here soon.
+        </p>
+        <div id="eventsGrid" class="cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- NEWS & ALERTS SECTION -->
+    <section id="village-news" class="page-section">
+      <div id="newsComingSoon" class="glass-5 panel-card coming-soon-card">
+        <span class="neon-pill" data-i18n="comingSoonBadge">Coming Soon</span>
+        <h2 data-i18n="newsTitle">News & Alerts</h2>
+        <p class="sub-copy" data-i18n="newsDesc">
+          Important village announcements, power cut notices, Panchayat alerts, and daily updates will appear here.
+        </p>
+        <div class="coming-soon-box">
+          <div class="coming-soon-icon" aria-hidden="true">📢</div>
+          <strong data-i18n="comingSoonTitle">Coming Soon</strong>
+          <span data-i18n="newsComingSoonNote">Village notices and alerts will be updated here soon.</span>
+        </div>
+      </div>
+      <div id="newsPanel" class="glass-5 panel-card" hidden>
+        <h2 data-i18n="newsTitle">News & Alerts</h2>
+        <p class="sub-copy" data-i18n="newsDesc">
+          Important village announcements, power cut notices, Panchayat alerts, and daily updates will appear here.
+        </p>
+        <div id="newsGrid" class="cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- SHOPS & SERVICES SECTION -->
+    <section id="services" class="page-section">
+      <div id="servicesComingSoon" class="glass-5 panel-card coming-soon-card">
+        <span class="neon-pill" data-i18n="comingSoonBadge">Coming Soon</span>
+        <h2 data-i18n="servicesTitle">Shops & Services</h2>
+        <p class="sub-copy" data-i18n="servicesDesc">
+          Local shops, ration store, school, hospital, electrician, plumber, and essential village contacts will be listed here.
+        </p>
+        <div class="coming-soon-box">
+          <div class="coming-soon-icon" aria-hidden="true">🏪</div>
+          <strong data-i18n="comingSoonTitle">Coming Soon</strong>
+          <span data-i18n="servicesComingSoonNote">Local shops and village services will be updated here soon.</span>
+        </div>
+      </div>
+      <div id="servicesPanel" class="glass-5 panel-card" hidden>
+        <h2 data-i18n="servicesTitle">Shops & Services</h2>
+        <p class="sub-copy" data-i18n="servicesDesc">
+          Local shops, ration store, school, hospital, electrician, plumber, and essential village contacts will be listed here.
+        </p>
+        <div id="servicesGrid" class="cards-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="data/village-data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/content-api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/media-lightbox.js"></script>
+</body>
+</html>

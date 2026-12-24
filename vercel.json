@@ -1,0 +1,4 @@
+{
+  "buildCommand": "node tests/check-pages.cjs",
+  "outputDirectory": "."
+}

@@ -1,0 +1,29 @@
+# Karuppukkurchi Village Dashboard
+
+The public dashboard is `index.html`; `admin.html` is the Supabase-authenticated content panel. The design and existing content editors remain client-side, while published content is stored in Supabase and read by all visitors. Admin content updates do not create GitHub commits.
+
+## Architecture
+
+- **GitHub:** `Hariharasudhan008-R/kkc-village-dashboard`; code changes are versioned here.
+- **Vercel:** serves the static site and the `/api/config` function. Vercel Git integration deploys the `main` branch automatically.
+- **Supabase:** `site_content` stores the editable dashboard JSON. Public users have read-only access. Only the email allowlisted in `site_admin_emails` can update content through the `update_site_content` RPC. Updates use an expected-version check to avoid replacing newer edits and write to `site_content_audit`.
+- **Live refresh:** public pages fetch Supabase content on load and every 60 seconds while visible.
+- **Backups:** the Admin Panel can download the current content as JSON. Keep a copy outside the repository.
+
+The Supabase publishable key is intentionally used only as a public client key; database access is constrained by row-level security. Never put a Supabase service-role key, database password, or GitHub token in browser code or Git.
+
+## One-time setup
+
+1. In Supabase, confirm the project is on the Free plan. The migrations in `supabase/migrations/` create the content, seed the existing dashboard data, set up the admin allowlist, row-level policies, concurrency-safe update function, and audit table. They have already been applied to the configured project.
+2. The allowlisted admin email is `sudhanhari4500@gmail.com`. Once, create a Supabase Auth user with that email in **Authentication → Users** and set/confirm its password there. The site has no public sign-up endpoint. Then sign in at `/admin.html`. Other authenticated accounts cannot edit content.
+3. In Supabase **Authentication → URL Configuration**, set the Site URL to the production Vercel URL and allow the same origin with `/admin.html` as the email-confirmation redirect. Keep email confirmation enabled.
+4. Vercel project environment variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are configured for Production, Preview, and Development. They are read server-side by `/api/config`; only the publishable key and project URL are returned to the browser. Do not add a service-role key.
+5. To run locally with the Vercel function available, use Vercel CLI (`vercel dev`) and set the two variables from `.env.example` in an ignored `.env.local` file or your shell. Do not commit `.env.local`. A plain `python -m http.server` serves the UI but not `/api/config`, so database features will not work there.
+
+## Development and checks
+
+```powershell
+node tests/check-pages.cjs
+```
+
+GitHub Actions runs this check on pushes to `main` and pull requests. Vercel is linked to the GitHub repository and deploys pushes to its production branch; content edits in the Admin Panel are database writes, not source changes.

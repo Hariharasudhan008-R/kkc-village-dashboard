@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://txslcwsxhgfuxrupolao.supabase.co; form-action 'self'; object-src 'none'; base-uri 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <title>Admin Panel • Kkc village dashboard</title>
+  <link rel="icon" type="image/png" href="images/logo.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="liquid-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <header class="glass-5 topbar">
+    <div class="brand">
+      <img src="images/logo.png" alt="KKC Village Logo" class="brand-logo" />
+      <div>
+        <h1>Karuppukurichi Admin</h1>
+        <p>Single-Admin Protected Update Panel</p>
+      </div>
+    </div>
+    <div class="top-controls">
+      <button id="lockAdminBtn" class="glass-btn" type="button" hidden>Lock Admin</button>
+      <a href="index.html" class="glass-btn">Back to Website</a>
+    </div>
+  </header>
+
+  <!-- Single-Admin Gate (First-time setup OR Login) -->
+  <section id="adminAuthGate" class="dashboard-wrap auth-gate">
+    <div class="glass-5 auth-card">
+      <div id="setupView" hidden>
+        <span class="neon-pill">One-Time Setup</span>
+        <h2>Admin Account Setup</h2>
+        <p class="sub-copy">
+          Create the allowlisted user once in Supabase Dashboard under Authentication → Users. Use the authorized admin email and confirm the email address. Public visitors cannot create accounts here.
+        </p>
+      </div>
+
+      <div id="loginView" hidden>
+        <span class="neon-pill">Supabase Auth</span>
+        <h2>Admin Login</h2>
+        <p class="sub-copy">
+          Sign in with the allowlisted Supabase account. Visitors can view the main website dashboard without logging in.
+        </p>
+        <form id="adminLoginForm" class="stack-form">
+          <input type="text" id="loginUsername" class="hp-field" autocomplete="username" tabindex="-1" aria-hidden="true" />
+          <label for="loginEmail">Admin Email</label>
+          <input type="email" id="loginEmail" autocomplete="email" placeholder="Admin email" required />
+          <label for="loginPassword">Admin Password</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter admin password" required />
+          <button type="submit" class="neon-btn">Unlock Admin Panel</button>
+        </form>
+      </div>
+
+      <p id="authStatus" class="error-text"></p>
+    </div>
+  </section>
+
+  <!-- Unlocked Admin Workspace -->
+  <main id="adminApp" class="dashboard-wrap admin-grid" hidden>
+    <div class="notice-banner" role="status" aria-live="polite">
+      <strong>Content database sync</strong>
+      <p id="publishSummary">Content is read from Supabase; admin edits are saved there directly.</p>
+      <a href="#contentDatabaseSection" class="glass-btn">Database &amp; backup</a>
+    </div>
+    <div id="publishReminderBanner" class="notice-banner" hidden>
+      <strong>Sync issue:</strong> <span id="publishReminderText">Your local draft is preserved. Resolve the database issue before retrying.</span>
+    </div>
+
+    <!-- Quick Announcement & Image Paths -->
+    <section class="glass-5 panel-card">
+      <h2>1. General &amp; Photos</h2>
+      <form id="generalForm" class="stack-form">
+        <label for="adminAnnouncement">Announcement (Update Anytime)</label>
+        <textarea id="adminAnnouncement" rows="3"></textarea>
+
+        <label for="adminRoadImg">Road Board Photo Path (1st Photo)</label>
+        <input type="text" id="adminRoadImg" value="images/road-board.png" />
+
+        <label for="adminBusImg">Bus Stand Photo Path (2nd Photo)</label>
+        <input type="text" id="adminBusImg" value="images/bus-stand.png" />
+
+        <label for="adminBusNote">Bus Stand Note</label>
+        <input type="text" id="adminBusNote" />
+
+        <label for="adminBusMapUrl">Bus Stand Google Maps URL</label>
+        <input type="url" id="adminBusMapUrl" placeholder="https://www.google.com/maps/..." />
+
+        <label for="adminPoovalurBusImg">Poovalur Bus Stand Photo Path</label>
+        <input type="text" id="adminPoovalurBusImg" value="images/poovalur-bus-stand.jpg" />
+
+        <label for="adminPoovalurBusNote">Poovalur Bus Stand Note</label>
+        <input type="text" id="adminPoovalurBusNote" />
+
+        <label for="adminPoovalurBusMapUrl">Poovalur Bus Stand Google Maps URL</label>
+        <input type="url" id="adminPoovalurBusMapUrl" placeholder="https://www.google.com/maps/..." />
+
+        <label for="adminVillageImg">Village Address Photo Path</label>
+        <input type="text" id="adminVillageImg" value="images/village-address.jpg" />
+
+        <label for="adminPostImg">Post Office Photo Path</label>
+        <input type="text" id="adminPostImg" value="images/post-office.jpg" />
+
+        <button type="submit" class="neon-btn">Save General Details</button>
+      </form>
+    </section>
+
+    <!-- Bus Timings Editor -->
+    <section class="glass-5 panel-card">
+      <h2>2. Bus Timings Manager</h2>
+      <h3>Karuppukurichi Bus Stand</h3>
+      <form id="busAddForm" class="stack-form">
+        <input type="text" id="busTimeInput" placeholder="Time (e.g., 06:30 AM)" required />
+        <input type="text" id="busRouteInput" placeholder="Route (e.g., Karuppukurichi → Aranthangi)" required />
+        <input type="text" id="busTypeInput" placeholder="Type (e.g., TNSTC Town Bus)" required />
+        <input type="text" id="busNoteInput" placeholder="Note (e.g., Daily)" value="Daily" />
+        <button type="submit" class="neon-btn">Add Karuppukurichi Bus Timing</button>
+      </form>
+
+      <div id="adminBusList" class="admin-list"></div>
+
+      <hr class="divider" />
+
+      <h3>Poovalur Bus Stand</h3>
+      <form id="poovalurBusAddForm" class="stack-form">
+        <input type="text" id="poovalurBusTimeInput" placeholder="Time (e.g., 06:45 AM)" required />
+        <input type="text" id="poovalurBusRouteInput" placeholder="Route (e.g., Poovalur → Aranthangi)" required />
+        <input type="text" id="poovalurBusTypeInput" placeholder="Type (e.g., TNSTC Town Bus)" required />
+        <input type="text" id="poovalurBusNoteInput" placeholder="Note (e.g., Daily)" value="Daily" />
+        <button type="submit" class="neon-btn">Add Poovalur Bus Timing</button>
+      </form>
+
+      <div id="adminPoovalurBusList" class="admin-list"></div>
+    </section>
+
+    <!-- Water Timings Editor -->
+    <section class="glass-5 panel-card">
+      <h2>3. Water Supply Manager</h2>
+      <form id="waterForm" class="stack-form">
+        <label for="waterNoticeInput">Water Notice</label>
+        <input type="text" id="waterNoticeInput" placeholder="e.g., Regular overhead tank supply" />
+
+        <label for="waterMorningInput">Morning Timing</label>
+        <input type="text" id="waterMorningInput" placeholder="06:00 AM - 08:00 AM" required />
+
+        <label for="waterEveningInput">Evening Timing</label>
+        <input type="text" id="waterEveningInput" placeholder="05:00 PM - 06:30 PM" />
+
+        <button type="submit" class="neon-btn">Save Water Timings</button>
+      </form>
+    </section>
+
+    <!-- Feedback Email & Single-Admin Security -->
+    <section class="glass-5 panel-card">
+      <h2>4. Feedback Email &amp; Admin Security</h2>
+      <form id="feedbackEmailForm" class="stack-form">
+        <label for="adminFeedbackEmail">Feedback Receiver Email</label>
+        <input type="email" id="adminFeedbackEmail" placeholder="yourname@example.com" required />
+        <button type="submit" class="neon-btn">Save Feedback Email</button>
+      </form>
+
+      <hr class="divider" />
+
+      <h3>Change Admin Password</h3>
+      <form id="passwordChangeForm" class="stack-form">
+        <input type="text" id="currentUsername" class="hp-field" autocomplete="username" tabindex="-1" aria-hidden="true" />
+        <input type="password" id="currentPasswordInput" autocomplete="current-password" placeholder="Current Admin Password" required />
+        <input type="password" id="newPasswordInput" minlength="8" autocomplete="new-password" placeholder="New Admin Password (min 8 chars)" required />
+        <input type="password" id="confirmNewPasswordInput" minlength="8" autocomplete="new-password" placeholder="Confirm New Password" required />
+        <button type="submit" class="glass-btn">Update Admin Password</button>
+      </form>
+
+      <hr class="divider" />
+
+      <div class="panel-head">
+        <h3>Local Feedback Copies</h3>
+        <button id="clearFeedbacksBtn" class="delete-btn" type="button">Clear</button>
+      </div>
+      <div id="adminFeedbackList" class="admin-list"></div>
+    </section>
+
+    <section id="contentDatabaseSection" class="glass-5 panel-card">
+      <h2>5. Supabase Content &amp; Backups</h2>
+      <p class="sub-copy">Content edits are saved to Supabase, not committed to GitHub. Live pages refresh from the database automatically.</p>
+      <div class="btn-row">
+        <button id="downloadBackupBtn" class="glass-btn" type="button">Download JSON Backup</button>
+        <button id="reloadRemoteBtn" class="glass-btn" type="button">Reload Latest Database Content</button>
+      </div>
+      <p id="databaseStatus" class="muted-tag" role="status" aria-live="polite"></p>
+      <div class="panel-head">
+        <h3>Recent Administrative Changes</h3>
+      </div>
+      <div id="adminAuditList" class="admin-list"></div>
+      <p id="adminStatus" class="success-text" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- 6. Events Manager -->
+    <section class="glass-5 panel-card">
+      <h2>6. Events Manager</h2>
+      <p class="sub-copy">Add upcoming village events, festivals, or meetings. Leave empty to show "Coming Soon".</p>
+      <form id="eventAddForm" class="stack-form">
+        <input type="text" id="eventTitleInput" placeholder="Event Title (e.g., Pongal Festival)" required />
+        <input type="text" id="eventDateInput" placeholder="Date & Time (e.g., 15 Jan 2027, 09:00 AM)" />
+        <input type="text" id="eventPlaceInput" placeholder="Place (e.g., Village Temple Ground)" />
+        <textarea id="eventDescInput" rows="2" placeholder="Event Description (Optional)"></textarea>
+        <button type="submit" class="neon-btn">Add Event</button>
+      </form>
+      <div id="adminEventList" class="admin-list"></div>
+    </section>
+
+    <!-- 7. Village Images Manager -->
+    <section class="glass-5 panel-card">
+      <h2>7. Village Images Manager</h2>
+      <p class="sub-copy">Add village photos (file path like <code>images/photo.jpg</code> or image URL). Leave empty to show "Coming Soon".</p>
+      <form id="villageImageAddForm" class="stack-form">
+        <input type="text" id="villageImgTitleInput" placeholder="Image Title (e.g., Village Temple)" required />
+        <input type="text" id="villageImgUrlInput" placeholder="Image Path or URL (e.g., images/temple.jpg)" required />
+        <input type="text" id="villageImgCaptionInput" placeholder="Short Caption (Optional)" />
+        <button type="submit" class="neon-btn">Add Village Image</button>
+      </form>
+      <div id="adminVillageImageList" class="admin-list"></div>
+    </section>
+
+    <!-- 8. Village Videos Manager -->
+    <section class="glass-5 panel-card">
+      <h2>8. Village Videos Manager</h2>
+      <p class="sub-copy">Add YouTube video links or video file paths (e.g., <code>videos/clip.mp4</code>). Leave empty to show "Coming Soon".</p>
+      <form id="villageVideoAddForm" class="stack-form">
+        <input type="text" id="villageVidTitleInput" placeholder="Video Title (e.g., Village Festival Highlights)" required />
+        <input type="text" id="villageVidUrlInput" placeholder="YouTube Link or Video Path" required />
+        <input type="text" id="villageVidDescInput" placeholder="Short Description (Optional)" />
+        <button type="submit" class="neon-btn">Add Village Video</button>
+      </form>
+      <div id="adminVillageVideoList" class="admin-list"></div>
+    </section>
+
+    <!-- 9. Village Highlights Manager -->
+    <section class="glass-5 panel-card">
+      <h2>9. Village Highlights Manager</h2>
+      <form id="highlightAddForm" class="stack-form">
+        <input type="text" id="highlightTitleInput" placeholder="Highlight Title" required />
+        <textarea id="highlightDescInput" rows="2" placeholder="Highlight Description" required></textarea>
+        <button type="submit" class="neon-btn">Add Highlight</button>
+      </form>
+      <div id="adminHighlightList" class="admin-list"></div>
+    </section>
+
+    <!-- 10. Location & Post Office Editor -->
+    <section class="glass-5 panel-card">
+      <h2>10. Location &amp; Post Office</h2>
+      <form id="locationForm" class="stack-form">
+        <label for="locVillageInput">Village Name</label>
+        <input type="text" id="locVillageInput" required />
+
+        <label for="locMapUrlInput">Village Google Maps URL</label>
+        <input type="url" id="locMapUrlInput" placeholder="https://maps.app.goo.gl/..." />
+
+        <label for="locPostInput">Post</label>
+        <input type="text" id="locPostInput" required />
+
+        <label for="locTalukInput">Taluk</label>
+        <input type="text" id="locTalukInput" required />
+
+        <label for="locDistrictInput">District</label>
+        <input type="text" id="locDistrictInput" required />
+
+        <label for="locStateInput">State</label>
+        <input type="text" id="locStateInput" required />
+
+        <hr class="divider" />
+
+        <label for="postNameInput">Post Office Name</label>
+        <input type="text" id="postNameInput" required />
+
+        <label for="postServingInput">Serving Area</label>
+        <input type="text" id="postServingInput" required />
+
+        <label for="postHoursInput">Working Hours</label>
+        <input type="text" id="postHoursInput" required />
+
+        <label for="postMapUrlInput">Post Office Google Maps URL</label>
+        <input type="url" id="postMapUrlInput" placeholder="https://maps.app.goo.gl/..." />
+
+        <button type="submit" class="neon-btn">Save Location &amp; Post Office</button>
+      </form>
+    </section>
+
+    <!-- 11. Emergency Helplines (SOS) Manager -->
+    <section class="glass-5 panel-card">
+      <h2>11. Emergency Helplines (SOS)</h2>
+      <form id="sosAddForm" class="stack-form">
+        <input type="text" id="sosLabelInput" placeholder="Service Name (e.g., Ambulance)" required />
+        <input type="text" id="sosNumberInput" placeholder="Phone Number (e.g., 108)" required />
+        <button type="submit" class="neon-btn">Add Helpline</button>
+      </form>
+      <div id="adminSosList" class="admin-list"></div>
+    </section>
+
+    <!-- 12. News & Alerts Manager -->
+    <section class="glass-5 panel-card">
+      <h2>12. News &amp; Alerts Manager</h2>
+      <p class="sub-copy">Add, edit, or delete village announcements, power cut alerts, or Panchayat notices. Leave empty to show "Coming Soon".</p>
+      <form id="newsAddForm" class="stack-form">
+        <input type="text" id="newsTitleInput" placeholder="Title (e.g., Power Maintenance)" required />
+        <input type="text" id="newsCategoryInput" placeholder="Category (Notice / Urgent / Power Cut)" value="Notice" />
+        <input type="text" id="newsDateInput" placeholder="Date (e.g., 26 Dec 2026)" />
+        <textarea id="newsDescInput" rows="2" placeholder="Short details (Optional)"></textarea>
+        <div class="btn-row">
+          <button type="submit" id="newsSubmitBtn" class="neon-btn">Add News / Alert</button>
+          <button type="button" id="newsCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
+        </div>
+      </form>
+      <div id="adminNewsList" class="admin-list"></div>
+    </section>
+
+    <!-- 13. Shops & Services Manager -->
+    <section class="glass-5 panel-card">
+      <h2>13. Shops &amp; Services Manager</h2>
+      <p class="sub-copy">Add, edit, or delete local shops, schools, hospitals, or service contacts. Leave empty to show "Coming Soon".</p>
+      <form id="serviceAddForm" class="stack-form">
+        <input type="text" id="serviceNameInput" placeholder="Shop / Service Name (e.g., Village Ration Shop)" required />
+        <input type="text" id="serviceCategoryInput" placeholder="Category (Shop / Hospital / Electrician / School)" />
+        <input type="tel" id="servicePhoneInput" placeholder="Phone Number (Optional)" />
+        <input type="text" id="serviceHoursInput" placeholder="Timings (e.g., 08:00 AM – 08:00 PM)" />
+        <input type="text" id="serviceNoteInput" placeholder="Short Note (Optional)" />
+        <div class="btn-row">
+          <button type="submit" id="serviceSubmitBtn" class="neon-btn">Add Shop / Service</button>
+          <button type="button" id="serviceCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
+        </div>
+      </form>
+      <div id="adminServiceList" class="admin-list"></div>
+    </section>
+  </main>
+
+  <script src="data/village-data.js"></script>
+  <script src="js/content-api.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/media-lightbox.js"></script>
+</body>
+</html>
