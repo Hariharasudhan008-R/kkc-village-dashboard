@@ -100,8 +100,12 @@ async function sendViaWeb3Forms(fetchImpl, accessKey, { name, phone, message, su
     5500
   );
   const payload = await readJson(res);
+  const msg = String(payload?.message || "");
+  if (/<!doctype html|<html|just a moment|cloudflare/i.test(msg)) {
+    throw new Error("Server relay blocked by anti-bot check.");
+  }
   if (!res.ok || payload?.success === false) {
-    throw new Error(payload?.message || `Web3Forms failed (${res.status})`);
+    throw new Error(msg || `Web3Forms failed (${res.status})`);
   }
   return { provider: "web3forms" };
 }

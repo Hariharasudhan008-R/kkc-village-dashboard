@@ -34,9 +34,11 @@ function invokeConfig(method) {
 
 const previousUrl = process.env.SUPABASE_URL;
 const previousKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+const previousWeb3Key = process.env.WEB3FORMS_ACCESS_KEY;
 try {
   delete process.env.SUPABASE_URL;
   delete process.env.SUPABASE_PUBLISHABLE_KEY;
+  delete process.env.WEB3FORMS_ACCESS_KEY;
   assert.equal(invokeConfig('POST').statusCode, 405);
   assert.equal(invokeConfig('GET').statusCode, 503);
   process.env.SUPABASE_URL = 'https://project.supabase.co';
@@ -47,12 +49,17 @@ try {
     supabaseUrl: 'https://project.supabase.co',
     publishableKey: 'test-publishable-key'
   });
+  process.env.WEB3FORMS_ACCESS_KEY = 'test-web3-public-key';
+  const configuredWithWeb3 = invokeConfig('GET');
+  assert.equal(configuredWithWeb3.body.web3formsAccessKey, 'test-web3-public-key');
   assert.equal(configured.headers['Cache-Control'], 'no-store');
 } finally {
   if (previousUrl === undefined) delete process.env.SUPABASE_URL;
   else process.env.SUPABASE_URL = previousUrl;
   if (previousKey === undefined) delete process.env.SUPABASE_PUBLISHABLE_KEY;
   else process.env.SUPABASE_PUBLISHABLE_KEY = previousKey;
+  if (previousWeb3Key === undefined) delete process.env.WEB3FORMS_ACCESS_KEY;
+  else process.env.WEB3FORMS_ACCESS_KEY = previousWeb3Key;
 }
 
 const apiCalls = [];

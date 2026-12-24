@@ -739,24 +739,54 @@
     const timeoutId = controller ? window.setTimeout(() => controller.abort(), 8000) : 0;
 
     try {
-      const res = await fetch("/api/feedback", {
-        method: "POST",
-        signal: controller ? controller.signal : undefined,
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json"
-        },
-        body: JSON.stringify({
-          name,
-          phone: phone || "Not provided",
-          message,
-          submittedAt: dateStr
-        })
-      });
+      let delivered = false;
+      try {
+        const cfg = await window.VillageContent?.getConfig?.();
+        const web3Key = (cfg?.web3formsAccessKey || "").trim();
+        if (web3Key) {
+          const formData = new FormData();
+          formData.append("access_key", web3Key);
+          formData.append("subject", `Karuppukurichi Feedback from ${name}`);
+          formData.append("from_name", "KKC Village Dashboard");
+          formData.append("name", name);
+          formData.append("phone", phone || "Not provided");
+          formData.append("submittedAt", dateStr);
+          formData.append("message", message);
 
-      const payload = await res.json().catch(() => ({}));
-      if (!res.ok || !payload.ok) {
-        throw new Error(payload.error || "Could not deliver feedback to admin email.");
+          const w3Res = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            signal: controller ? controller.signal : undefined,
+            body: formData
+          });
+          const w3Payload = await w3Res.json().catch(() => ({}));
+          if (w3Res.ok && w3Payload.success) {
+            delivered = true;
+          }
+        }
+      } catch {
+        // Fall back to /api/feedback relay below
+      }
+
+      if (!delivered) {
+        const res = await fetch("/api/feedback", {
+          method: "POST",
+          signal: controller ? controller.signal : undefined,
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: JSON.stringify({
+            name,
+            phone: phone || "Not provided",
+            message,
+            submittedAt: dateStr
+          })
+        });
+
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok || !payload.ok) {
+          throw new Error(payload.error || "Could not deliver feedback to admin email.");
+        }
       }
 
       localStorage.setItem("kk_fb_last_sent", String(Date.now()));
