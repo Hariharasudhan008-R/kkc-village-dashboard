@@ -1,21 +1,19 @@
 /* =========================================================
    AUTOMATIC SEASONAL & FESTIVAL EFFECTS (IST Asia/Kolkata)
-   - Dec 1  – Dec 24 : Happy Winter (Silky Snowfall & Frost Glow)
-   - Dec 25 – Dec 27 : Happy Christmas (Snow + Twinkling Stars + Lights)
+   - Dec 1  – Dec 24 : Winter Snowfall & Frost Glow
+   - Dec 25 – Dec 27 : Happy Christmas (Santa Sleigh Sky + Snow + Lights)
    - Dec 28 – Jan 3  : Happy New Year (Firework Rockets + Confetti)
-   - Jan 4  – Jan 12 : Happy Pongal (Golden Petals + Thoranam)
-   - Jan 13          : Happy Bhogi (Warm Embers + Golden Sparkles)
-   - Jan 14          : Happy Pongal (Thai Pongal Harvest Celebration)
-   - Jan 15          : Happy Mattu Pongal (Floral Petals + Sparkles)
-   - Jan 16 – Jan 17 : Happy Uzhavar Thirunal (Green-Gold Harvest Glow)
-   - Jan 18 – Jan 27 : Happy Republic Day (Tricolor Ribbons + Lights)
+   - Jan 4  – Jan 15 : Happy Pongal (Golden Petals + Thoranam)
+   - Jan 16          : Happy Mattu Pongal (Floral Petals + Sparkles)
+   - Jan 17          : Happy Uzhavar Dina Nalvazhthukkal (Harvest Glow)
+   - Jan 19 – Jan 27 : Happy Republic Day (Tricolor Ribbons + Lights)
+   - All other dates : Normal Dashboard Effect
    ========================================================= */
 (function () {
   const ALL_FESTIVAL_IDS = [
     "winter",
     "christmas",
     "newyear",
-    "bhogi",
     "pongal",
     "mattu-pongal",
     "uzhavar-thirunal",
@@ -54,19 +52,16 @@
       const displayYear = month === 12 ? year + 1 : year;
       return { id: "newyear", year: displayYear };
     }
-    if (month === 1 && day === 13) {
-      return { id: "bhogi", year };
-    }
-    if (month === 1 && ((day >= 4 && day <= 12) || day === 14)) {
+    if (month === 1 && day >= 4 && day <= 15) {
       return { id: "pongal", year };
     }
-    if (month === 1 && day === 15) {
+    if (month === 1 && day === 16) {
       return { id: "mattu-pongal", year };
     }
-    if (month === 1 && (day === 16 || day === 17)) {
+    if (month === 1 && day === 17) {
       return { id: "uzhavar-thirunal", year };
     }
-    if (month === 1 && day >= 18 && day <= 27) {
+    if (month === 1 && day >= 19 && day <= 27) {
       return { id: "republic-day", year };
     }
     return null;
@@ -90,16 +85,16 @@
       className: "festival-winter",
       iconLeft: "❄️",
       iconRight: "☃️",
-      badge: "Happy Winter! • Karuppukurichi",
+      badge: "Winter Season • Karuppukurichi",
       message: "Cool December snowfall and peaceful winter days across our village.",
       lightsCount: 0
     },
     christmas: {
       className: "festival-christmas",
-      iconLeft: "🎄",
-      iconRight: "🎅",
+      iconLeft: "🎅",
+      iconRight: "🎄",
       badge: "Happy Christmas! • ஹாப்பி கிறிஸ்மஸ்!",
-      message: "Wishing everyone in Karuppukurichi joy, warmth, and peace! 🎁❄️",
+      message: "Wishing everyone in Karuppukurichi joy, warmth, and peace under the starry winter sky! 🎁❄️",
       lightsCount: 22
     },
     newyear: {
@@ -109,14 +104,6 @@
       badge: `Happy New Year ${active.year}! • ஹாப்பி நியூ இயர்!`,
       message: `Wishing Karuppukurichi a bright, healthy, and prosperous ${active.year}! ✨🎉`,
       lightsCount: 22
-    },
-    bhogi: {
-      className: "festival-bhogi",
-      iconLeft: "🔥",
-      iconRight: "🌾",
-      badge: "Happy Bhogi! • ஹாப்பி போகி!",
-      message: "Welcoming fresh beginnings, warmth, and prosperity across Karuppukurichi! ✨",
-      lightsCount: 20
     },
     pongal: {
       className: "festival-pongal",
@@ -137,9 +124,9 @@
     "uzhavar-thirunal": {
       className: "festival-uzhavar-thirunal",
       iconLeft: "🚜",
-      iconRight: "🌱",
-      badge: "Happy Uzhavar Thirunal! • ஹாப்பி உழவர் திருநாள்!",
-      message: "Saluting our hardworking farmers and celebrating green fields & unity! 🌾☀️",
+      iconRight: "🌾",
+      badge: "ஹாப்பி உழவர் தின நல்வாழ்த்துக்கள்! • Happy Uzhavar Day!",
+      message: "Saluting our hardworking farmers and celebrating green fields & unity across Karuppukurichi! 🌱☀️",
       lightsCount: 20
     },
     "republic-day": {
@@ -194,7 +181,7 @@
     document.body.prepend(banner);
   }
 
-  // 3. Silky-Smooth Delta-Timed Canvas Particle Engine (60Hz / 120Hz consistent)
+  // 3. Silky-Smooth Delta-Timed Canvas Engine (60Hz / 120Hz consistent)
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduceMotion) return;
 
@@ -223,6 +210,12 @@
   const particles = [];
   const secondary = [];
   const rockets = [];
+  const santaState = {
+    x: -160,
+    y: 78,
+    phase: 0,
+    speed: 1.05
+  };
 
   function drawStar(cx, cy, spikes, outerR, innerR) {
     let rot = (Math.PI / 2) * 3;
@@ -253,6 +246,59 @@
     ctx.restore();
   }
 
+  function drawChristmasSkyAccents(timeDt) {
+    // Soft glowing moon in upper-right sky
+    const moonX = Math.max(width - 96, width * 0.86);
+    const moonY = 74;
+    ctx.save();
+    const glow = ctx.createRadialGradient(moonX, moonY, 8, moonX, moonY, 54);
+    glow.addColorStop(0, "rgba(254, 249, 195, 0.45)");
+    glow.addColorStop(1, "rgba(254, 249, 195, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 54, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(254, 243, 199, 0.88)";
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 17, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.arc(moonX + 6, moonY - 4, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Gliding Santa sleigh + reindeer silhouette/emojis across the night sky
+    santaState.phase += 0.03 * timeDt;
+    santaState.x += santaState.speed * timeDt;
+    if (santaState.x > width + 180) {
+      santaState.x = -180;
+    }
+    const bobY = santaState.y + Math.sin(santaState.phase) * 10;
+
+    // Golden sleigh stardust trail
+    ctx.save();
+    for (let t = 1; t <= 6; t++) {
+      ctx.globalAlpha = 0.34 - t * 0.048;
+      ctx.fillStyle = t % 2 === 0 ? "#fde047" : "#bae6fd";
+      ctx.beginPath();
+      ctx.arc(santaState.x - t * 14, bobY + Math.sin(santaState.phase - t * 0.35) * 4, 3.2 - t * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 0.92;
+    ctx.font = "22px system-ui, sans-serif";
+    ctx.textBaseline = "middle";
+    // Reindeer leading sleigh from left to right
+    ctx.save();
+    ctx.translate(santaState.x, bobY);
+    ctx.scale(-1, 1);
+    ctx.fillText("🛷🎅", -24, 0);
+    ctx.fillText("🦌", -78, -3);
+    ctx.restore();
+    ctx.restore();
+  }
+
   if (active.id === "winter" || active.id === "christmas") {
     const snowCount = Math.min(95, Math.max(48, Math.floor(window.innerWidth / 15)));
     for (let i = 0; i < snowCount; i++) {
@@ -276,13 +322,13 @@
       });
     }
     if (active.id === "christmas") {
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 28; i++) {
         secondary.push({
           x: Math.random() * width,
-          y: Math.random() * (height * 0.65),
-          r: 3.2 + Math.random() * 3.6,
+          y: Math.random() * (height * 0.55),
+          r: 2.8 + Math.random() * 3.5,
           phase: Math.random() * Math.PI * 2,
-          color: ["#fde047", "#f87171", "#4ade80", "#38bdf8"][i % 4]
+          color: ["#fde047", "#f87171", "#4ade80", "#bae6fd"][i % 4]
         });
       }
     }
@@ -337,34 +383,7 @@
       if (!document.hidden && rockets.length < 4) launchRocket();
     }, 1250);
     rockets._explode = explodeRocket;
-  } else if (active.id === "bhogi") {
-    // Rising warm Bhogi bonfire embers + golden sparks
-    const emberColors = ["#fb923c", "#f97316", "#facc15", "#ef4444", "#fde047"];
-    const emberCount = Math.min(72, Math.max(36, Math.floor(window.innerWidth / 22)));
-    for (let i = 0; i < emberCount; i++) {
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: 1.5 + Math.random() * 3.0,
-        vy: -(0.7 + Math.random() * 1.4),
-        vx: -0.35 + Math.random() * 0.7,
-        phase: Math.random() * Math.PI * 2,
-        alpha: 0.45 + Math.random() * 0.5,
-        color: emberColors[i % emberColors.length]
-      });
-    }
-    for (let i = 0; i < 18; i++) {
-      secondary.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vy: -(0.35 + Math.random() * 0.55),
-        r: 2.0 + Math.random() * 2.5,
-        phase: Math.random() * Math.PI * 2,
-        color: "#fde047"
-      });
-    }
   } else {
-    // Pongal / Mattu Pongal / Uzhavar Thirunal / Republic Day
     const themePalettes = {
       pongal: ["#facc15", "#fb923c", "#fde047", "#4ade80", "#f97316"],
       "mattu-pongal": ["#f59e0b", "#fde047", "#22c55e", "#fb7185", "#ffffff"],
@@ -416,9 +435,12 @@
     ctx.clearRect(0, 0, width, height);
 
     if (active.id === "winter" || active.id === "christmas") {
+      if (active.id === "christmas") {
+        drawChristmasSkyAccents(dt);
+      }
       for (const s of secondary) {
         s.phase += 0.04 * dt;
-        const alpha = 0.22 + ((Math.sin(s.phase) + 1) / 2) * 0.6;
+        const alpha = 0.22 + ((Math.sin(s.phase) + 1) / 2) * 0.62;
         ctx.save();
         ctx.globalAlpha = alpha;
         ctx.fillStyle = s.color;
@@ -512,40 +534,6 @@
         ctx.moveTo(p.prevX, p.prevY);
         ctx.lineTo(p.x, p.y);
         ctx.stroke();
-        ctx.restore();
-      }
-    } else if (active.id === "bhogi") {
-      for (const s of secondary) {
-        s.phase += 0.045 * dt;
-        s.y += s.vy * dt;
-        if (s.y < -10) {
-          s.y = height + 10;
-          s.x = Math.random() * width;
-        }
-        ctx.save();
-        ctx.globalAlpha = 0.22 + ((Math.sin(s.phase) + 1) / 2) * 0.52;
-        ctx.fillStyle = s.color;
-        drawStar(s.x, s.y, 4, s.r * 1.35, s.r * 0.45);
-        ctx.restore();
-      }
-      for (const p of particles) {
-        p.phase += 0.025 * dt;
-        p.x += (p.vx + Math.sin(p.phase) * 0.35) * dt;
-        p.y += p.vy * dt;
-        if (p.y < -10) {
-          p.y = height + 10;
-          p.x = Math.random() * width;
-        }
-        ctx.save();
-        ctx.globalAlpha = p.alpha * 0.35;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * 2.1, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = p.alpha;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
         ctx.restore();
       }
     } else {
