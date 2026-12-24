@@ -887,6 +887,34 @@
   renderDashboard();
   window.applyLanguage(langSelect.value);
 
+  // User Color Theme Toggle (Default Liquid Theme vs Pure Dark Theme)
+  (function initUserDarkThemeToggle() {
+    const THEME_KEY = "kk_color_mode";
+    const toggleBtn = document.getElementById("themeModeToggle");
+    if (!toggleBtn) return;
+
+    function applyColorMode(mode) {
+      const isDark = mode === "dark";
+      document.body.classList.toggle("theme-dark", isDark);
+      toggleBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+      toggleBtn.textContent = isDark ? "✨ Default" : "🌙 Dark";
+    }
+
+    let savedMode = "default";
+    try {
+      savedMode = localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "default";
+    } catch {}
+    applyColorMode(savedMode);
+
+    toggleBtn.addEventListener("click", () => {
+      const nextMode = document.body.classList.contains("theme-dark") ? "default" : "dark";
+      try {
+        localStorage.setItem(THEME_KEY, nextMode);
+      } catch {}
+      applyColorMode(nextMode);
+    });
+  })();
+
   // Prevent copy, cut, paste, right-click, drag, and text selection on the public dashboard
   (function initCopyProtect() {
     const blockEvent = (e) => {
