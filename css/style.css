@@ -2,13 +2,15 @@
    5-LAYER LIQUID GLASS + NEON HIGHLIGHT THEME
    ========================================================= */
 :root {
-  --bg-deep: #070b1a;
-  --bg-mid: #101b38;
-  --glass-bg: rgba(255, 255, 255, 0.11);
-  --glass-rim: rgba(255, 255, 255, 0.28);
+  --bg-deep: #040814;
+  --bg-mid: #0d1b36;
+  --bg-accent: #092438;
+  --glass-bg: rgba(255, 255, 255, 0.1);
+  --glass-rim: rgba(148, 226, 255, 0.28);
   --neon-cyan: #00f0ff;
   --neon-pink: #ff3cac;
   --neon-green: #22c55e;
+  --neon-gold: #fbbf24;
   --text-main: #f8fafc;
   --text-soft: #cbd5e1;
 }
@@ -22,10 +24,28 @@
 
 body {
   min-height: 100vh;
-  background: radial-gradient(circle at top left, var(--bg-mid), var(--bg-deep) 70%);
+  background:
+    radial-gradient(circle at 12% 10%, var(--bg-accent), transparent 46%),
+    radial-gradient(circle at 88% 18%, #1a103d, transparent 44%),
+    linear-gradient(160deg, var(--bg-mid), var(--bg-deep) 74%);
   color: var(--text-main);
-  padding: 16px;
+  padding: 18px 16px 32px;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(circle at 50% 30%, #000 35%, transparent 90%);
+  -webkit-mask-image: radial-gradient(circle at 50% 30%, #000 35%, transparent 90%);
 }
 
 /* Layer 1: Animated Liquid Orbs */
@@ -58,29 +78,37 @@ body {
 /* Layers 2–5: Frosted Glass + Specular Sheen + Neon Rim + Depth Shadow */
 .glass-5 {
   position: relative;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(16, 28, 56, 0.56) 58%,
+    rgba(0, 240, 255, 0.07) 100%
+  );
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
   border: 1px solid var(--glass-rim);
-  border-radius: 22px;
+  border-radius: 24px;
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.4),
-    0 12px 32px rgba(0, 0, 0, 0.35),
-    0 0 22px rgba(0, 240, 255, 0.08);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+    inset 0 1px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -1px 1px rgba(0, 240, 255, 0.1),
+    0 14px 36px rgba(2, 6, 23, 0.48),
+    0 0 24px rgba(0, 240, 255, 0.08);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .glass-5:hover {
+  border-color: rgba(0, 240, 255, 0.42);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.5),
-    0 16px 36px rgba(0, 0, 0, 0.42),
-    0 0 26px rgba(0, 240, 255, 0.16);
+    inset 0 1px 1px rgba(255, 255, 255, 0.52),
+    inset 0 -1px 1px rgba(0, 240, 255, 0.18),
+    0 18px 42px rgba(2, 6, 23, 0.56),
+    0 0 30px rgba(0, 240, 255, 0.16);
 }
 
 .topbar,
 .nav-bar,
 .dashboard-wrap {
-  max-width: 1120px;
+  max-width: 1160px;
   margin: 0 auto 16px;
 }
 
@@ -89,7 +117,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
@@ -181,6 +209,12 @@ body {
   display: flex;
   gap: 8px;
   overflow-x: auto;
+  scrollbar-width: none;
+  scroll-padding-inline: 12px;
+}
+
+.nav-bar::-webkit-scrollbar {
+  display: none;
 }
 
 .nav-tab {
@@ -307,33 +341,60 @@ body {
 
 .hero-text h2,
 .bus-hero-text h2 {
-  font-size: 1.75rem;
+  font-size: clamp(1.38rem, 2.5vw, 1.85rem);
   margin-bottom: 10px;
+  background: linear-gradient(120deg, #ffffff 35%, #67e8f9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .hero-text p,
 .bus-hero-text p,
 .sub-copy {
   color: var(--text-soft);
-  line-height: 1.55;
+  line-height: 1.6;
   margin-bottom: 16px;
 }
 
 .stats-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
 .glass-mini {
-  padding: 12px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  position: relative;
+  padding: 13px 10px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(0, 240, 255, 0.05));
+  border: 1px solid rgba(148, 226, 255, 0.24);
   text-align: center;
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-.glass-mini strong { display: block; font-size: 0.95rem; }
+.glass-mini::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18%;
+  right: 18%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+}
+
+.glass-mini:hover {
+  transform: translateY(-2px);
+  border-color: rgba(0, 240, 255, 0.5);
+}
+
+.glass-mini strong {
+  display: block;
+  font-size: 0.94rem;
+  word-break: break-word;
+}
 .glass-mini span { font-size: 0.75rem; color: var(--text-soft); }
 
 .section-label {
@@ -423,12 +484,20 @@ th { color: #7dd3fc; font-size: 0.88rem; }
 
 input, textarea {
   width: 100%;
-  padding: 11px 14px;
-  border-radius: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
   border: 1px solid var(--glass-rim);
-  background: rgba(8, 15, 34, 0.65);
+  background: rgba(6, 12, 28, 0.74);
   color: #fff;
-  font-size: 0.94rem;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+input:focus, textarea:focus, .glass-select:focus {
+  outline: none;
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.16);
+  background: rgba(8, 17, 38, 0.9);
 }
 
 .success-text {
@@ -505,7 +574,7 @@ input, textarea {
 
 .admin-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 16px;
 }
 
@@ -555,14 +624,94 @@ input, textarea {
 }
 
 @media (max-width: 768px) {
+  body {
+    padding: 12px 10px 26px;
+  }
+
+  .topbar {
+    padding: 12px 14px;
+  }
+
+  .brand-logo {
+    width: 46px;
+    height: 46px;
+  }
+
+  .brand h1 {
+    font-size: 1.12rem;
+  }
+
+  .top-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .glass-select {
+    flex: 1;
+    min-width: 0;
+  }
+
   .hero-card,
   .bus-hero-card {
     grid-template-columns: 1fr;
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .info-card,
+  .panel-card {
+    padding: 15px;
   }
 
   .road-board-img,
   .bus-stand-img {
-    height: 250px;
+    height: 230px;
+  }
+
+  th, td {
+    padding: 9px 10px;
+    font-size: 0.86rem;
+  }
+
+  .festival-banner {
+    padding: 10px 14px;
+    border-radius: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .glass-mini {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: left;
+    padding: 10px 14px;
+  }
+
+  .glass-mini::before {
+    left: 0;
+    right: auto;
+    top: 18%;
+    bottom: 18%;
+    width: 3px;
+    height: auto;
+    background: linear-gradient(180deg, transparent, var(--neon-cyan), transparent);
+  }
+
+  .nav-tab {
+    min-width: auto;
+    padding: 9px 13px;
+    font-size: 0.88rem;
+  }
+
+  .btn-row > * {
+    flex: 1 1 auto;
+    text-align: center;
   }
 }
 
