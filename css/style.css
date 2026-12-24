@@ -1727,16 +1727,32 @@ body.festival-republic-day {
 }
 
 /* =========================================================
-   USER CUSTOM DARK THEME (OLED Obsidian High-Contrast Mode)
-   Works alongside all automatic seasonal & festival effects
+   USER CUSTOMIZABLE MULTI-THEME SUITE (Default is Initial)
+   - Default, Dark, Light, Neon, Liquid Glass, Emerald,
+     Sunset, Heritage Gold, Deep Ocean, Cosmic Rose
    ========================================================= */
-.theme-mode-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
+.theme-mode-select {
+  max-width: 175px;
 }
 
+body {
+  transition: background 0.45s ease, color 0.3s ease;
+}
+
+/* Polished unique elevation & luminous glass sheen */
+.glass-5 {
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.48),
+    inset 0 -1px 2px rgba(0, 240, 255, 0.14),
+    0 16px 40px rgba(2, 6, 23, 0.5),
+    0 0 28px rgba(0, 240, 255, 0.09);
+}
+
+.topbar {
+  border-color: rgba(148, 226, 255, 0.34);
+}
+
+/* 1. Dark Theme (OLED Obsidian) */
 body.theme-dark {
   --bg-deep: #010205;
   --bg-mid: #070a12;
@@ -1747,25 +1763,17 @@ body.theme-dark {
     linear-gradient(165deg, #060911 0%, #010205 78%) !important;
 }
 
-body.theme-dark .orb {
-  opacity: 0.2;
-}
+body.theme-dark .orb { opacity: 0.18; }
 
 body.theme-dark .glass-5 {
-  background: linear-gradient(
-    150deg,
-    rgba(18, 24, 38, 0.88) 0%,
-    rgba(8, 11, 19, 0.94) 100%
-  );
+  background: linear-gradient(150deg, rgba(16, 22, 36, 0.9) 0%, rgba(7, 10, 17, 0.96) 100%);
   border-color: rgba(148, 163, 184, 0.24);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 14px 36px rgba(0, 0, 0, 0.72),
-    0 0 20px rgba(0, 240, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 36px rgba(0, 0, 0, 0.78);
 }
 
-body.theme-dark .glass-mini {
-  background: rgba(15, 23, 42, 0.86);
+body.theme-dark .glass-mini,
+body.theme-dark .sos-list li {
+  background: rgba(15, 23, 42, 0.78);
   border-color: rgba(148, 163, 184, 0.22);
 }
 
@@ -1776,8 +1784,264 @@ body.theme-dark .glass-select {
   border-color: rgba(148, 163, 184, 0.28);
 }
 
-body.theme-dark .sos-list li {
-  background: rgba(15, 23, 42, 0.72);
+/* 2. Light Theme (Crisp Frosted Daylight Pearl) */
+body.theme-light {
+  --bg-deep: #dceeff;
+  --bg-mid: #eef6ff;
+  --bg-accent: #e0f2fe;
+  --glass-rim: rgba(14, 116, 144, 0.22);
+  --text-main: #0f172a;
+  --text-soft: #334155;
+  color: #0f172a;
+  background:
+    radial-gradient(circle at 12% 10%, #bae6fd, transparent 48%),
+    radial-gradient(circle at 88% 18%, #e9d5ff, transparent 45%),
+    linear-gradient(160deg, #f8fbff 0%, #e0f2fe 100%) !important;
+}
+
+body.theme-light .orb { opacity: 0.28; }
+
+body.theme-light .glass-5 {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(241, 248, 255, 0.74));
+  border-color: rgba(14, 116, 144, 0.24);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    0 12px 30px rgba(15, 23, 42, 0.1),
+    0 0 18px rgba(14, 165, 233, 0.08);
+}
+
+body.theme-light .brand h1,
+body.theme-light .panel-card h2,
+body.theme-light .section-label,
+body.theme-light .glass-mini strong,
+body.theme-light .quick-action-card strong,
+body.theme-light td {
+  color: #0f172a;
+  text-shadow: none;
+}
+
+body.theme-light .hero-text h2,
+body.theme-light .bus-hero-text h2 {
+  background: linear-gradient(120deg, #0f172a 25%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+body.theme-light .brand p,
+body.theme-light .glass-mini span,
+body.theme-light .fb-rating-label,
+body.theme-light .info-card p strong,
+body.theme-light th {
+  color: #0369a1;
+}
+
+body.theme-light .info-card h3,
+body.theme-light .panel-card h3 {
+  color: #0c4a6e;
+  border-bottom-color: rgba(2, 132, 199, 0.2);
+}
+
+body.theme-light .hero-text p,
+body.theme-light .bus-hero-text p,
+body.theme-light .info-card p,
+body.theme-light .sos-list li span,
+body.theme-light .festival-badge-msg {
+  color: #1e293b;
+}
+
+body.theme-light .sub-copy { color: #475569; }
+body.theme-light .nav-tab { color: #334155; }
+body.theme-light .nav-tab.active { color: #0f172a; }
+body.theme-light .nav-liquid-pill {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(186, 230, 253, 0.55));
+  border-color: rgba(2, 132, 199, 0.45);
+}
+
+body.theme-light .glass-btn,
+body.theme-light .glass-select,
+body.theme-light .glass-mini,
+body.theme-light .sos-list li,
+body.theme-light .fb-rating-box {
+  background: rgba(255, 255, 255, 0.78);
+  color: #0f172a;
+  border-color: rgba(14, 116, 144, 0.25);
+}
+
+body.theme-light .glass-select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+body.theme-light input,
+body.theme-light textarea {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f172a;
+  border-color: rgba(14, 116, 144, 0.3);
+}
+
+body.theme-light .neon-pill,
+body.theme-light .muted-tag,
+body.theme-light .live-clock-pill {
+  color: #0369a1;
+  background: rgba(14, 165, 233, 0.14);
+  border-color: rgba(2, 132, 199, 0.35);
+}
+
+body.theme-light .sos-list a,
+body.theme-light td:first-child strong {
+  color: #0284c7;
+}
+
+body.theme-light .fb-rating-readout {
+  color: #b45309;
+}
+
+body.theme-light .festival-badge-title {
+  color: #0f172a;
+}
+
+/* 3. Neon Theme (Cyberpunk Electric Neon) */
+body.theme-neon {
+  --neon-cyan: #00fff0;
+  --neon-pink: #ff1cf7;
+  --glass-rim: rgba(255, 28, 247, 0.45);
+  background:
+    radial-gradient(circle at 15% 15%, rgba(255, 28, 247, 0.26), transparent 44%),
+    radial-gradient(circle at 85% 80%, rgba(0, 255, 240, 0.22), transparent 44%),
+    linear-gradient(155deg, #120428 0%, #05020e 78%) !important;
+}
+
+body.theme-neon .glass-5 {
+  background: linear-gradient(145deg, rgba(255, 28, 247, 0.12), rgba(0, 255, 240, 0.08));
+  border-color: rgba(0, 255, 240, 0.42);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 0 28px rgba(255, 28, 247, 0.22), 0 14px 34px rgba(0, 0, 0, 0.55);
+}
+
+body.theme-neon .neon-btn {
+  background: linear-gradient(135deg, #00fff0, #ff1cf7);
+  color: #080212;
+  box-shadow: 0 0 22px rgba(255, 28, 247, 0.5);
+}
+
+/* 4. Liquid Glass Theme (Crystal Clear Aqua Ice Refraction) */
+body.theme-liquid-glass {
+  --neon-cyan: #7dd3fc;
+  --glass-rim: rgba(255, 255, 255, 0.55);
+  background:
+    radial-gradient(circle at 20% 18%, rgba(56, 189, 248, 0.34), transparent 48%),
+    radial-gradient(circle at 82% 76%, rgba(167, 243, 208, 0.26), transparent 46%),
+    linear-gradient(150deg, #0f294a 0%, #08182e 78%) !important;
+}
+
+body.theme-liquid-glass .glass-5 {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.08) 48%,
+    rgba(125, 211, 252, 0.16) 100%
+  );
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1.5px solid rgba(255, 255, 255, 0.48);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.65),
+    inset 0 -2px 4px rgba(125, 211, 252, 0.22),
+    0 18px 42px rgba(3, 15, 34, 0.45);
+}
+
+/* 5. Emerald Village Theme */
+body.theme-emerald {
+  --neon-cyan: #34d399;
+  --glass-rim: rgba(52, 211, 153, 0.42);
+  background:
+    radial-gradient(circle at 18% 15%, rgba(16, 185, 129, 0.28), transparent 46%),
+    radial-gradient(circle at 85% 80%, rgba(250, 204, 21, 0.15), transparent 42%),
+    linear-gradient(160deg, #052e22 0%, #02120d 78%) !important;
+}
+
+body.theme-emerald .glass-5 {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(6, 78, 59, 0.36));
+  border-color: rgba(52, 211, 153, 0.38);
+}
+
+body.theme-emerald .neon-btn {
+  background: linear-gradient(135deg, #34d399, #a3e635);
+}
+
+/* 6. Royal Sunset Theme */
+body.theme-sunset {
+  --neon-cyan: #fb923c;
+  --glass-rim: rgba(251, 146, 60, 0.44);
+  background:
+    radial-gradient(circle at 15% 12%, rgba(244, 63, 94, 0.28), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(251, 146, 60, 0.24), transparent 45%),
+    linear-gradient(160deg, #2b1024 0%, #0b0612 78%) !important;
+}
+
+body.theme-sunset .glass-5 {
+  background: linear-gradient(145deg, rgba(244, 63, 94, 0.13), rgba(251, 146, 60, 0.1));
+  border-color: rgba(251, 146, 60, 0.4);
+}
+
+body.theme-sunset .neon-btn {
+  background: linear-gradient(135deg, #fb923c, #f43f5e);
+  color: #fff;
+}
+
+/* 7. Heritage Gold Theme */
+body.theme-gold {
+  --neon-cyan: #fbbf24;
+  --glass-rim: rgba(251, 191, 36, 0.44);
+  background:
+    radial-gradient(circle at 20% 12%, rgba(245, 158, 11, 0.24), transparent 46%),
+    radial-gradient(circle at 80% 85%, rgba(234, 179, 8, 0.16), transparent 44%),
+    linear-gradient(160deg, #231807 0%, #090703 78%) !important;
+}
+
+body.theme-gold .glass-5 {
+  background: linear-gradient(145deg, rgba(251, 191, 36, 0.14), rgba(120, 53, 15, 0.24));
+  border-color: rgba(251, 191, 36, 0.38);
+}
+
+body.theme-gold .neon-btn {
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #1c1203;
+}
+
+/* 8. Deep Ocean Theme */
+body.theme-ocean {
+  --neon-cyan: #38bdf8;
+  --glass-rim: rgba(56, 189, 248, 0.45);
+  background:
+    radial-gradient(circle at 18% 12%, rgba(14, 165, 233, 0.3), transparent 46%),
+    radial-gradient(circle at 82% 85%, rgba(45, 212, 191, 0.22), transparent 45%),
+    linear-gradient(160deg, #062540 0%, #020c1b 78%) !important;
+}
+
+body.theme-ocean .glass-5 {
+  background: linear-gradient(145deg, rgba(14, 165, 233, 0.14), rgba(15, 118, 110, 0.14));
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+/* 9. Cosmic Rose Theme */
+body.theme-cosmic {
+  --neon-cyan: #e879f9;
+  --glass-rim: rgba(232, 121, 249, 0.44);
+  background:
+    radial-gradient(circle at 18% 15%, rgba(168, 85, 247, 0.3), transparent 45%),
+    radial-gradient(circle at 84% 82%, rgba(244, 114, 182, 0.24), transparent 45%),
+    linear-gradient(160deg, #1d0c35 0%, #080412 78%) !important;
+}
+
+body.theme-cosmic .glass-5 {
+  background: linear-gradient(145deg, rgba(168, 85, 247, 0.14), rgba(244, 114, 182, 0.1));
+  border-color: rgba(232, 121, 249, 0.4);
+}
+
+body.theme-cosmic .neon-btn {
+  background: linear-gradient(135deg, #e879f9, #818cf8);
+  color: #130421;
 }
 
 /* =========================================================

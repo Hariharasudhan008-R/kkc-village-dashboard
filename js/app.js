@@ -987,31 +987,47 @@
   renderDashboard();
   window.applyLanguage(langSelect.value);
 
-  // User Color Theme Toggle (Default Liquid Theme vs Pure Dark Theme)
-  (function initUserDarkThemeToggle() {
+  // User Color Theme Selector (Default always shown first for all visitors)
+  (function initUserColorTheme() {
     const THEME_KEY = "kk_color_mode";
-    const toggleBtn = document.getElementById("themeModeToggle");
-    if (!toggleBtn) return;
+    const ALLOWED_THEMES = [
+      "default",
+      "dark",
+      "light",
+      "neon",
+      "liquid-glass",
+      "emerald",
+      "sunset",
+      "gold",
+      "ocean",
+      "cosmic"
+    ];
+    const THEME_CLASSES = ALLOWED_THEMES.filter((t) => t !== "default").map((t) => `theme-${t}`);
+    const themeSelect = document.getElementById("themeModeSelect");
+    if (!themeSelect) return;
 
-    function applyColorMode(mode) {
-      const isDark = mode === "dark";
-      document.body.classList.toggle("theme-dark", isDark);
-      toggleBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
-      toggleBtn.textContent = isDark ? "✨ Default" : "🌙 Dark";
+    function applyColorTheme(mode) {
+      const validMode = ALLOWED_THEMES.includes(mode) ? mode : "default";
+      document.body.classList.remove(...THEME_CLASSES);
+      if (validMode !== "default") {
+        document.body.classList.add(`theme-${validMode}`);
+      }
+      themeSelect.value = validMode;
     }
 
     let savedMode = "default";
     try {
-      savedMode = localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "default";
+      const stored = localStorage.getItem(THEME_KEY) || "default";
+      if (ALLOWED_THEMES.includes(stored)) savedMode = stored;
     } catch {}
-    applyColorMode(savedMode);
+    applyColorTheme(savedMode);
 
-    toggleBtn.addEventListener("click", () => {
-      const nextMode = document.body.classList.contains("theme-dark") ? "default" : "dark";
+    themeSelect.addEventListener("change", (e) => {
+      const nextMode = e.target.value;
       try {
         localStorage.setItem(THEME_KEY, nextMode);
       } catch {}
-      applyColorMode(nextMode);
+      applyColorTheme(nextMode);
     });
   })();
 
