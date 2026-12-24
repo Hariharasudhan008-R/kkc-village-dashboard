@@ -763,7 +763,7 @@
         location: { ...(previous.location || {}), ...(row.content.location || {}) },
         postOffice: { ...(previous.postOffice || {}), ...(row.content.postOffice || {}) },
         adminConfig: {
-          feedbackEmail: row.content.adminConfig?.feedbackEmail || previous.adminConfig?.feedbackEmail || ""
+          feedbackEmail: row.content.adminConfig?.feedbackEmail ?? previous.adminConfig?.feedbackEmail ?? ""
         }
       };
       if (JSON.stringify(window.VILLAGE_DATA) !== JSON.stringify(previous)) {

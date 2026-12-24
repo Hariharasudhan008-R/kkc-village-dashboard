@@ -3,9 +3,13 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
 async function run() {
-for (const file of ['js/admin.js', 'js/app.js', 'js/content-api.js', 'js/i18n.js', 'js/media-lightbox.js', 'data/village-data.js', 'api/config.js']) {
+for (const file of ['js/admin.js', 'js/app.js', 'js/content-api.js', 'js/i18n.js', 'js/media-lightbox.js', 'data/village-data.js', 'api/config.js', 'scripts/sync-published-content.cjs']) {
   new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file });
 }
+
+const published = JSON.parse(fs.readFileSync('data/published-content.json', 'utf8'));
+assert.ok(published.content && typeof published.content === 'object' && !Array.isArray(published.content));
+assert.ok(Number.isFinite(Date.parse(published.updated_at)));
 
 for (const [page, script] of [['admin.html', 'js/admin.js'], ['index.html', 'js/app.js']]) {
   const html = fs.readFileSync(page, 'utf8');

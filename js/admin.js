@@ -114,6 +114,7 @@
   let remoteUpdatedAt = null;
   let lastSyncedData = {};
   let saveQueue = Promise.resolve();
+  let editSequence = 0;
 
   function updatePublishSummary(message) {
     const el = document.getElementById("publishSummary");
@@ -143,7 +144,7 @@
       news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
       services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
       adminConfig: {
-        feedbackEmail: parsed.adminConfig?.feedbackEmail || base.adminConfig?.feedbackEmail || ""
+        feedbackEmail: parsed.adminConfig?.feedbackEmail ?? base.adminConfig?.feedbackEmail ?? ""
       }
     };
   }
@@ -185,6 +186,7 @@
   }
 
   async function persistLocal(msg, showPublishReminder = true) {
+    const sequence = ++editSequence;
     data.lastUpdated = new Date().toISOString().slice(0, 10);
     data.savedAt = new Date().toISOString();
     const snapshot = getSafeContent();
@@ -212,9 +214,10 @@
         const saved = await window.VillageContent.saveContent(snapshot, remoteUpdatedAt, changedFields, session);
         remoteUpdatedAt = saved.updated_at;
         snapshot.savedAt = saved.updated_at;
-        data.savedAt = saved.updated_at;
+        if (sequence === editSequence) data.savedAt = saved.updated_at;
         lastSyncedData = structuredClone(snapshot);
-        const draftError = storeLocalDraft(snapshot);
+        // Keep a newer local edit intact while earlier saves finish.
+        const draftError = sequence === editSequence ? storeLocalDraft(snapshot) : "";
         if (statusEl) {
           statusEl.className = draftError || localError ? "error-text" : "success-text";
           statusEl.textContent = `${msg || "Changes saved."} ${draftError || localError ? `Database saved, but local draft storage failed: ${draftError || localError}` : "Saved to Supabase."}`;
@@ -616,7 +619,6 @@
 
   document.getElementById("generalForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    data.announcement = document.getElementById("adminAnnouncement").value.trim();
     const roadImg = document.getElementById("adminRoadImg").value.trim() || "images/road-board.png";
     const busImg = document.getElementById("adminBusImg").value.trim() || "images/bus-stand.png";
     const poovalurBusImg =
@@ -630,6 +632,7 @@
       statusEl.textContent = "Invalid photo path or URL. Use relative paths (images/...) or https:// links only.";
       return;
     }
+    data.announcement = document.getElementById("adminAnnouncement").value.trim();
     data.images = {
       ...(data.images || {}),
       roadBoard: roadImg,
@@ -1013,6 +1016,7 @@
       }
       adminSession = session;
       await loadRemoteContent(session, false);
+      storeLocalDraft({ ...getSafeContent(), savedAt: remoteUpdatedAt });
       populateFields();
       if (publishBanner) publishBanner.hidden = true;
       updatePublishSummary("Latest database content loaded. Any unsaved local edits were discarded.");
