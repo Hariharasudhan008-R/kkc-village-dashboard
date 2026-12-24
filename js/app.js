@@ -1,13 +1,18 @@
 (function () {
-  const DEFAULT_ANNOUNCEMENT = window.VILLAGE_DATA?.announcement || "";
-  const DEFAULT_BUS_NOTE = window.VILLAGE_DATA?.busStandNote || "";
+  const DEFAULT_ANNOUNCEMENT =
+    "Daily bus timings, drinking water supply schedules, post office details, and village updates — all in one place.";
+  const DEFAULT_BUS_NOTE =
+    "Located right at the Karuppukurichi main road entrance. Daily town and mofussil buses stop here.";
   const DEFAULT_MAP_URL =
-    window.VILLAGE_DATA?.busMapUrl ||
     "https://www.google.com/maps/search/Karuppukurichi+Pudukkottai+Tamil+Nadu";
-  const DEFAULT_POOVALUR_BUS_NOTE = window.VILLAGE_DATA?.poovalurBusStandNote || "";
+  const DEFAULT_POOVALUR_BUS_NOTE =
+    "Located at Poovalur near Karuppukurichi. Daily town and mofussil buses stop here.";
   const DEFAULT_POOVALUR_MAP_URL =
-    window.VILLAGE_DATA?.poovalurBusMapUrl ||
     "https://www.google.com/maps/search/Poovalur+Bus+Stop+Pudukkottai+Tamil+Nadu";
+  const DEFAULT_POST_LABEL = "Poovalur (Post)";
+  const DEFAULT_TALUK_LABEL = "Avudaiyarkovil (Taluk)";
+  const DEFAULT_DISTRICT_LABEL = "Pudukkottai District";
+  let hasRemoteDatabase = false;
 
   function escapeHtml(value) {
     return String(value ?? "")
@@ -72,11 +77,15 @@
     return "";
   }
 
+  function isLocalPreviewHost() {
+    return !/^https?:$/.test(location.protocol) || /^(localhost|127\.0\.0\.1)$/i.test(location.hostname);
+  }
+
   function getActiveData() {
     const base = window.VILLAGE_DATA;
-    // Hosted dashboards display the published file for every visitor. Local
-    // drafts remain available in the admin panel and when opening a file.
-    if (/^https?:$/.test(location.protocol)) return base;
+    // Hosted production dashboards display published database/snapshot data for every visitor.
+    // On file:// or local static preview without a Supabase backend, also allow local drafts.
+    if (/^https?:$/.test(location.protocol) && (!isLocalPreviewHost() || hasRemoteDatabase)) return base;
     const saved = localStorage.getItem("kk_weekly_data");
     if (saved) {
       try {
@@ -139,11 +148,16 @@
     const poovalurBusImg = document.getElementById("poovalurBusStandImg");
     const villageImg = document.getElementById("villageAddressImg");
     const postImg = document.getElementById("postOfficeImg");
-    if (roadImg && data.images?.roadBoard) roadImg.src = data.images.roadBoard;
-    if (busImg && data.images?.busStand) busImg.src = data.images.busStand;
-    if (poovalurBusImg && data.images?.poovalurBusStand) poovalurBusImg.src = data.images.poovalurBusStand;
-    if (villageImg && data.images?.villageAddress) villageImg.src = data.images.villageAddress;
-    if (postImg && data.images?.postOffice) postImg.src = data.images.postOffice;
+    const roadSrc = safeMediaSrc(data.images?.roadBoard);
+    const busSrc = safeMediaSrc(data.images?.busStand);
+    const poovalurBusSrc = safeMediaSrc(data.images?.poovalurBusStand);
+    const villageSrc = safeMediaSrc(data.images?.villageAddress);
+    const postSrc = safeMediaSrc(data.images?.postOffice);
+    if (roadImg && roadSrc) roadImg.src = roadSrc;
+    if (busImg && busSrc) busImg.src = busSrc;
+    if (poovalurBusImg && poovalurBusSrc) poovalurBusImg.src = poovalurBusSrc;
+    if (villageImg && villageSrc) villageImg.src = villageSrc;
+    if (postImg && postSrc) postImg.src = postSrc;
 
     const updatedBadge = document.getElementById("lastUpdatedBadge");
     if (updatedBadge) {
@@ -152,14 +166,41 @@
 
     const heroEl = document.getElementById("heroAnnouncement");
     if (heroEl) {
-      const isCustomAnnouncement = data.announcement && data.announcement !== DEFAULT_ANNOUNCEMENT;
+      const isCustomAnnouncement = Boolean(
+        data.announcement &&
+          data.announcement !== DEFAULT_ANNOUNCEMENT &&
+          data.announcement !== (window.I18N_STRINGS?.en?.heroDesc || "")
+      );
       heroEl.dataset.customLocked = isCustomAnnouncement ? "true" : "false";
       heroEl.textContent = isCustomAnnouncement ? data.announcement : t("heroDesc") || data.announcement;
     }
 
+    const statPostEl = document.getElementById("statPostName");
+    const statTalukEl = document.getElementById("statTalukName");
+    const statDistrictEl = document.getElementById("statDistrictName");
+    if (statPostEl) {
+      const customPost = data.location?.post && data.location.post !== DEFAULT_POST_LABEL;
+      statPostEl.dataset.customLocked = customPost ? "true" : "false";
+      statPostEl.textContent = customPost ? data.location.post : t("postName") || data.location?.post || "";
+    }
+    if (statTalukEl) {
+      const customTaluk = data.location?.taluk && data.location.taluk !== DEFAULT_TALUK_LABEL;
+      statTalukEl.dataset.customLocked = customTaluk ? "true" : "false";
+      statTalukEl.textContent = customTaluk ? data.location.taluk : t("talukName") || data.location?.taluk || "";
+    }
+    if (statDistrictEl) {
+      const customDistrict = data.location?.district && data.location.district !== DEFAULT_DISTRICT_LABEL;
+      statDistrictEl.dataset.customLocked = customDistrict ? "true" : "false";
+      statDistrictEl.textContent = customDistrict ? data.location.district : t("districtName") || data.location?.district || "";
+    }
+
     const busNoteEl = document.getElementById("busStandNote");
     if (busNoteEl) {
-      const isCustomBusNote = data.busStandNote && data.busStandNote !== DEFAULT_BUS_NOTE;
+      const isCustomBusNote = Boolean(
+        data.busStandNote &&
+          data.busStandNote !== DEFAULT_BUS_NOTE &&
+          data.busStandNote !== (window.I18N_STRINGS?.en?.busStandDesc || "")
+      );
       busNoteEl.dataset.customLocked = isCustomBusNote ? "true" : "false";
       busNoteEl.textContent = isCustomBusNote ? data.busStandNote : t("busStandDesc") || data.busStandNote;
     }
@@ -171,8 +212,11 @@
 
     const poovalurBusNoteEl = document.getElementById("poovalurBusStandNote");
     if (poovalurBusNoteEl) {
-      const isCustomPoovalurBusNote =
-        data.poovalurBusStandNote && data.poovalurBusStandNote !== DEFAULT_POOVALUR_BUS_NOTE;
+      const isCustomPoovalurBusNote = Boolean(
+        data.poovalurBusStandNote &&
+          data.poovalurBusStandNote !== DEFAULT_POOVALUR_BUS_NOTE &&
+          data.poovalurBusStandNote !== (window.I18N_STRINGS?.en?.poovalurBusStandDesc || "")
+      );
       poovalurBusNoteEl.dataset.customLocked = isCustomPoovalurBusNote ? "true" : "false";
       poovalurBusNoteEl.textContent = isCustomPoovalurBusNote
         ? data.poovalurBusStandNote
@@ -737,11 +781,29 @@
     fallbackWrap.hidden = false;
   });
 
-  window.addEventListener("storage", (e) => {
-    if (e.key === "kk_weekly_data") {
-      renderDashboard();
+  function applyPublishedRow(row) {
+    if (!row || !row.content || !Object.keys(row.content).length) return;
+    const previous = window.VILLAGE_DATA;
+    window.VILLAGE_DATA = {
+      ...previous,
+      ...row.content,
+      images: { ...(previous.images || {}), ...(row.content.images || {}) },
+      water: {
+        ...(previous.water || {}),
+        ...(row.content.water || {}),
+        slots: Array.isArray(row.content.water?.slots) ? row.content.water.slots : previous.water?.slots || []
+      },
+      location: { ...(previous.location || {}), ...(row.content.location || {}) },
+      postOffice: { ...(previous.postOffice || {}), ...(row.content.postOffice || {}) },
+      adminConfig: {
+        feedbackEmail: row.content.adminConfig?.feedbackEmail ?? previous.adminConfig?.feedbackEmail ?? ""
+      }
+    };
+    if (JSON.stringify(window.VILLAGE_DATA) !== JSON.stringify(previous)) {
+      if (window.applyLanguage) window.applyLanguage(langSelect.value);
+      else renderDashboard();
     }
-  });
+  }
 
   let contentRefreshPending = false;
   async function refreshPublishedContent() {
@@ -749,36 +811,51 @@
     contentRefreshPending = true;
     try {
       const row = await window.VillageContent.getContent();
-      if (!row || !row.content || !Object.keys(row.content).length) return;
-      const previous = window.VILLAGE_DATA;
-      window.VILLAGE_DATA = {
-        ...previous,
-        ...row.content,
-        images: { ...(previous.images || {}), ...(row.content.images || {}) },
-        water: {
-          ...(previous.water || {}),
-          ...(row.content.water || {}),
-          slots: Array.isArray(row.content.water?.slots) ? row.content.water.slots : previous.water?.slots || []
-        },
-        location: { ...(previous.location || {}), ...(row.content.location || {}) },
-        postOffice: { ...(previous.postOffice || {}), ...(row.content.postOffice || {}) },
-        adminConfig: {
-          feedbackEmail: row.content.adminConfig?.feedbackEmail ?? previous.adminConfig?.feedbackEmail ?? ""
-        }
-      };
-      if (JSON.stringify(window.VILLAGE_DATA) !== JSON.stringify(previous)) {
-        if (window.applyLanguage) window.applyLanguage(langSelect.value);
-        else renderDashboard();
-      }
+      hasRemoteDatabase = true;
+      applyPublishedRow(row);
     } catch (error) {
-      console.error("Could not refresh published content from Supabase:", error);
+      try {
+        const snapshotRes = await fetch("data/published-content.json", { cache: "no-store" });
+        if (snapshotRes.ok) {
+          const snapshotRow = await snapshotRes.json();
+          applyPublishedRow(snapshotRow);
+        }
+      } catch {
+        // Ignore fallback fetch error
+      }
+      if (!isLocalPreviewHost()) {
+        console.error("Could not refresh published content from Supabase:", error);
+      } else {
+        renderDashboard();
+      }
     } finally {
       contentRefreshPending = false;
     }
   }
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === "kk_weekly_data") {
+      if (/^https?:$/.test(location.protocol)) {
+        void refreshPublishedContent();
+      } else {
+        renderDashboard();
+      }
+    }
+  });
+
+  if (typeof BroadcastChannel === "function") {
+    const updateChannel = new BroadcastChannel("kk_site_updates");
+    updateChannel.addEventListener("message", (e) => {
+      if (e.data?.type === "site_content_updated") {
+        void refreshPublishedContent();
+      }
+    });
+  }
+
   if (/^https?:$/.test(location.protocol)) {
     void refreshPublishedContent();
-    window.setInterval(refreshPublishedContent, 60000);
+    window.setInterval(refreshPublishedContent, 30000);
+    window.addEventListener("focus", refreshPublishedContent);
     document.addEventListener("visibilitychange", refreshPublishedContent);
   }
 

@@ -3,7 +3,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
 async function run() {
-for (const file of ['js/admin.js', 'js/app.js', 'js/content-api.js', 'js/i18n.js', 'js/media-lightbox.js', 'data/village-data.js', 'api/config.js', 'scripts/sync-published-content.cjs']) {
+for (const file of ['js/admin.js', 'js/app.js', 'js/content-api.js', 'js/i18n.js', 'js/media-lightbox.js', 'data/village-data.js', 'api/config.js', 'api/sync-github.js', 'scripts/sync-published-content.cjs']) {
   new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file });
 }
 
@@ -70,6 +70,9 @@ const context = {
     if (url.endsWith('/rest/v1/rpc/update_site_content')) {
       return { ok: true, json: async () => ({ updated_at: '2026-01-02T00:00:00Z' }) };
     }
+    if (url === '/api/sync-github') {
+      return { ok: true, json: async () => ({ ok: true, status: 'synced', commitSha: 'abc1234' }) };
+    }
     throw new Error(`Unexpected mocked request: ${url}`);
   }
 };
@@ -87,6 +90,101 @@ const savedRow = await context.window.VillageContent.saveContent(
 assert.equal(savedRow.updated_at, '2026-01-02T00:00:00Z');
 assert.equal(apiCalls[2].options.headers.Authorization, 'Bearer admin-access-token');
 assert.equal(apiCalls[2].options.method, 'POST');
+
+const ghSyncResult = await context.window.VillageContent.syncToGitHub({ access_token: 'admin-access-token' });
+assert.equal(ghSyncResult.status, 'synced');
+assert.equal(apiCalls[3].url, '/api/sync-github');
+assert.equal(apiCalls[3].options.headers.Authorization, 'Bearer admin-access-token');
+
+// Test api/sync-github.js
+const syncGithubHandler = require('../api/sync-github.js');
+async function invokeSyncGithub(method, headers = {}) {
+  const result = { headers: {}, statusCode: 0, body: null };
+  const response = {
+    setHeader(name, value) { result.headers[name] = value; return this; },
+    status(code) { result.statusCode = code; return this; },
+    json(body) { result.body = body; return this; }
+  };
+  await syncGithubHandler({ method, headers }, response);
+  return result;
+}
+
+const prevFetch = globalThis.fetch;
+const prevGhToken = process.env.GITHUB_TOKEN;
+try {
+  delete process.env.SUPABASE_URL;
+  delete process.env.SUPABASE_PUBLISHABLE_KEY;
+  delete process.env.GITHUB_TOKEN;
+  assert.equal((await invokeSyncGithub('GET')).statusCode, 405);
+  assert.equal((await invokeSyncGithub('POST')).statusCode, 503);
+
+  process.env.SUPABASE_URL = 'https://project.supabase.co';
+  process.env.SUPABASE_PUBLISHABLE_KEY = 'test-publishable-key';
+  assert.equal((await invokeSyncGithub('POST')).statusCode, 401);
+
+  globalThis.fetch = async (url) => {
+    if (url.endsWith('/rest/v1/rpc/is_site_admin')) {
+      return { ok: true, status: 200, text: async () => 'false' };
+    }
+    throw new Error(`Unexpected URL: ${url}`);
+  };
+  assert.equal((await invokeSyncGithub('POST', { authorization: 'Bearer user-token' })).statusCode, 403);
+
+  globalThis.fetch = async (url, opts = {}) => {
+    if (url.endsWith('/rest/v1/rpc/is_site_admin')) {
+      return { ok: true, status: 200, text: async () => 'true' };
+    }
+    if (url.endsWith('/rest/v1/site_content?id=eq.site&select=content,updated_at')) {
+      return {
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify([{ content: { announcement: 'Updated', lastUpdated: '2026-12-24' }, updated_at: '2026-12-24T15:00:00Z' }])
+      };
+    }
+    if (url.includes('/git/ref/heads/main')) {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ object: { sha: 'head123' } }) };
+    }
+    if (url.includes('/git/commits/head123')) {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ tree: { sha: 'baseTree123' } }) };
+    }
+    if (url.endsWith('/git/blobs')) {
+      return { ok: true, status: 201, text: async () => JSON.stringify({ sha: 'newBlobSha' }) };
+    }
+    if (url.includes('/contents/data/')) {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ sha: 'oldBlobSha' }) };
+    }
+    if (url.endsWith('/git/trees')) {
+      const body = JSON.parse(opts.body);
+      assert.equal(body.tree.length, 2);
+      return { ok: true, status: 201, text: async () => JSON.stringify({ sha: 'newTree123' }) };
+    }
+    if (url.endsWith('/git/commits') && opts.method === 'POST') {
+      return { ok: true, status: 201, text: async () => JSON.stringify({ sha: 'newCommit456' }) };
+    }
+    if (url.endsWith('/git/refs/heads/main') && opts.method === 'PATCH') {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ ref: 'refs/heads/main' }) };
+    }
+    throw new Error(`Unexpected mocked URL: ${url}`);
+  };
+
+  const missingToken = await invokeSyncGithub('POST', { authorization: 'Bearer admin-token' });
+  assert.equal(missingToken.statusCode, 503);
+  assert.equal(missingToken.body.code, 'github_not_configured');
+
+  process.env.GITHUB_TOKEN = 'ghp_test_token';
+  const synced = await invokeSyncGithub('POST', { authorization: 'Bearer admin-token' });
+  assert.equal(synced.statusCode, 200);
+  assert.equal(synced.body.status, 'synced');
+  assert.equal(synced.body.commitSha, 'newCommit456');
+} finally {
+  globalThis.fetch = prevFetch;
+  if (previousUrl === undefined) delete process.env.SUPABASE_URL;
+  else process.env.SUPABASE_URL = previousUrl;
+  if (previousKey === undefined) delete process.env.SUPABASE_PUBLISHABLE_KEY;
+  else process.env.SUPABASE_PUBLISHABLE_KEY = previousKey;
+  if (prevGhToken === undefined) delete process.env.GITHUB_TOKEN;
+  else process.env.GITHUB_TOKEN = prevGhToken;
+}
 
 console.log('JavaScript syntax and page element references passed.');
 }

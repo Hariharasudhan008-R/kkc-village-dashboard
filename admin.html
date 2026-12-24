@@ -31,17 +31,9 @@
     </div>
   </header>
 
-  <!-- Single-Admin Gate (First-time setup OR Login) -->
+  <!-- Single-Admin Gate (Login + Collapsible Setup Help) -->
   <section id="adminAuthGate" class="dashboard-wrap auth-gate">
     <div class="glass-5 auth-card">
-      <div id="setupView" hidden>
-        <span class="neon-pill">One-Time Setup</span>
-        <h2>Admin Account Setup</h2>
-        <p class="sub-copy">
-          Create the allowlisted user once in Supabase Dashboard under Authentication → Users. Use the authorized admin email and confirm the email address. Public visitors cannot create accounts here.
-        </p>
-      </div>
-
       <div id="loginView" hidden>
         <span class="neon-pill">Supabase Auth</span>
         <h2>Admin Login</h2>
@@ -54,9 +46,16 @@
           <input type="email" id="loginEmail" autocomplete="email" placeholder="Admin email" required />
           <label for="loginPassword">Admin Password</label>
           <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter admin password" required />
-          <button type="submit" class="neon-btn">Unlock Admin Panel</button>
+          <button type="submit" id="loginSubmitBtn" class="neon-btn">Unlock Admin Panel</button>
         </form>
       </div>
+
+      <details id="setupView" class="setup-help" hidden>
+        <summary>One-Time Setup Help</summary>
+        <p class="sub-copy">
+          Create the allowlisted user once in Supabase Dashboard under Authentication → Users. Use the authorized admin email and confirm the email address. Public visitors cannot create accounts here.
+        </p>
+      </details>
 
       <p id="authStatus" class="error-text"></p>
     </div>
@@ -65,9 +64,12 @@
   <!-- Unlocked Admin Workspace -->
   <main id="adminApp" class="dashboard-wrap admin-grid" hidden>
     <div class="notice-banner" role="status" aria-live="polite">
-      <strong>Content database sync</strong>
-      <p id="publishSummary">Content is read from Supabase; admin edits are saved there directly.</p>
-      <a href="#contentDatabaseSection" class="glass-btn">Database &amp; backup</a>
+      <strong>Live Dashboard &amp; GitHub Auto-Sync</strong>
+      <p id="publishSummary">Every change saves to Supabase and automatically syncs to GitHub.</p>
+      <div class="btn-row">
+        <a href="#contentDatabaseSection" class="glass-btn">Sync &amp; Backup Controls</a>
+        <a href="index.html" class="neon-btn">View Live Dashboard</a>
+      </div>
     </div>
     <div id="publishReminderBanner" class="notice-banner" hidden>
       <strong>Sync issue:</strong> <span id="publishReminderText">Your local draft is preserved. Resolve the database issue before retrying.</span>
@@ -186,13 +188,15 @@
     </section>
 
     <section id="contentDatabaseSection" class="glass-5 panel-card">
-      <h2>5. Supabase Content &amp; Backups</h2>
-      <p class="sub-copy">Content edits are saved to Supabase, not committed to GitHub. Live pages refresh from the database automatically.</p>
+      <h2>5. Direct GitHub Auto-Sync &amp; Supabase</h2>
+      <p class="sub-copy">Every update saved in the Admin Panel saves directly to Supabase and automatically commits to GitHub (<code>data/published-content.json</code> &amp; <code>data/village-data.js</code>). Live dashboards refresh automatically.</p>
       <div class="btn-row">
-        <button id="downloadBackupBtn" class="glass-btn" type="button">Download JSON Backup</button>
+        <button id="syncGithubBtn" class="neon-btn" type="button">Sync to GitHub Now</button>
         <button id="reloadRemoteBtn" class="glass-btn" type="button">Reload Latest Database Content</button>
+        <button id="downloadBackupBtn" class="glass-btn" type="button">Download JSON Backup</button>
       </div>
       <p id="databaseStatus" class="muted-tag" role="status" aria-live="polite"></p>
+      <p id="githubSyncStatus" class="muted-tag" role="status" aria-live="polite"></p>
       <div class="panel-head">
         <h3>Recent Administrative Changes</h3>
       </div>

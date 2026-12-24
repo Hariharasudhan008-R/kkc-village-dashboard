@@ -2,7 +2,8 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 
 const site = process.env.SITE_URL || 'https://kkc-village-dashboard-loard.vercel.app';
-const destination = path.join(__dirname, '..', 'data', 'published-content.json');
+const jsonDestination = path.join(__dirname, '..', 'data', 'published-content.json');
+const jsDestination = path.join(__dirname, '..', 'data', 'village-data.js');
 
 async function readJson(url, options) {
   const response = await fetch(url, options);
@@ -21,8 +22,9 @@ async function main() {
   if (!row || !row.content || typeof row.content !== 'object' || !row.updated_at) {
     throw new Error('Published content is unavailable.');
   }
-  await fs.writeFile(destination, JSON.stringify(row, null, 2) + '\n');
-  console.log('Published content snapshot updated.');
+  await fs.writeFile(jsonDestination, JSON.stringify(row, null, 2) + '\n');
+  await fs.writeFile(jsDestination, `window.VILLAGE_DATA = ${JSON.stringify(row.content, null, 2)};\n`);
+  console.log('Published content snapshot and village-data.js updated.');
 }
 
 main().catch(error => {

@@ -24,6 +24,7 @@
   async function request(path, options = {}, accessToken = "") {
     const config = await getConfig();
     const response = await fetch(`${config.supabaseUrl}${path}`, {
+      cache: "no-store",
       ...options,
       headers: {
         apikey: config.publishableKey,
@@ -139,6 +140,27 @@
     return request("/rest/v1/site_content_audit?select=id,updated_at,changed_fields,editor_id&order=updated_at.desc&limit=25", {}, session.access_token);
   }
 
+  async function syncToGitHub(session) {
+    if (!session?.access_token) {
+      throw new Error("Admin session is required to sync to GitHub.");
+    }
+    const response = await fetch("/api/sync-github", {
+      method: "POST",
+      cache: "no-store",
+      headers: {
+        Authorization: `Bearer ${session.access_token}`
+      }
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(payload?.error || `GitHub sync failed (${response.status}).`);
+      error.status = response.status;
+      error.code = payload?.code || "";
+      throw error;
+    }
+    return payload;
+  }
+
   window.VillageContent = {
     getConfig,
     getSession,
@@ -148,6 +170,7 @@
     getContent,
     saveContent,
     changePassword,
-    getAudit
+    getAudit,
+    syncToGitHub
   };
 })();

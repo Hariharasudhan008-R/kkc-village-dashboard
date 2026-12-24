@@ -109,17 +109,46 @@
   const publishBanner = document.getElementById("publishReminderBanner");
   const statusEl = document.getElementById("adminStatus");
   const databaseStatus = document.getElementById("databaseStatus");
+  const githubSyncStatus = document.getElementById("githubSyncStatus");
   const auditList = document.getElementById("adminAuditList");
   let adminSession = null;
   let remoteUpdatedAt = null;
   let lastSyncedData = {};
   let saveQueue = Promise.resolve();
   let editSequence = 0;
+  let pendingSaves = 0;
+  const updateChannel = typeof BroadcastChannel === "function" ? new BroadcastChannel("kk_site_updates") : null;
 
-  function updatePublishSummary(message) {
+  function updatePublishSummary(message, isError = false) {
     const el = document.getElementById("publishSummary");
-    if (el) el.textContent = message || "Content is read from Supabase; admin edits are saved there directly.";
+    if (el) {
+      el.textContent = message || "Every change saves to Supabase and automatically syncs to GitHub.";
+      el.className = isError ? "error-text" : "";
+    }
   }
+
+  function showFormError(message) {
+    if (statusEl) {
+      statusEl.className = "error-text";
+      statusEl.textContent = message;
+    }
+    updatePublishSummary(message, true);
+  }
+
+  function notifyDashboardTabs(updatedAt) {
+    try {
+      updateChannel?.postMessage({ type: "site_content_updated", updatedAt: updatedAt || new Date().toISOString() });
+    } catch {
+      // Ignore BroadcastChannel errors
+    }
+  }
+
+  window.addEventListener("beforeunload", (e) => {
+    if (pendingSaves > 0) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
 
   function mergeContent(base, content) {
     const parsed = content && typeof content === "object" ? content : {};
@@ -185,6 +214,46 @@
     }
   }
 
+  function stripSyncMeta(content) {
+    const copy = structuredClone(content || {});
+    delete copy.savedAt;
+    delete copy.lastUpdated;
+    return copy;
+  }
+
+  async function runGitHubSync(session) {
+    if (!window.VillageContent?.syncToGitHub) return { skipped: true };
+    if (githubSyncStatus) {
+      githubSyncStatus.className = "muted-tag";
+      githubSyncStatus.textContent = "Syncing changes to GitHub…";
+    }
+    try {
+      const result = await window.VillageContent.syncToGitHub(session);
+      if (githubSyncStatus) {
+        githubSyncStatus.className = "success-text";
+        githubSyncStatus.textContent =
+          result.status === "unchanged"
+            ? "GitHub repository is already up to date."
+            : `Auto-synced to GitHub (${String(result.commitSha || "").slice(0, 7) || "committed"}).`;
+      }
+      return { ok: true, result };
+    } catch (error) {
+      if (error.code === "github_not_configured") {
+        if (githubSyncStatus) {
+          githubSyncStatus.className = "muted-tag";
+          githubSyncStatus.textContent =
+            "Instant GitHub push needs GITHUB_TOKEN in Vercel Environment Variables (scheduled GitHub sync still runs).";
+        }
+        return { ok: false, notConfigured: true, error };
+      }
+      if (githubSyncStatus) {
+        githubSyncStatus.className = "error-text";
+        githubSyncStatus.textContent = `GitHub auto-sync failed: ${error.message}`;
+      }
+      return { ok: false, error };
+    }
+  }
+
   async function persistLocal(msg, showPublishReminder = true) {
     const sequence = ++editSequence;
     data.lastUpdated = new Date().toISOString().slice(0, 10);
@@ -193,13 +262,12 @@
     const localError = storeLocalDraft(snapshot);
 
     if (!adminSession) {
-      if (statusEl) {
-        statusEl.className = "error-text";
-        statusEl.textContent = `${msg || "Changes were not saved."} Supabase admin session is not active.`;
-      }
+      showFormError(`${msg || "Changes were not saved."} Supabase admin session is not active.`);
       return false;
     }
 
+    pendingSaves += 1;
+    updatePublishSummary(`Saving ${msg || "changes"} to Supabase & GitHub…`);
     saveQueue = saveQueue.then(async () => {
       if (statusEl) {
         statusEl.className = "success-text";
@@ -218,13 +286,24 @@
         lastSyncedData = structuredClone(snapshot);
         // Keep a newer local edit intact while earlier saves finish.
         const draftError = sequence === editSequence ? storeLocalDraft(snapshot) : "";
+        notifyDashboardTabs(saved.updated_at);
+        if (databaseStatus) databaseStatus.textContent = `Last saved to Supabase: ${new Date(saved.updated_at).toLocaleString()}`;
+        if (publishBanner) publishBanner.hidden = true;
+
+        const ghSync = await runGitHubSync(session);
+        const ghSummary = ghSync.ok
+          ? ghSync.result?.status === "unchanged"
+            ? "GitHub already up to date."
+            : "Auto-synced to GitHub!"
+          : ghSync.notConfigured
+            ? "Saved to Supabase (add GITHUB_TOKEN in Vercel for instant GitHub commit)."
+            : `Saved to Supabase (GitHub sync failed: ${ghSync.error?.message || "error"}).`;
+
         if (statusEl) {
           statusEl.className = draftError || localError ? "error-text" : "success-text";
-          statusEl.textContent = `${msg || "Changes saved."} ${draftError || localError ? `Database saved, but local draft storage failed: ${draftError || localError}` : "Saved to Supabase."}`;
+          statusEl.textContent = `${msg || "Changes saved."} ${draftError || localError ? `Database saved, but local draft storage failed: ${draftError || localError}` : ghSummary}`;
         }
-        if (databaseStatus) databaseStatus.textContent = `Last saved: ${new Date(saved.updated_at).toLocaleString()}`;
-        updatePublishSummary("Saved to Supabase. The live dashboard refreshes automatically.");
-        if (publishBanner) publishBanner.hidden = true;
+        updatePublishSummary(`${msg || "Changes saved."} ${ghSummary}`);
         await refreshAudit();
         return true;
       } catch (error) {
@@ -232,16 +311,14 @@
         const message = conflict
           ? "The database has a newer edit. Your local draft is preserved; reload the latest database content before continuing."
           : `Database save failed: ${error.message}. Your local draft is preserved.`;
-        if (statusEl) {
-          statusEl.className = "error-text";
-          statusEl.textContent = `${msg || "Changes not published."} ${message}`;
-        }
-        updatePublishSummary(message);
+        showFormError(`${msg || "Changes not published."} ${message}`);
         if (publishBanner && showPublishReminder) {
           publishBanner.hidden = false;
           document.getElementById("publishReminderText").textContent = message;
         }
         return false;
+      } finally {
+        pendingSaves = Math.max(0, pendingSaves - 1);
       }
     });
     return saveQueue;
@@ -257,8 +334,13 @@
     if (keepNewerDraft) {
       try {
         const draft = JSON.parse(localStorage.getItem("kk_weekly_data") || "null");
-        draftIsNewer = Boolean(draft?.savedAt && Date.parse(draft.savedAt) > Date.parse(row.updated_at));
-        if (draftIsNewer) remoteData = mergeContent(remoteData, draft);
+        const draftTime = Date.parse(draft?.savedAt || "");
+        const remoteTime = Date.parse(row.updated_at || "");
+        if (Number.isFinite(draftTime) && Number.isFinite(remoteTime) && draftTime > remoteTime) {
+          const mergedDraft = mergeContent(remoteData, draft);
+          draftIsNewer = JSON.stringify(stripSyncMeta(mergedDraft)) !== JSON.stringify(stripSyncMeta(remoteData));
+          if (draftIsNewer) remoteData = mergedDraft;
+        }
       } catch {
         draftIsNewer = false;
       }
@@ -266,9 +348,12 @@
     data = remoteData;
     data.adminConfig = { feedbackEmail: data.adminConfig?.feedbackEmail || "" };
     lastSyncedData = structuredClone(mergeContent(window.VILLAGE_DATA, remoteContent));
+    if (!draftIsNewer) {
+      storeLocalDraft({ ...mergeContent(window.VILLAGE_DATA, remoteContent), savedAt: row.updated_at });
+    }
     if (databaseStatus) {
       databaseStatus.textContent = draftIsNewer
-        ? "A newer unsynced local draft was recovered. Reload the latest database content to discard or reconcile it."
+        ? "A newer unsynced local draft was recovered. Save any edit to publish it, or reload latest database content to discard it."
         : `Connected to Supabase. Last published: ${new Date(row.updated_at).toLocaleString()}`;
     }
     return draftIsNewer;
@@ -325,6 +410,9 @@
     e.preventDefault();
     const email = document.getElementById("loginEmail").value.trim().toLowerCase();
     const pwd = document.getElementById("loginPassword").value;
+    const loginBtn = document.getElementById("loginSubmitBtn");
+    if (loginBtn) loginBtn.disabled = true;
+    authStatus.textContent = "Signing in…";
     try {
       const session = await window.VillageContent.signIn(email, pwd);
       if (!(await window.VillageContent.isAdmin(session))) {
@@ -333,12 +421,15 @@
         return;
       }
       adminSession = session;
+      authStatus.textContent = "";
       e.target.reset();
       await loadRemoteContent(session);
       unlockAdminWorkspace();
     } catch (error) {
       authStatus.textContent = `Sign-in failed: ${error.message}`;
       document.getElementById("loginPassword").value = "";
+    } finally {
+      if (loginBtn) loginBtn.disabled = false;
     }
   });
 
@@ -628,8 +719,7 @@
     const busMapUrl = document.getElementById("adminBusMapUrl").value.trim();
     const poovalurBusMapUrl = document.getElementById("adminPoovalurBusMapUrl").value.trim();
     if (![roadImg, busImg, poovalurBusImg, villageImg, postImg, busMapUrl, poovalurBusMapUrl].every(isSafeUrlOrPath)) {
-      statusEl.className = "error-text";
-      statusEl.textContent = "Invalid photo path or URL. Use relative paths (images/...) or https:// links only.";
+      showFormError("Invalid photo path or URL. Use relative paths (images/...) or https:// links only.");
       return;
     }
     data.announcement = document.getElementById("adminAnnouncement").value.trim();
@@ -715,8 +805,7 @@
     e.preventDefault();
     const imgUrl = document.getElementById("villageImgUrlInput").value.trim();
     if (!isSafeUrlOrPath(imgUrl)) {
-      statusEl.className = "error-text";
-      statusEl.textContent = "Invalid image path or URL. Use images/... or https:// links only.";
+      showFormError("Invalid image path or URL. Use images/... or https:// links only.");
       return;
     }
     data.villageImages = data.villageImages || [];
@@ -734,8 +823,7 @@
     e.preventDefault();
     const vidUrl = document.getElementById("villageVidUrlInput").value.trim();
     if (!isSafeUrlOrPath(vidUrl)) {
-      statusEl.className = "error-text";
-      statusEl.textContent = "Invalid video link or path. Use videos/... or https:// YouTube links only.";
+      showFormError("Invalid video link or path. Use videos/... or https:// YouTube links only.");
       return;
     }
     data.villageVideos = data.villageVideos || [];
@@ -766,8 +854,7 @@
     const locMapUrl = document.getElementById("locMapUrlInput").value.trim();
     const postMapUrl = document.getElementById("postMapUrlInput").value.trim();
     if (![locMapUrl, postMapUrl].every(isSafeUrlOrPath)) {
-      statusEl.className = "error-text";
-      statusEl.textContent = "Invalid map URL. Use https:// links only.";
+      showFormError("Invalid map URL. Use https:// links only.");
       return;
     }
     data.location = {
@@ -974,13 +1061,11 @@
     const confirmPwd = document.getElementById("confirmNewPasswordInput").value;
 
     if (newPwd.length < 8) {
-      statusEl.className = "error-text";
-      statusEl.textContent = "New password must be at least 8 characters.";
+      showFormError("New password must be at least 8 characters.");
       return;
     }
     if (newPwd !== confirmPwd) {
-      statusEl.className = "error-text";
-      statusEl.textContent = "New passwords do not match.";
+      showFormError("New passwords do not match.");
       return;
     }
 
@@ -1003,6 +1088,41 @@
     link.download = `kkc-site-content-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(link.href);
+  });
+
+  document.getElementById("syncGithubBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("syncGithubBtn");
+    if (btn) btn.disabled = true;
+    try {
+      const session = await window.VillageContent.getSession();
+      if (!session || !(await window.VillageContent.isAdmin(session))) {
+        await window.VillageContent.signOut();
+        showAuthGate();
+        authStatus.textContent = "Your admin session expired. Sign in again.";
+        return;
+      }
+      adminSession = session;
+      const ghSync = await runGitHubSync(session);
+      if (ghSync.ok) {
+        const msg =
+          ghSync.result?.status === "unchanged"
+            ? "GitHub repository is already up to date with Supabase."
+            : "Synced latest Supabase content to GitHub!";
+        updatePublishSummary(msg);
+        if (statusEl) {
+          statusEl.className = "success-text";
+          statusEl.textContent = msg;
+        }
+      } else if (ghSync.notConfigured) {
+        updatePublishSummary("Add GITHUB_TOKEN in Vercel Environment Variables to enable direct GitHub push.", true);
+      } else {
+        showFormError(`GitHub sync failed: ${ghSync.error?.message || "Unknown error"}`);
+      }
+    } catch (error) {
+      showFormError(`GitHub sync failed: ${error.message}`);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   });
 
   document.getElementById("reloadRemoteBtn").addEventListener("click", async () => {

@@ -4,10 +4,10 @@ The public dashboard is `index.html`; `admin.html` is the Supabase-authenticated
 
 ## Architecture
 
-- **GitHub:** `Hariharasudhan008-R/kkc-village-dashboard`; code changes are versioned here.
-- **Vercel:** serves the static site and the `/api/config` function at [kkc-village-dashboard-loard.vercel.app](https://kkc-village-dashboard-loard.vercel.app). The project is linked to GitHub, but pushes have not yet triggered automatic deployments.
+- **GitHub:** `Hariharasudhan008-R/kkc-village-dashboard`; code changes and published data snapshots (`data/published-content.json`, `data/village-data.js`) are versioned here.
+- **Vercel:** serves the static site, `/api/config`, and `/api/sync-github` at [kkc-village-dashboard-loard.vercel.app](https://kkc-village-dashboard-loard.vercel.app).
 - **Supabase:** `site_content` stores the editable dashboard JSON. Public users have read-only access. Only the email allowlisted in `site_admin_emails` can update content through the `update_site_content` RPC. Updates use an expected-version check to avoid replacing newer edits and write to `site_content_audit`.
-- **Live refresh:** public pages fetch Supabase content on load and every 60 seconds while visible. GitHub holds a separate published snapshot.
+- **Live refresh & Auto-sync:** public pages fetch Supabase content on load, on tab focus, and every 30 seconds while visible (with `data/published-content.json` fallback). Every admin save updates Supabase and automatically calls `/api/sync-github` (when `GITHUB_TOKEN` is configured in Vercel) to commit both `data/published-content.json` and `data/village-data.js` to `main`. A scheduled GitHub workflow also syncs every 15 minutes as a backup.
 - **Backups:** the Admin Panel can download the current content as JSON. Keep a copy outside the repository.
 
 The Supabase publishable key is intentionally used only as a public client key; database access is constrained by row-level security. Never put a Supabase service-role key, database password, or GitHub token in browser code or Git.
