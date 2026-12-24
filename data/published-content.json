@@ -49,12 +49,12 @@
       "slots": [
         {
           "area": "All Village Streets",
-          "time": "Coming soon..",
+          "time": "Coming soon...........",
           "title": "Morning Supply"
         },
         {
           "area": "All Village Streets",
-          "time": "Coming soon..",
+          "time": "Coming soon.........",
           "title": "Evening Supply"
         }
       ],
@@ -68,6 +68,7 @@
       "villageAddress": "images/village-address.jpg",
       "poovalurBusStand": "images/poovalur-bus-stand.jpg"
     },
+    "savedAt": "2026-12-24T15:25:41.322Z",
     "location": {
       "post": "Poovalur (Post)",
       "state": "Tamil Nadu, India",
@@ -101,7 +102,7 @@
     "adminConfig": {
       "feedbackEmail": "karuppukurichyivillage@gmail.com"
     },
-    "lastUpdated": "2026-12-23",
+    "lastUpdated": "2026-12-24",
     "announcement": "Daily bus timings, drinking water supply schedules, post office details, and village updates — all in one place.",
     "busStandNote": "Located right at the Karuppukurichi main road entrance. Daily town and mofussil buses stop here.",
     "poovalurBuses": [],
@@ -110,5 +111,5 @@
     "poovalurBusMapUrl": "https://www.google.com/maps/search/Poovalur+Bus+Stop+Pudukkottai+Tamil+Nadu",
     "poovalurBusStandNote": "Located at Poovalur near Karuppukurichi. Daily town and mofussil buses stop here."
   },
-  "updated_at": "2026-12-24T13:52:34.259779+00:00"
+  "updated_at": "2026-12-24T15:25:41.94964+00:00"
 }
