@@ -1223,3 +1223,21 @@ body.kk-lb-open {
   .kk-lb-prev { left: 8px; }
   .kk-lb-next { right: 8px; }
 }
+
+/* Public Dashboard Copy / Paste / Selection Protection */
+body.public-dashboard,
+body.public-dashboard * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+body.public-dashboard input,
+body.public-dashboard textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+body.public-dashboard img {
+  -webkit-user-drag: none;
+}
