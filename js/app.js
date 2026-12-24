@@ -741,12 +741,11 @@
       statusEl.textContent = t("fbSending");
 
       const controller = typeof AbortController === "function" ? new AbortController() : null;
-      const timeoutId = controller ? window.setTimeout(() => controller.abort(), 7000) : 0;
+      const timeoutId = controller ? window.setTimeout(() => controller.abort(), 8000) : 0;
 
       try {
-        const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(targetEmail)}`, {
+        const res = await fetch("/api/feedback", {
           method: "POST",
-          keepalive: true,
           signal: controller ? controller.signal : undefined,
           headers: {
             "Content-Type": "application/json",
@@ -756,14 +755,15 @@
             name,
             phone: phone || "Not provided",
             message,
-            submittedAt: dateStr,
-            _subject: `Karuppukurichi Feedback from ${name}`
+            submittedAt: dateStr
           })
         });
 
         const payload = await res.json().catch(() => ({}));
-        if (!res.ok || payload.success === "false" || payload.success === false) {
-          throw new Error(payload.message || "Email delivery failed");
+        if (!res.ok || !payload.ok) {
+          const err = new Error(payload.error || "Email delivery failed");
+          err.code = payload.code || "";
+          throw err;
         }
 
         localStorage.setItem("kk_fb_last_sent", String(Date.now()));
@@ -771,8 +771,19 @@
         statusEl.textContent = t("fbSentEmail");
         e.target.reset();
         return;
-      } catch {
-        // Fall through to fast mailto fallback
+      } catch (err) {
+        if (err?.code === "needs_activation") {
+          statusEl.className = "error-text";
+          statusEl.textContent = err.message;
+          const link = document.createElement("a");
+          link.href = mailtoUrl;
+          link.className = "neon-btn fb-fallback-btn";
+          link.textContent = t("fbOpenEmailBtn");
+          fallbackWrap.appendChild(link);
+          fallbackWrap.hidden = false;
+          return;
+        }
+        // Fall through to mailto fallback
       } finally {
         if (timeoutId) window.clearTimeout(timeoutId);
         submitBtn.disabled = false;

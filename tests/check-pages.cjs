@@ -3,7 +3,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
 async function run() {
-for (const file of ['js/admin.js', 'js/app.js', 'js/content-api.js', 'js/i18n.js', 'js/media-lightbox.js', 'data/village-data.js', 'api/config.js', 'api/sync-github.js', 'scripts/sync-published-content.cjs']) {
+for (const file of ['js/admin.js', 'js/app.js', 'js/content-api.js', 'js/i18n.js', 'js/media-lightbox.js', 'js/festival-effects.js', 'data/village-data.js', 'api/config.js', 'api/sync-github.js', 'api/feedback.js', 'scripts/sync-published-content.cjs']) {
   new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file });
 }
 
@@ -185,6 +185,63 @@ try {
   if (prevGhToken === undefined) delete process.env.GITHUB_TOKEN;
   else process.env.GITHUB_TOKEN = prevGhToken;
 }
+
+// Test api/feedback.js
+const feedbackHandler = require('../api/feedback.js');
+async function invokeFeedback(method, body = {}) {
+  const result = { headers: {}, statusCode: 0, body: null };
+  const response = {
+    setHeader(name, value) { result.headers[name] = value; return this; },
+    status(code) { result.statusCode = code; return this; },
+    json(payload) { result.body = payload; return this; }
+  };
+  await feedbackHandler({ method, headers: { host: 'kkc-village-dashboard-loard.vercel.app' }, body }, response);
+  return result;
+}
+
+const prevWeb3 = process.env.WEB3FORMS_ACCESS_KEY;
+const prevResend = process.env.RESEND_API_KEY;
+try {
+  delete process.env.WEB3FORMS_ACCESS_KEY;
+  delete process.env.RESEND_API_KEY;
+  assert.equal((await invokeFeedback('GET')).statusCode, 405);
+  assert.equal((await invokeFeedback('POST', { name: '', message: '' })).statusCode, 400);
+
+  process.env.WEB3FORMS_ACCESS_KEY = 'test-web3-key';
+  globalThis.fetch = async (url, opts = {}) => {
+    if (url.includes('/rest/v1/site_content')) {
+      return { ok: true, text: async () => JSON.stringify([{ content: { adminConfig: { feedbackEmail: 'karuppukurichyivillage@gmail.com' } } }]) };
+    }
+    if (url === 'https://api.web3forms.com/submit') {
+      const sent = JSON.parse(opts.body);
+      assert.equal(sent.access_key, 'test-web3-key');
+      assert.equal(sent.name, 'Tester');
+      return { ok: true, text: async () => JSON.stringify({ success: true }) };
+    }
+    throw new Error(`Unexpected URL: ${url}`);
+  };
+  const okFb = await invokeFeedback('POST', { name: 'Tester', message: 'Hello!' });
+  assert.equal(okFb.statusCode, 200);
+  assert.equal(okFb.body.ok, true);
+  assert.equal(okFb.body.provider, 'web3forms');
+} finally {
+  globalThis.fetch = prevFetch;
+  if (prevWeb3 === undefined) delete process.env.WEB3FORMS_ACCESS_KEY;
+  else process.env.WEB3FORMS_ACCESS_KEY = prevWeb3;
+  if (prevResend === undefined) delete process.env.RESEND_API_KEY;
+  else process.env.RESEND_API_KEY = prevResend;
+}
+
+// Test seasonal festival date schedule (IST)
+const festivalContext = { window: {} };
+vm.runInNewContext(fs.readFileSync('js/festival-effects.js', 'utf8'), festivalContext);
+assert.equal(festivalContext.window.getActiveFestival(new Date('2026-12-24T15:00:00Z')).id, 'christmas');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2026-12-31T18:29:00Z')).id, 'christmas');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2026-12-31T18:30:00Z')).id, 'newyear');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-03T18:29:00Z')).id, 'newyear');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-03T18:30:00Z')).id, 'pongal');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-21T18:29:00Z')).id, 'pongal');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-21T18:30:00Z')), null);
 
 console.log('JavaScript syntax and page element references passed.');
 }
