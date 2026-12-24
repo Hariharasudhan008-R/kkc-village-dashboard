@@ -132,6 +132,11 @@ async function sendViaFormSubmit(fetchImpl, targetEmail, originUrl, { name, phon
   );
   const payload = await readJson(res);
   const msg = String(payload?.message || "");
+  if (/<!doctype html|<html|just a moment|cloudflare/i.test(msg)) {
+    const err = new Error("FormSubmit blocked the request with an anti-bot challenge. Configure WEB3FORMS_ACCESS_KEY or RESEND_API_KEY in Vercel.");
+    err.code = "delivery_unavailable";
+    throw err;
+  }
   if (/needs?\s*activation|activate\s*form/i.test(msg)) {
     const err = new Error(msg);
     err.code = "needs_activation";
