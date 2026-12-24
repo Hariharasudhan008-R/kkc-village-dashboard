@@ -1401,6 +1401,13 @@ body.public-dashboard img {
   height: 100%;
   pointer-events: none;
   z-index: 50;
+  will-change: transform;
+  animation: festivalCanvasFade 0.8s ease-out both;
+}
+
+@keyframes festivalCanvasFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .festival-garland {
@@ -1435,6 +1442,7 @@ body.public-dashboard img {
 .festival-garland-newyear .festival-bulb:nth-child(4n+3) { background: #facc15; color: #facc15; }
 .festival-garland-newyear .festival-bulb:nth-child(4n+4) { background: #a855f7; color: #a855f7; }
 
+.festival-garland-bhogi .festival-bulb,
 .festival-garland-pongal .festival-bulb,
 .festival-garland-mattu-pongal .festival-bulb,
 .festival-garland-uzhavar-thirunal .festival-bulb {
@@ -1443,6 +1451,9 @@ body.public-dashboard img {
   border-radius: 0 80% 50% 80%;
   transform: rotate(45deg);
 }
+.festival-garland-bhogi .festival-bulb:nth-child(3n+1) { background: #fb923c; color: #fb923c; }
+.festival-garland-bhogi .festival-bulb:nth-child(3n+2) { background: #facc15; color: #facc15; }
+.festival-garland-bhogi .festival-bulb:nth-child(3n+3) { background: #ef4444; color: #ef4444; }
 .festival-garland-pongal .festival-bulb:nth-child(3n+1) { background: #22c55e; color: #22c55e; }
 .festival-garland-pongal .festival-bulb:nth-child(3n+2) { background: #facc15; color: #facc15; }
 .festival-garland-pongal .festival-bulb:nth-child(3n+3) { background: #fb923c; color: #fb923c; }
@@ -1460,18 +1471,24 @@ body.public-dashboard img {
 .festival-garland-republic-day .festival-bulb:nth-child(3n+3) { background: #138808; color: #138808; }
 
 @keyframes festivalTwinkle {
-  0% { opacity: 0.48; transform: translateY(0) scale(0.92); }
-  100% { opacity: 1; transform: translateY(1px) scale(1.1); }
+  0% { opacity: 0.45; transform: translate3d(0, 0, 0) scale(0.92); }
+  100% { opacity: 1; transform: translate3d(0, 1px, 0) scale(1.08); }
 }
 
 .festival-banner {
-  max-width: 1120px;
+  max-width: 1160px;
   margin: 0 auto 14px;
   padding: 12px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  animation: festivalBannerSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes festivalBannerSlide {
+  from { opacity: 0; transform: translate3d(0, -10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .festival-banner-copy {
@@ -1518,6 +1535,13 @@ body.public-dashboard img {
   box-shadow: 0 8px 26px rgba(250, 204, 21, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.5);
 }
 .festival-banner-newyear .festival-badge-title { color: #fef08a; }
+
+.festival-banner-bhogi {
+  border-color: rgba(249, 115, 22, 0.62);
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.24), rgba(239, 68, 68, 0.16), rgba(250, 204, 21, 0.16));
+  box-shadow: 0 8px 26px rgba(249, 115, 22, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+.festival-banner-bhogi .festival-badge-title { color: #fed7aa; }
 
 .festival-banner-pongal {
   border-color: rgba(251, 146, 60, 0.62);
@@ -1572,6 +1596,13 @@ body.festival-newyear {
     radial-gradient(circle at 20% 10%, rgba(168, 85, 247, 0.24), transparent 45%),
     radial-gradient(circle at 82% 16%, rgba(250, 204, 21, 0.16), transparent 42%),
     linear-gradient(160deg, #0d1636, #040814 78%);
+}
+
+body.festival-bhogi {
+  background:
+    radial-gradient(circle at 50% 95%, rgba(249, 115, 22, 0.24), transparent 50%),
+    radial-gradient(circle at top right, rgba(250, 204, 21, 0.14), transparent 45%),
+    linear-gradient(160deg, #1d1218, #040814 78%);
 }
 
 body.festival-pongal,

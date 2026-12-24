@@ -242,7 +242,9 @@ assert.equal(festivalContext.window.getActiveFestival(new Date('2026-12-27T23:59
 assert.equal(festivalContext.window.getActiveFestival(new Date('2026-12-28T00:00:00+05:30')).id, 'newyear');
 assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-03T23:59:00+05:30')).id, 'newyear');
 assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-04T00:00:00+05:30')).id, 'pongal');
-assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-14T23:59:00+05:30')).id, 'pongal');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-12T23:59:00+05:30')).id, 'pongal');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-13T12:00:00+05:30')).id, 'bhogi');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-14T12:00:00+05:30')).id, 'pongal');
 assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-15T12:00:00+05:30')).id, 'mattu-pongal');
 assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-16T00:00:00+05:30')).id, 'uzhavar-thirunal');
 assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-17T23:59:00+05:30')).id, 'uzhavar-thirunal');
