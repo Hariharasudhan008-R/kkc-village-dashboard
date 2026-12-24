@@ -235,7 +235,8 @@ try {
 // Test seasonal festival date schedule (IST)
 const festivalContext = { window: {} };
 vm.runInNewContext(fs.readFileSync('js/festival-effects.js', 'utf8'), festivalContext);
-assert.equal(festivalContext.window.getActiveFestival(new Date('2026-12-24T23:59:00+05:30')), null);
+assert.equal(festivalContext.window.getActiveFestival(new Date('2026-12-24T21:00:00+05:30')).id, 'winter');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2026-12-24T23:59:00+05:30')).id, 'winter');
 assert.equal(festivalContext.window.getActiveFestival(new Date('2026-12-25T00:00:00+05:30')).id, 'christmas');
 assert.equal(festivalContext.window.getActiveFestival(new Date('2026-12-27T23:59:00+05:30')).id, 'christmas');
 assert.equal(festivalContext.window.getActiveFestival(new Date('2026-12-28T00:00:00+05:30')).id, 'newyear');
