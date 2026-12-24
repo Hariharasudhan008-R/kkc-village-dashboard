@@ -111,7 +111,10 @@ window.I18N_STRINGS = {
     servicesTitle: "Shops & Services",
     servicesDesc: "Local shops, ration store, school, hospital, electrician, plumber, and essential village contacts will be listed here.",
     servicesComingSoonNote: "Local shops and village services will be updated here soon.",
-    callNowBtn: "Call"
+    callNowBtn: "Call",
+    fbRatingLabel: "How would you rate this app? (Optional)",
+    quickAccessTitle: "Quick Village Access",
+    shareAppBtn: "📤 Share Dashboard"
   },
   ta: {
     pageTitle: "கருப்புகுறிச்சி கிராம டேஷ்போர்டு",
@@ -158,6 +161,9 @@ window.I18N_STRINGS = {
     fbNamePlaceholder: "உங்கள் பெயர்",
     fbPhonePlaceholder: "தொலைபேசி எண் (விருப்பம்)",
     fbMsgPlaceholder: "உங்கள் சந்தேகம் அல்லது கருத்தை எழுதுங்கள்...",
+    fbRatingLabel: "இந்த ஆப்பிற்கு எவ்வளவு ரேட்டிங் கொடுப்பீர்கள்? (விருப்பம்)",
+    quickAccessTitle: "விரைவு அணுகல்",
+    shareAppBtn: "📤 டேஷ்போர்டை பகிர்",
     sendBtn: "அனுப்புக",
     updatedLabel: "புதுப்பிப்பு",
     busesCountLabel: "பேருந்துகள்",

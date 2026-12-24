@@ -690,7 +690,7 @@
         (item) => `
         <div class="admin-row">
           <div>
-            <strong>${escapeHtml(item.name)}</strong>${item.phone ? ` (${escapeHtml(item.phone)})` : ""}<br />
+            <strong>${escapeHtml(item.name)}</strong>${item.phone ? ` (${escapeHtml(item.phone)})` : ""}${item.rating ? ` • ⭐ ${escapeHtml(item.rating)}/5` : ""}<br />
             <span>${escapeHtml(item.message)}</span><br />
             <small class="muted-tag">${escapeHtml(item.date)}</small>
           </div>

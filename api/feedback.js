@@ -50,8 +50,9 @@ async function resolveFeedbackEmail(fetchImpl) {
   }
 }
 
-async function sendViaResend(fetchImpl, apiKey, targetEmail, { name, phone, message, submittedAt }) {
+async function sendViaResend(fetchImpl, apiKey, targetEmail, { name, phone, rating, message, submittedAt }) {
   const fromAddress = (process.env.RESEND_FROM_EMAIL || "KKC Dashboard <onboarding@resend.dev>").trim();
+  const ratingText = rating ? `${rating} / 5 Stars` : "Not rated";
   const res = await fetchWithTimeout(
     fetchImpl,
     "https://api.resend.com/emails",
@@ -65,7 +66,7 @@ async function sendViaResend(fetchImpl, apiKey, targetEmail, { name, phone, mess
         from: fromAddress,
         to: [targetEmail],
         subject: `Karuppukurichi Feedback from ${name}`,
-        text: `Name: ${name}\nPhone: ${phone || "Not provided"}\nSubmitted: ${submittedAt}\n\nMessage:\n${message}`
+        text: `Name: ${name}\nPhone: ${phone || "Not provided"}\nApp Rating: ${ratingText}\nSubmitted: ${submittedAt}\n\nMessage:\n${message}`
       })
     },
     5500
@@ -77,7 +78,8 @@ async function sendViaResend(fetchImpl, apiKey, targetEmail, { name, phone, mess
   return { provider: "resend", id: payload?.id || "" };
 }
 
-async function sendViaWeb3Forms(fetchImpl, accessKey, { name, phone, message, submittedAt }) {
+async function sendViaWeb3Forms(fetchImpl, accessKey, { name, phone, rating, message, submittedAt }) {
+  const ratingText = rating ? `${rating} / 5 Stars` : "Not rated";
   const res = await fetchWithTimeout(
     fetchImpl,
     "https://api.web3forms.com/submit",
@@ -93,6 +95,7 @@ async function sendViaWeb3Forms(fetchImpl, accessKey, { name, phone, message, su
         from_name: "KKC Village Dashboard",
         name,
         phone: phone || "Not provided",
+        appRating: ratingText,
         submittedAt,
         message
       })
@@ -172,6 +175,8 @@ module.exports = async function handler(request, response) {
 
   const name = String(body.name || "").trim().slice(0, 80);
   const phone = String(body.phone || "").trim().slice(0, 20);
+  const ratingRaw = Number(body.rating);
+  const rating = Number.isInteger(ratingRaw) && ratingRaw >= 1 && ratingRaw <= 5 ? ratingRaw : 0;
   const message = String(body.message || "").trim().slice(0, 1000);
   const submittedAt = String(body.submittedAt || new Date().toLocaleString()).slice(0, 80);
 
@@ -188,7 +193,7 @@ module.exports = async function handler(request, response) {
   const resendKey = (process.env.RESEND_API_KEY || "").trim();
   if (resendKey) {
     try {
-      const result = await sendViaResend(fetchImpl, resendKey, targetEmail, { name, phone, message, submittedAt });
+      const result = await sendViaResend(fetchImpl, resendKey, targetEmail, { name, phone, rating, message, submittedAt });
       return response.status(200).json({ ok: true, ...result });
     } catch (error) {
       return response.status(502).json({ error: error.message, code: "resend_failed" });
@@ -198,7 +203,7 @@ module.exports = async function handler(request, response) {
   const web3FormsKey = (process.env.WEB3FORMS_ACCESS_KEY || "").trim();
   if (web3FormsKey) {
     try {
-      const result = await sendViaWeb3Forms(fetchImpl, web3FormsKey, { name, phone, message, submittedAt });
+      const result = await sendViaWeb3Forms(fetchImpl, web3FormsKey, { name, phone, rating, message, submittedAt });
       return response.status(200).json({ ok: true, ...result });
     } catch (error) {
       return response.status(502).json({ error: error.message, code: "web3forms_failed" });

@@ -672,6 +672,100 @@
 
   langSelect.addEventListener("change", (e) => window.applyLanguage(e.target.value));
 
+  // Home Quick Access Shortcuts, Live IST Clock & Share Button
+  const quickGrid = document.getElementById("quickActionsGrid");
+  if (quickGrid) {
+    quickGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-jump-section]");
+      if (!btn) return;
+      const targetId = btn.getAttribute("data-jump-section");
+      const targetTab = navTabs.find((t) => t.dataset.section === targetId);
+      if (targetTab) {
+        activateSection(targetTab, e, true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+  }
+
+  const liveClockEl = document.getElementById("liveIstClock");
+  function updateLiveIstClock() {
+    if (!liveClockEl) return;
+    try {
+      const formatted = new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit"
+      }).format(new Date());
+      liveClockEl.textContent = `🕒 ${formatted} IST`;
+    } catch {
+      liveClockEl.textContent = `🕒 ${new Date().toLocaleTimeString()}`;
+    }
+  }
+  updateLiveIstClock();
+  window.setInterval(updateLiveIstClock, 30000);
+
+  const shareBtn = document.getElementById("shareDashboardBtn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", async () => {
+      const shareUrl = window.location.origin + window.location.pathname;
+      const shareTitle = "Karuppukurichi Village Dashboard";
+      const shareText = "Check daily bus timings, water supply, post office, and village updates:";
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+          return;
+        } catch {
+          // User cancelled or share unsupported; fall back to WhatsApp share
+        }
+      }
+      window.open(
+        `https://wa.me/?text=${encodeURIComponent(`${shareTitle}\n${shareText}\n${shareUrl}`)}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
+    });
+  }
+
+  // Interactive 1–5 Star Rating in Doubts & Feedback
+  const fbStarGroup = document.getElementById("fbStarGroup");
+  const fbRatingInput = document.getElementById("fbRatingValue");
+  const fbRatingText = document.getElementById("fbRatingText");
+  const RATING_LABELS = {
+    1: "1 / 5 — Needs Improvement",
+    2: "2 / 5 — Fair",
+    3: "3 / 5 — Good",
+    4: "4 / 5 — Very Good",
+    5: "5 / 5 — Excellent!"
+  };
+
+  function setFeedbackRating(val) {
+    const score = Number(val) || 0;
+    if (fbRatingInput) fbRatingInput.value = score ? String(score) : "";
+    if (fbStarGroup) {
+      fbStarGroup.querySelectorAll(".fb-star-btn").forEach((btn) => {
+        const starVal = Number(btn.getAttribute("data-rating"));
+        btn.classList.toggle("active", starVal <= score);
+        btn.setAttribute("aria-checked", starVal === score ? "true" : "false");
+      });
+    }
+    if (fbRatingText) {
+      fbRatingText.textContent = score ? RATING_LABELS[score] : "Tap a star to rate";
+    }
+  }
+
+  if (fbStarGroup) {
+    fbStarGroup.addEventListener("click", (e) => {
+      const btn = e.target.closest(".fb-star-btn");
+      if (!btn) return;
+      const clicked = Number(btn.getAttribute("data-rating"));
+      const current = Number(fbRatingInput?.value || 0);
+      setFeedbackRating(current === clicked ? 0 : clicked);
+    });
+  }
+
   // Feedback Form (Direct server delivery to Admin Email — no Email App redirect)
   const feedbackFormEl = document.getElementById("feedbackForm");
   feedbackFormEl.addEventListener("submit", async (e) => {
@@ -683,6 +777,7 @@
 
     const name = document.getElementById("fbName").value.trim().slice(0, 80);
     const phone = document.getElementById("fbPhone").value.trim().slice(0, 20);
+    const rating = Number(fbRatingInput?.value || 0) || "";
     const message = document.getElementById("fbMsg").value.trim().slice(0, 1000);
     const honeypot = (document.getElementById("fbWebsite")?.value || "").trim();
     const dateStr = new Date().toLocaleString();
@@ -690,6 +785,7 @@
     // Silent anti-bot honeypot check
     if (honeypot) {
       e.target.reset();
+      setFeedbackRating(0);
       return;
     }
 
@@ -709,7 +805,7 @@
     } catch {
       list = [];
     }
-    list.push({ name, phone, message, date: dateStr });
+    list.push({ name, phone, rating, message, date: dateStr });
     if (list.length > 50) list = list.slice(-50);
     localStorage.setItem("kk_feedbacks", JSON.stringify(list));
 
@@ -720,6 +816,7 @@
       statusEl.className = "error-text";
       statusEl.textContent = t("fbNotConfigured");
       e.target.reset();
+      setFeedbackRating(0);
       return;
     }
 
@@ -750,6 +847,7 @@
           formData.append("from_name", "KKC Village Dashboard");
           formData.append("name", name);
           formData.append("phone", phone || "Not provided");
+          formData.append("appRating", rating ? `${rating} / 5 Stars` : "Not rated");
           formData.append("submittedAt", dateStr);
           formData.append("message", message);
 
@@ -778,6 +876,7 @@
           body: JSON.stringify({
             name,
             phone: phone || "Not provided",
+            rating,
             message,
             submittedAt: dateStr
           })
@@ -793,6 +892,7 @@
       statusEl.className = "success-text";
       statusEl.textContent = t("fbSentEmail");
       e.target.reset();
+      setFeedbackRating(0);
     } catch (err) {
       statusEl.className = "error-text";
       statusEl.textContent =

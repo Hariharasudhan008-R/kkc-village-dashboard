@@ -89,7 +89,40 @@
               <span data-i18n="districtLabel">District</span>
             </div>
           </div>
+
+          <div class="hero-action-bar">
+            <span id="liveIstClock" class="live-clock-pill" aria-live="off"></span>
+            <button type="button" id="shareDashboardBtn" class="glass-btn share-app-btn" data-i18n="shareAppBtn">📤 Share Dashboard</button>
+          </div>
         </div>
+      </div>
+
+      <h3 class="section-label" data-i18n="quickAccessTitle">Quick Village Access</h3>
+      <div id="quickActionsGrid" class="quick-actions-grid">
+        <button type="button" class="glass-5 quick-action-card" data-jump-section="bus">
+          <span class="quick-action-icon" aria-hidden="true">🚌</span>
+          <strong data-i18n="navBus">Bus Timings</strong>
+        </button>
+        <button type="button" class="glass-5 quick-action-card" data-jump-section="water">
+          <span class="quick-action-icon" aria-hidden="true">💧</span>
+          <strong data-i18n="navWater">Water Supply</strong>
+        </button>
+        <button type="button" class="glass-5 quick-action-card" data-jump-section="location">
+          <span class="quick-action-icon" aria-hidden="true">📍</span>
+          <strong data-i18n="navLocation">Location &amp; Post</strong>
+        </button>
+        <button type="button" class="glass-5 quick-action-card" data-jump-section="feedback">
+          <span class="quick-action-icon" aria-hidden="true">💬</span>
+          <strong data-i18n="navFeedback">Doubts &amp; Feedback</strong>
+        </button>
+        <button type="button" class="glass-5 quick-action-card" data-jump-section="village-news">
+          <span class="quick-action-icon" aria-hidden="true">📢</span>
+          <strong data-i18n="navNews">News &amp; Alerts</strong>
+        </button>
+        <button type="button" class="glass-5 quick-action-card" data-jump-section="services">
+          <span class="quick-action-icon" aria-hidden="true">🏪</span>
+          <strong data-i18n="navServices">Shops &amp; Services</strong>
+        </button>
       </div>
 
       <h3 class="section-label" data-i18n="highlightsTitle">Village Highlights</h3>
@@ -257,6 +290,20 @@
           <input type="text" id="fbName" maxlength="80" placeholder="Your Name" data-i18n-placeholder="fbNamePlaceholder" required />
           <input type="tel" id="fbPhone" maxlength="20" placeholder="Phone Number (Optional)" data-i18n-placeholder="fbPhonePlaceholder" />
           <textarea id="fbMsg" rows="4" maxlength="1000" placeholder="Type your doubt or feedback..." data-i18n-placeholder="fbMsgPlaceholder" required></textarea>
+          <div class="fb-rating-box">
+            <label class="fb-rating-label" data-i18n="fbRatingLabel">How would you rate this app? (Optional)</label>
+            <div class="fb-rating-row">
+              <div id="fbStarGroup" class="fb-stars" role="radiogroup" aria-label="App Rating">
+                <button type="button" class="fb-star-btn" data-rating="1" aria-label="1 star">★</button>
+                <button type="button" class="fb-star-btn" data-rating="2" aria-label="2 stars">★</button>
+                <button type="button" class="fb-star-btn" data-rating="3" aria-label="3 stars">★</button>
+                <button type="button" class="fb-star-btn" data-rating="4" aria-label="4 stars">★</button>
+                <button type="button" class="fb-star-btn" data-rating="5" aria-label="5 stars">★</button>
+              </div>
+              <span id="fbRatingText" class="fb-rating-readout">Tap a star to rate</span>
+            </div>
+            <input type="hidden" id="fbRatingValue" value="" />
+          </div>
           <input type="text" id="fbWebsite" class="hp-field" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <button type="submit" id="fbSubmitBtn" class="neon-btn" data-i18n="sendBtn">Send Message</button>
           <p id="fbStatus" class="success-text"></p>
