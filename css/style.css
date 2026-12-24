@@ -2175,3 +2175,34 @@ body.theme-cosmic .neon-btn {
     gap: 10px;
   }
 }
+
+.quick-notice-banner {
+  margin-bottom: 14px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-color: rgba(250, 204, 21, 0.55);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.16), rgba(0, 240, 255, 0.1));
+}
+
+.quick-notice-banner strong {
+  color: #fef08a;
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+
+body.theme-light .quick-notice-banner strong {
+  color: #92400e;
+}
+
+.fb-direct-link-row {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}

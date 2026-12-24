@@ -164,6 +164,32 @@
       updatedBadge.textContent = `${t("updatedLabel")}: ${data.lastUpdated || "-"}`;
     }
 
+    const noticeBanner = document.getElementById("homeNoticeBanner");
+    const noticeText = document.getElementById("homeNoticeText");
+    if (noticeBanner && noticeText) {
+      const quickNotice = String(data.quickNotice || "").trim();
+      if (quickNotice) {
+        noticeText.textContent = quickNotice;
+        noticeBanner.hidden = false;
+      } else {
+        noticeText.textContent = "";
+        noticeBanner.hidden = true;
+      }
+    }
+
+    const contactPhoneEl = document.getElementById("contactPhoneLink");
+    if (contactPhoneEl) {
+      const rawPhone = String(data.contactPhone || "").trim();
+      const cleanTel = rawPhone.replace(/[^+\d]/g, "");
+      if (cleanTel) {
+        contactPhoneEl.href = `tel:${cleanTel}`;
+        contactPhoneEl.textContent = `📞 ${rawPhone}`;
+        contactPhoneEl.hidden = false;
+      } else {
+        contactPhoneEl.hidden = true;
+      }
+    }
+
     const heroEl = document.getElementById("heroAnnouncement");
     if (heroEl) {
       const isCustomAnnouncement = Boolean(
@@ -239,6 +265,45 @@
         </article>`
       )
       .join("");
+
+    // Useful Village Links (Admin-editable)
+    const villageLinks = Array.isArray(data.villageLinks) ? data.villageLinks : [];
+    const linksWrap = document.getElementById("villageLinksWrap");
+    const linksGrid = document.getElementById("villageLinksGrid");
+    if (linksWrap && linksGrid) {
+      if (villageLinks.length > 0) {
+        linksWrap.hidden = false;
+        linksGrid.innerHTML = villageLinks
+          .map((item) => {
+            const href = safeHttpUrl(item.url, "");
+            if (!href) return "";
+            return `
+              <article class="glass-5 info-card village-link-card">
+                <h3>${escapeHtml(item.title)}</h3>
+                ${item.desc ? `<p>${escapeHtml(item.desc)}</p>` : ""}
+                <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="neon-btn service-call-btn">Open Link ↗</a>
+              </article>`;
+          })
+          .join("");
+      } else {
+        linksWrap.hidden = true;
+        linksGrid.innerHTML = "";
+      }
+    }
+
+    // Custom External Feedback Link (Admin-editable)
+    const customFbWrap = document.getElementById("customFeedbackLinkWrap");
+    const customFbBtn = document.getElementById("customFeedbackLinkBtn");
+    if (customFbWrap && customFbBtn) {
+      const fbUrl = safeHttpUrl(data.adminConfig?.feedbackLinkUrl, "");
+      if (fbUrl) {
+        customFbBtn.href = fbUrl;
+        customFbBtn.textContent = data.adminConfig?.feedbackLinkLabel || "Open Feedback Link";
+        customFbWrap.hidden = false;
+      } else {
+        customFbWrap.hidden = true;
+      }
+    }
 
     // Bus Table (Karuppukurichi Bus Stand)
     const buses = Array.isArray(data.buses) ? data.buses : [];
@@ -921,7 +986,9 @@
       location: { ...(previous.location || {}), ...(row.content.location || {}) },
       postOffice: { ...(previous.postOffice || {}), ...(row.content.postOffice || {}) },
       adminConfig: {
-        feedbackEmail: row.content.adminConfig?.feedbackEmail ?? previous.adminConfig?.feedbackEmail ?? ""
+        feedbackEmail: row.content.adminConfig?.feedbackEmail ?? previous.adminConfig?.feedbackEmail ?? "",
+        feedbackLinkUrl: row.content.adminConfig?.feedbackLinkUrl ?? previous.adminConfig?.feedbackLinkUrl ?? "",
+        feedbackLinkLabel: row.content.adminConfig?.feedbackLinkLabel ?? previous.adminConfig?.feedbackLinkLabel ?? "Open Feedback Link"
       }
     };
     if (JSON.stringify(window.VILLAGE_DATA) !== JSON.stringify(previous)) {
@@ -986,6 +1053,44 @@
 
   renderDashboard();
   window.applyLanguage(langSelect.value);
+
+  // Direct section hash navigation (e.g. #feedback, #bus, #water)
+  function activateTabFromHash() {
+    const hashId = window.location.hash.replace(/^#/, "").trim();
+    if (!hashId) return;
+    const matchTab = navTabs.find((tab) => tab.dataset.section === hashId);
+    if (matchTab) {
+      activateSection(matchTab, null, true);
+    }
+  }
+  activateTabFromHash();
+  window.addEventListener("hashchange", activateTabFromHash);
+
+  const directFbLink = document.getElementById("directFeedbackPageLink");
+  if (directFbLink) {
+    directFbLink.addEventListener("click", async (e) => {
+      e.preventDefault();
+      const fbUrl = `${window.location.origin}${window.location.pathname}#feedback`;
+      window.location.hash = "feedback";
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "Karuppukurichi Doubts & Feedback",
+            text: "Send your village doubts or feedback directly:",
+            url: fbUrl
+          });
+          return;
+        } catch {
+          // Ignore cancelled share
+        }
+      }
+      window.open(
+        `https://wa.me/?text=${encodeURIComponent(`Karuppukurichi Doubts & Feedback:\n${fbUrl}`)}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
+    });
+  }
 
   // User Color Theme Selector (Default always shown first for all visitors)
   (function initUserColorTheme() {

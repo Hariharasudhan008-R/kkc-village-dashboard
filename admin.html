@@ -82,6 +82,12 @@
         <label for="adminAnnouncement">Announcement (Update Anytime)</label>
         <textarea id="adminAnnouncement" rows="3"></textarea>
 
+        <label for="adminQuickNotice">Top Quick Notice / Alert Banner (Optional)</label>
+        <input type="text" id="adminQuickNotice" placeholder="e.g., Gram Sabha meeting tomorrow at 10 AM" />
+
+        <label for="adminContactPhone">Village Office / Help Contact Phone (Optional)</label>
+        <input type="tel" id="adminContactPhone" placeholder="e.g., +91 98765 43210" />
+
         <label for="adminRoadImg">Road Board Photo Path (1st Photo)</label>
         <input type="text" id="adminRoadImg" value="images/road-board.png" />
 
@@ -164,7 +170,11 @@
       <form id="feedbackEmailForm" class="stack-form">
         <label for="adminFeedbackEmail">Feedback Receiver Email</label>
         <input type="email" id="adminFeedbackEmail" placeholder="yourname@example.com" required />
-        <button type="submit" class="neon-btn">Save Feedback Email</button>
+        <label for="adminFeedbackLinkUrl">External Feedback / WhatsApp / Form Link (Optional)</label>
+        <input type="url" id="adminFeedbackLinkUrl" placeholder="https://wa.me/... or https://forms.gle/..." />
+        <label for="adminFeedbackLinkLabel">Feedback Link Button Text</label>
+        <input type="text" id="adminFeedbackLinkLabel" placeholder="e.g., Chat / Feedback Link" value="Open Feedback Link" />
+        <button type="submit" class="neon-btn">Save Feedback Settings</button>
       </form>
 
       <hr class="divider" />
@@ -339,6 +349,22 @@
         </div>
       </form>
       <div id="adminServiceList" class="admin-list"></div>
+    </section>
+
+    <!-- 14. Useful Village & Feedback Links Manager -->
+    <section class="glass-5 panel-card">
+      <h2>14. Useful Village Links Manager</h2>
+      <p class="sub-copy">Add, edit, or delete helpful village portals, WhatsApp groups, or feedback links shown on the Home page.</p>
+      <form id="villageLinkAddForm" class="stack-form">
+        <input type="text" id="villageLinkTitleInput" placeholder="Link Title (e.g., Village WhatsApp / TNPDS)" required />
+        <input type="url" id="villageLinkUrlInput" placeholder="https://..." required />
+        <input type="text" id="villageLinkDescInput" placeholder="Short Description (Optional)" />
+        <div class="btn-row">
+          <button type="submit" id="villageLinkSubmitBtn" class="neon-btn">Add Village Link</button>
+          <button type="button" id="villageLinkCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
+        </div>
+      </form>
+      <div id="adminVillageLinkList" class="admin-list"></div>
     </section>
   </main>
 

@@ -68,6 +68,11 @@
   <main class="dashboard-wrap">
     <!-- HOME SECTION: 1st Photo (Road Board Clearly Visible) -->
     <section id="home" class="page-section active">
+      <div id="homeNoticeBanner" class="glass-5 quick-notice-banner" hidden>
+        <span aria-hidden="true">📌</span>
+        <strong id="homeNoticeText"></strong>
+      </div>
+
       <div class="glass-5 hero-card">
         <div class="photo-showcase road-board-frame">
           <img
@@ -103,7 +108,10 @@
 
           <div class="hero-action-bar">
             <span id="liveIstClock" class="live-clock-pill" aria-live="off"></span>
-            <button type="button" id="shareDashboardBtn" class="glass-btn share-app-btn" data-i18n="shareAppBtn">📤 Share Dashboard</button>
+            <div class="btn-row">
+              <a id="contactPhoneLink" href="#" class="glass-btn share-app-btn" hidden>📞 Call Office</a>
+              <button type="button" id="shareDashboardBtn" class="glass-btn share-app-btn" data-i18n="shareAppBtn">📤 Share Dashboard</button>
+            </div>
           </div>
         </div>
       </div>
@@ -138,6 +146,11 @@
 
       <h3 class="section-label" data-i18n="highlightsTitle">Village Highlights</h3>
       <div id="highlightsGrid" class="cards-grid"></div>
+
+      <div id="villageLinksWrap" hidden>
+        <h3 class="section-label" data-i18n="usefulLinksTitle">Useful Village Links</h3>
+        <div id="villageLinksGrid" class="cards-grid"></div>
+      </div>
     </section>
 
     <!-- BUS TIMINGS SECTION: 2nd Photo (Bus Stand Place) -->
@@ -319,6 +332,13 @@
           <button type="submit" id="fbSubmitBtn" class="neon-btn" data-i18n="sendBtn">Send Message</button>
           <p id="fbStatus" class="success-text"></p>
         </form>
+
+        <div class="fb-direct-link-row">
+          <a href="#feedback" id="directFeedbackPageLink" class="glass-btn" data-i18n="fbDirectLinkLabel">🔗 Direct Feedback Link (#feedback)</a>
+          <div id="customFeedbackLinkWrap" hidden>
+            <a id="customFeedbackLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="neon-btn">Open Feedback Link</a>
+          </div>
+        </div>
       </div>
     </section>
 

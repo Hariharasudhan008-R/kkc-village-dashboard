@@ -86,8 +86,11 @@
           villageVideos: Array.isArray(parsed.villageVideos) ? parsed.villageVideos : base.villageVideos || [],
           news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
           services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
+          villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
           adminConfig: {
-            feedbackEmail: parsed.adminConfig?.feedbackEmail || base.adminConfig.feedbackEmail || ""
+            feedbackEmail: parsed.adminConfig?.feedbackEmail || base.adminConfig.feedbackEmail || "",
+            feedbackLinkUrl: parsed.adminConfig?.feedbackLinkUrl || base.adminConfig.feedbackLinkUrl || "",
+            feedbackLinkLabel: parsed.adminConfig?.feedbackLinkLabel || base.adminConfig.feedbackLinkLabel || "Open Feedback Link"
           }
         };
         return merged;
@@ -172,15 +175,22 @@
       villageVideos: Array.isArray(parsed.villageVideos) ? parsed.villageVideos : base.villageVideos || [],
       news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
       services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
+      villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
       adminConfig: {
-        feedbackEmail: parsed.adminConfig?.feedbackEmail ?? base.adminConfig?.feedbackEmail ?? ""
+        feedbackEmail: parsed.adminConfig?.feedbackEmail ?? base.adminConfig?.feedbackEmail ?? "",
+        feedbackLinkUrl: parsed.adminConfig?.feedbackLinkUrl ?? base.adminConfig?.feedbackLinkUrl ?? "",
+        feedbackLinkLabel: parsed.adminConfig?.feedbackLinkLabel ?? base.adminConfig?.feedbackLinkLabel ?? "Open Feedback Link"
       }
     };
   }
 
   function getSafeContent() {
     const content = structuredClone(data);
-    content.adminConfig = { feedbackEmail: content.adminConfig?.feedbackEmail || "" };
+    content.adminConfig = {
+      feedbackEmail: content.adminConfig?.feedbackEmail || "",
+      feedbackLinkUrl: content.adminConfig?.feedbackLinkUrl || "",
+      feedbackLinkLabel: content.adminConfig?.feedbackLinkLabel || "Open Feedback Link"
+    };
     return content;
   }
 
@@ -346,7 +356,11 @@
       }
     }
     data = remoteData;
-    data.adminConfig = { feedbackEmail: data.adminConfig?.feedbackEmail || "" };
+    data.adminConfig = {
+      feedbackEmail: data.adminConfig?.feedbackEmail || "",
+      feedbackLinkUrl: data.adminConfig?.feedbackLinkUrl || "",
+      feedbackLinkLabel: data.adminConfig?.feedbackLinkLabel || "Open Feedback Link"
+    };
     lastSyncedData = structuredClone(mergeContent(window.VILLAGE_DATA, remoteContent));
     if (!draftIsNewer) {
       storeLocalDraft({ ...mergeContent(window.VILLAGE_DATA, remoteContent), savedAt: row.updated_at });
@@ -449,6 +463,8 @@
 
   function populateFields() {
     document.getElementById("adminAnnouncement").value = data.announcement || "";
+    document.getElementById("adminQuickNotice").value = data.quickNotice || "";
+    document.getElementById("adminContactPhone").value = data.contactPhone || "";
     document.getElementById("adminRoadImg").value = data.images?.roadBoard || "images/road-board.png";
     document.getElementById("adminBusImg").value = data.images?.busStand || "images/bus-stand.png";
     document.getElementById("adminBusNote").value = data.busStandNote || "";
@@ -465,6 +481,8 @@
     document.getElementById("waterEveningInput").value = data.water?.slots?.[1]?.time || "";
 
     document.getElementById("adminFeedbackEmail").value = data.adminConfig?.feedbackEmail || "";
+    document.getElementById("adminFeedbackLinkUrl").value = data.adminConfig?.feedbackLinkUrl || "";
+    document.getElementById("adminFeedbackLinkLabel").value = data.adminConfig?.feedbackLinkLabel || "Open Feedback Link";
 
     document.getElementById("locVillageInput").value = data.location?.village || "";
     document.getElementById("locMapUrlInput").value = data.location?.locationUrl || "";
@@ -487,6 +505,7 @@
     renderSosList();
     renderNewsList();
     renderServiceList();
+    renderVillageLinkList();
     renderLocalFeedbacks();
   }
 
@@ -723,6 +742,8 @@
       return;
     }
     data.announcement = document.getElementById("adminAnnouncement").value.trim();
+    data.quickNotice = document.getElementById("adminQuickNotice").value.trim();
+    data.contactPhone = document.getElementById("adminContactPhone").value.trim();
     data.images = {
       ...(data.images || {}),
       roadBoard: roadImg,
@@ -876,6 +897,7 @@
 
   let editingNewsIndex = null;
   let editingServiceIndex = null;
+  let editingVillageLinkIndex = null;
 
   function renderNewsList() {
     const container = document.getElementById("adminNewsList");
@@ -989,6 +1011,60 @@
     document.getElementById("serviceCancelEditBtn").hidden = true;
   }
 
+  function renderVillageLinkList() {
+    const container = document.getElementById("adminVillageLinkList");
+    if (!container) return;
+    const items = data.villageLinks || [];
+    if (!items.length) {
+      container.innerHTML = `<p class="sub-copy">No useful village links added yet.</p>`;
+      return;
+    }
+    container.innerHTML = items
+      .map(
+        (item, idx) => `
+        <div class="admin-row">
+          <span><strong>${escapeHtml(item.title)}</strong> • ${escapeHtml(item.url)}</span>
+          <div class="row-actions">
+            <button class="edit-btn" data-index="${idx}" type="button">Edit</button>
+            <button class="delete-btn" data-index="${idx}" type="button">Delete</button>
+          </div>
+        </div>`
+      )
+      .join("");
+
+    container.querySelectorAll(".edit-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.index);
+        const item = data.villageLinks[idx];
+        if (!item) return;
+        editingVillageLinkIndex = idx;
+        document.getElementById("villageLinkTitleInput").value = item.title || "";
+        document.getElementById("villageLinkUrlInput").value = item.url || "";
+        document.getElementById("villageLinkDescInput").value = item.desc || "";
+        document.getElementById("villageLinkSubmitBtn").textContent = "Update Village Link";
+        document.getElementById("villageLinkCancelEditBtn").hidden = false;
+      });
+    });
+
+    container.querySelectorAll(".delete-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.index);
+        data.villageLinks.splice(idx, 1);
+        if (editingVillageLinkIndex === idx) resetVillageLinkForm();
+        persistLocal("Village link deleted.");
+        renderVillageLinkList();
+      });
+    });
+  }
+
+  function resetVillageLinkForm() {
+    editingVillageLinkIndex = null;
+    const form = document.getElementById("villageLinkAddForm");
+    if (form) form.reset();
+    document.getElementById("villageLinkSubmitBtn").textContent = "Add Village Link";
+    document.getElementById("villageLinkCancelEditBtn").hidden = true;
+  }
+
   document.getElementById("sosAddForm").addEventListener("submit", (e) => {
     e.preventDefault();
     data.sos = data.sos || [];
@@ -1046,12 +1122,46 @@
 
   document.getElementById("serviceCancelEditBtn").addEventListener("click", resetServiceForm);
 
+  document.getElementById("villageLinkAddForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const linkUrl = document.getElementById("villageLinkUrlInput").value.trim();
+    if (!isSafeUrlOrPath(linkUrl)) {
+      showFormError("Invalid link URL. Use https:// links only.");
+      return;
+    }
+    data.villageLinks = data.villageLinks || [];
+    const entry = {
+      title: document.getElementById("villageLinkTitleInput").value.trim(),
+      url: linkUrl,
+      desc: document.getElementById("villageLinkDescInput").value.trim()
+    };
+    if (editingVillageLinkIndex !== null && data.villageLinks[editingVillageLinkIndex]) {
+      data.villageLinks[editingVillageLinkIndex] = entry;
+      persistLocal("Village link updated!");
+    } else {
+      data.villageLinks.push(entry);
+      persistLocal("New village link added!");
+    }
+    resetVillageLinkForm();
+    renderVillageLinkList();
+  });
+
+  document.getElementById("villageLinkCancelEditBtn").addEventListener("click", resetVillageLinkForm);
+
   document.getElementById("feedbackEmailForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const email = document.getElementById("adminFeedbackEmail").value.trim();
+    const feedbackLinkUrl = document.getElementById("adminFeedbackLinkUrl").value.trim();
+    const feedbackLinkLabel = document.getElementById("adminFeedbackLinkLabel").value.trim() || "Open Feedback Link";
+    if (!isSafeUrlOrPath(feedbackLinkUrl)) {
+      showFormError("Invalid feedback link URL. Use https:// links only.");
+      return;
+    }
     data.adminConfig = data.adminConfig || {};
     data.adminConfig.feedbackEmail = email;
-    persistLocal(`Feedback email saved (${email}).`);
+    data.adminConfig.feedbackLinkUrl = feedbackLinkUrl;
+    data.adminConfig.feedbackLinkLabel = feedbackLinkLabel;
+    persistLocal(`Feedback settings saved (${email}).`);
   });
 
   document.getElementById("passwordChangeForm").addEventListener("submit", async (e) => {

@@ -1,7 +1,11 @@
 window.VILLAGE_DATA = {
   lastUpdated: "2026-12-23",
+  quickNotice: "",
+  contactPhone: "",
   adminConfig: {
-    feedbackEmail: "karuppukurichyivillage@gmail.com"
+    feedbackEmail: "karuppukurichyivillage@gmail.com",
+    feedbackLinkUrl: "",
+    feedbackLinkLabel: "Open Feedback Link"
   },
   announcement:
     "Daily bus timings, drinking water supply schedules, post office details, and village updates — all in one place.",
@@ -72,5 +76,6 @@ window.VILLAGE_DATA = {
   villageImages: [],
   villageVideos: [],
   news: [],
-  services: []
+  services: [],
+  villageLinks: []
 };

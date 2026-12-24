@@ -114,7 +114,9 @@ window.I18N_STRINGS = {
     callNowBtn: "Call",
     fbRatingLabel: "How would you rate this app? (Optional)",
     quickAccessTitle: "Quick Village Access",
-    shareAppBtn: "📤 Share Dashboard"
+    usefulLinksTitle: "Useful Village Links",
+    shareAppBtn: "📤 Share Dashboard",
+    fbDirectLinkLabel: "🔗 Share Direct Feedback Link"
   },
   ta: {
     pageTitle: "கருப்புகுறிச்சி கிராம டேஷ்போர்டு",
@@ -163,7 +165,9 @@ window.I18N_STRINGS = {
     fbMsgPlaceholder: "உங்கள் சந்தேகம் அல்லது கருத்தை எழுதுங்கள்...",
     fbRatingLabel: "இந்த ஆப்பிற்கு எவ்வளவு ரேட்டிங் கொடுப்பீர்கள்? (விருப்பம்)",
     quickAccessTitle: "விரைவு அணுகல்",
+    usefulLinksTitle: "பயனுள்ள கிராம இணைப்புகள்",
     shareAppBtn: "📤 டேஷ்போர்டை பகிர்",
+    fbDirectLinkLabel: "🔗 நேரடி ஃபீட்பேக் லிங்க் பகிர்",
     sendBtn: "அனுப்புக",
     updatedLabel: "புதுப்பிப்பு",
     busesCountLabel: "பேருந்துகள்",
