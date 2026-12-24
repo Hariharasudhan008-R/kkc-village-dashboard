@@ -672,13 +672,12 @@
 
   langSelect.addEventListener("change", (e) => window.applyLanguage(e.target.value));
 
-  // Feedback Form (Sends to Admin Email via FormSubmit + mailto fallback + local backup)
+  // Feedback Form (Direct server delivery to Admin Email — no Email App redirect)
   const feedbackFormEl = document.getElementById("feedbackForm");
   feedbackFormEl.addEventListener("submit", async (e) => {
     e.preventDefault();
     const t = window.t || ((k) => k);
     const statusEl = document.getElementById("fbStatus");
-    const fallbackWrap = document.getElementById("fbFallbackWrap");
     const submitBtn = document.getElementById("fbSubmitBtn");
     const defaultBtnText = submitBtn.textContent;
 
@@ -714,9 +713,6 @@
     if (list.length > 50) list = list.slice(-50);
     localStorage.setItem("kk_feedbacks", JSON.stringify(list));
 
-    fallbackWrap.hidden = true;
-    fallbackWrap.innerHTML = "";
-
     const activeData = getActiveData();
     const targetEmail = (activeData.adminConfig?.feedbackEmail || "").trim();
 
@@ -727,79 +723,57 @@
       return;
     }
 
-    const mailSubject = encodeURIComponent(`Karuppukurichi Feedback from ${name}`);
-    const mailBody = encodeURIComponent(
-      `Name: ${name}\nPhone: ${phone || "Not provided"}\nDate: ${dateStr}\n\nMessage:\n${message}`
-    );
-    const mailtoUrl = `mailto:${encodeURIComponent(targetEmail)}?subject=${mailSubject}&body=${mailBody}`;
-
     const canFetch = window.location.protocol === "http:" || window.location.protocol === "https:";
-    if (canFetch) {
-      submitBtn.disabled = true;
-      submitBtn.textContent = t("fbSending") || "Sending...";
-      statusEl.className = "success-text";
-      statusEl.textContent = t("fbSending");
-
-      const controller = typeof AbortController === "function" ? new AbortController() : null;
-      const timeoutId = controller ? window.setTimeout(() => controller.abort(), 8000) : 0;
-
-      try {
-        const res = await fetch("/api/feedback", {
-          method: "POST",
-          signal: controller ? controller.signal : undefined,
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json"
-          },
-          body: JSON.stringify({
-            name,
-            phone: phone || "Not provided",
-            message,
-            submittedAt: dateStr
-          })
-        });
-
-        const payload = await res.json().catch(() => ({}));
-        if (!res.ok || !payload.ok) {
-          const err = new Error(payload.error || "Email delivery failed");
-          err.code = payload.code || "";
-          throw err;
-        }
-
-        localStorage.setItem("kk_fb_last_sent", String(Date.now()));
-        statusEl.className = "success-text";
-        statusEl.textContent = t("fbSentEmail");
-        e.target.reset();
-        return;
-      } catch (err) {
-        if (err?.code === "needs_activation") {
-          statusEl.className = "error-text";
-          statusEl.textContent = err.message;
-          const link = document.createElement("a");
-          link.href = mailtoUrl;
-          link.className = "neon-btn fb-fallback-btn";
-          link.textContent = t("fbOpenEmailBtn");
-          fallbackWrap.appendChild(link);
-          fallbackWrap.hidden = false;
-          return;
-        }
-        // Fall through to mailto fallback
-      } finally {
-        if (timeoutId) window.clearTimeout(timeoutId);
-        submitBtn.disabled = false;
-        submitBtn.textContent = defaultBtnText;
-      }
+    if (!canFetch) {
+      statusEl.className = "error-text";
+      statusEl.textContent = "Please open the live website to send feedback directly to admin email.";
+      return;
     }
 
-    // Fallback when opened via file:// or if direct API delivery fails/times out
-    statusEl.className = "error-text";
-    statusEl.textContent = t("fbMailtoFallback");
-    const link = document.createElement("a");
-    link.href = mailtoUrl;
-    link.className = "neon-btn fb-fallback-btn";
-    link.textContent = t("fbOpenEmailBtn");
-    fallbackWrap.appendChild(link);
-    fallbackWrap.hidden = false;
+    submitBtn.disabled = true;
+    submitBtn.textContent = t("fbSending") || "Sending...";
+    statusEl.className = "success-text";
+    statusEl.textContent = t("fbSending");
+
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    const timeoutId = controller ? window.setTimeout(() => controller.abort(), 8000) : 0;
+
+    try {
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        signal: controller ? controller.signal : undefined,
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({
+          name,
+          phone: phone || "Not provided",
+          message,
+          submittedAt: dateStr
+        })
+      });
+
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok || !payload.ok) {
+        throw new Error(payload.error || "Could not deliver feedback to admin email.");
+      }
+
+      localStorage.setItem("kk_fb_last_sent", String(Date.now()));
+      statusEl.className = "success-text";
+      statusEl.textContent = t("fbSentEmail");
+      e.target.reset();
+    } catch (err) {
+      statusEl.className = "error-text";
+      statusEl.textContent =
+        err?.name === "AbortError"
+          ? "Request timed out. Please try again in a moment."
+          : err?.message || "Could not send feedback right now. Please try again.";
+    } finally {
+      if (timeoutId) window.clearTimeout(timeoutId);
+      submitBtn.disabled = false;
+      submitBtn.textContent = defaultBtnText;
+    }
   });
 
   function applyPublishedRow(row) {
