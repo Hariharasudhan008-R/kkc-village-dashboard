@@ -235,13 +235,19 @@ try {
 // Test seasonal festival date schedule (IST)
 const festivalContext = { window: {} };
 vm.runInNewContext(fs.readFileSync('js/festival-effects.js', 'utf8'), festivalContext);
-assert.equal(festivalContext.window.getActiveFestival(new Date('2026-12-24T15:00:00Z')).id, 'christmas');
-assert.equal(festivalContext.window.getActiveFestival(new Date('2026-12-31T18:29:00Z')).id, 'christmas');
-assert.equal(festivalContext.window.getActiveFestival(new Date('2026-12-31T18:30:00Z')).id, 'newyear');
-assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-03T18:29:00Z')).id, 'newyear');
-assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-03T18:30:00Z')).id, 'pongal');
-assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-21T18:29:00Z')).id, 'pongal');
-assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-21T18:30:00Z')), null);
+assert.equal(festivalContext.window.getActiveFestival(new Date('2026-12-24T23:59:00+05:30')), null);
+assert.equal(festivalContext.window.getActiveFestival(new Date('2026-12-25T00:00:00+05:30')).id, 'christmas');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2026-12-27T23:59:00+05:30')).id, 'christmas');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2026-12-28T00:00:00+05:30')).id, 'newyear');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-03T23:59:00+05:30')).id, 'newyear');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-04T00:00:00+05:30')).id, 'pongal');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-14T23:59:00+05:30')).id, 'pongal');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-15T12:00:00+05:30')).id, 'mattu-pongal');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-16T00:00:00+05:30')).id, 'uzhavar-thirunal');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-17T23:59:00+05:30')).id, 'uzhavar-thirunal');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-18T00:00:00+05:30')).id, 'republic-day');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-27T23:59:00+05:30')).id, 'republic-day');
+assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-28T00:00:00+05:30')), null);
 
 console.log('JavaScript syntax and page element references passed.');
 }
