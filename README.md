@@ -15,7 +15,7 @@ The Supabase publishable key is intentionally used only as a public client key; 
 ## One-time setup
 
 1. In Supabase, confirm the project is on the Free plan. The migrations in `supabase/migrations/` create the content, seed the existing dashboard data, set up the admin allowlist, row-level policies, concurrency-safe update function, and audit table. They have already been applied to the configured project.
-2. The allowlisted admin email is `sudhanhari4500@gmail.com`. Once, create a Supabase Auth user with that email in **Authentication → Users** and set/confirm its password there. The site has no public sign-up endpoint. Then sign in at `/admin.html`. Other authenticated accounts cannot edit content.
+2. The allowlisted admin emails are `sudhanhari4500@gmail.com` and `karuppukurichyivillage@gmail.com`. Ensure the Supabase Auth user exists and is confirmed in **Authentication → Users**. The site has no public sign-up endpoint. Then sign in at `/admin.html`. Other authenticated accounts cannot edit content.
 3. In Supabase **Authentication → URL Configuration**, set the Site URL to `https://kkc-village-dashboard-loard.vercel.app` and allow `https://kkc-village-dashboard-loard.vercel.app/admin.html` as a redirect URL. Keep email confirmation enabled.
 4. Vercel project environment variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are configured for Production, Preview, and Development. They are read server-side by `/api/config`; only the publishable key and project URL are returned to the browser. Do not add a service-role key.
 5. In Vercel **Project Settings → Git**, confirm the connected repository is `Hariharasudhan008-R/kkc-village-dashboard`, the production branch is `main`, and automatic deployments are enabled.
