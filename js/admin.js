@@ -523,10 +523,118 @@
     }
   }
 
+  // Login Security Controls: Password Show/Hide + Caps Lock + 60s Brute-Force Cooldown
+  const LOGIN_FAIL_KEY = "kk_admin_login_fail_state";
+  const MAX_LOGIN_FAILS = 5;
+  const LOGIN_COOLDOWN_MS = 60 * 1000;
+  let loginCooldownTimer = null;
+
+  function readLoginFailState() {
+    try {
+      const raw = sessionStorage.getItem(LOGIN_FAIL_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed === "object"
+        ? { count: Number(parsed.count) || 0, lockUntil: Number(parsed.lockUntil) || 0 }
+        : { count: 0, lockUntil: 0 };
+    } catch {
+      return { count: 0, lockUntil: 0 };
+    }
+  }
+
+  function writeLoginFailState(state) {
+    try { sessionStorage.setItem(LOGIN_FAIL_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  function clearLoginFailState() {
+    try { sessionStorage.removeItem(LOGIN_FAIL_KEY); } catch {}
+  }
+
+  function syncLoginCooldownUI() {
+    const loginBtn = document.getElementById("loginSubmitBtn");
+    const hintEl = document.getElementById("loginLockoutHint");
+    const state = readLoginFailState();
+    const remainMs = state.lockUntil - Date.now();
+    if (remainMs > 0) {
+      const secs = Math.ceil(remainMs / 1000);
+      if (loginBtn) {
+        loginBtn.disabled = true;
+        loginBtn.textContent = `Cooldown (${secs}s)…`;
+      }
+      if (hintEl) {
+        hintEl.hidden = false;
+        hintEl.textContent = `🛡️ Too many failed attempts. Please wait ${secs}s before trying again.`;
+      }
+      if (!loginCooldownTimer) {
+        loginCooldownTimer = setInterval(syncLoginCooldownUI, 1000);
+      }
+      return true;
+    }
+    if (loginCooldownTimer) {
+      clearInterval(loginCooldownTimer);
+      loginCooldownTimer = null;
+    }
+    if (state.lockUntil > 0) {
+      writeLoginFailState({ count: 0, lockUntil: 0 });
+    }
+    if (loginBtn) {
+      loginBtn.disabled = false;
+      loginBtn.textContent = "Unlock Admin Studio →";
+    }
+    if (hintEl) {
+      const updated = readLoginFailState();
+      if (updated.count >= 2 && updated.count < MAX_LOGIN_FAILS) {
+        hintEl.hidden = false;
+        hintEl.textContent = `Attempts remaining before 60s cooldown: ${MAX_LOGIN_FAILS - updated.count}`;
+      } else {
+        hintEl.hidden = true;
+        hintEl.textContent = "";
+      }
+    }
+    return false;
+  }
+
+  (function initLoginUxControls() {
+    const pwdInput = document.getElementById("loginPassword");
+    const toggleBtn = document.getElementById("toggleLoginPasswordBtn");
+    const capsHint = document.getElementById("capsLockHint");
+
+    if (pwdInput && toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        const isHidden = pwdInput.type === "password";
+        pwdInput.type = isHidden ? "text" : "password";
+        toggleBtn.textContent = isHidden ? "Hide" : "Show";
+        toggleBtn.setAttribute("aria-pressed", String(isHidden));
+        toggleBtn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+        pwdInput.focus();
+      });
+    }
+
+    if (pwdInput && capsHint) {
+      const checkCaps = (e) => {
+        if (typeof e.getModifierState === "function") {
+          capsHint.hidden = !e.getModifierState("CapsLock");
+        }
+      };
+      pwdInput.addEventListener("keydown", checkCaps);
+      pwdInput.addEventListener("keyup", checkCaps);
+      pwdInput.addEventListener("blur", () => { capsHint.hidden = true; });
+    }
+    syncLoginCooldownUI();
+  })();
+
   document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (syncLoginCooldownUI()) return;
+
+    const honeypot = document.getElementById("loginUsername")?.value || "";
+    if (honeypot.trim()) {
+      authStatus.textContent = "Request blocked.";
+      return;
+    }
+
     const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-    const pwd = document.getElementById("loginPassword").value;
+    const pwdInput = document.getElementById("loginPassword");
+    const pwd = pwdInput.value;
     const loginBtn = document.getElementById("loginSubmitBtn");
     if (loginBtn) loginBtn.disabled = true;
     authStatus.textContent = "Signing in…";
@@ -534,19 +642,38 @@
       const session = await window.VillageContent.signIn(email, pwd);
       if (!(await window.VillageContent.isAdmin(session))) {
         await window.VillageContent.signOut();
+        const prev = readLoginFailState();
+        const nextCount = prev.count + 1;
+        writeLoginFailState({
+          count: nextCount,
+          lockUntil: nextCount >= MAX_LOGIN_FAILS ? Date.now() + LOGIN_COOLDOWN_MS : 0
+        });
         authStatus.textContent = "This Supabase account is not authorized to manage the site.";
         return;
       }
+      clearLoginFailState();
       adminSession = session;
+      if (pwdInput) pwdInput.type = "password";
+      const toggleBtn = document.getElementById("toggleLoginPasswordBtn");
+      if (toggleBtn) {
+        toggleBtn.textContent = "Show";
+        toggleBtn.setAttribute("aria-pressed", "false");
+      }
       authStatus.textContent = "";
       e.target.reset();
       await loadRemoteContent(session);
       unlockAdminWorkspace();
     } catch (error) {
+      const prev = readLoginFailState();
+      const nextCount = prev.count + 1;
+      writeLoginFailState({
+        count: nextCount,
+        lockUntil: nextCount >= MAX_LOGIN_FAILS ? Date.now() + LOGIN_COOLDOWN_MS : 0
+      });
       authStatus.textContent = `Sign-in failed: ${error.message}`;
-      document.getElementById("loginPassword").value = "";
+      if (pwdInput) pwdInput.value = "";
     } finally {
-      if (loginBtn) loginBtn.disabled = false;
+      syncLoginCooldownUI();
     }
   });
 

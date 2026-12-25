@@ -56,23 +56,56 @@
     </div>
   </header>
 
-  <!-- Single-Admin Gate (Login + Collapsible Setup Help) -->
+  <!-- Single-Admin Gate (Unique Liquid Glass Vault Login) -->
   <section id="adminAuthGate" class="dashboard-wrap auth-gate">
-    <div class="glass-5 auth-card">
+    <div class="glass-5 auth-card auth-vault-card">
       <div id="loginView" hidden>
-        <span class="neon-pill">Supabase Auth</span>
-        <h2>Admin Login</h2>
-        <p class="sub-copy">
-          Sign in with the allowlisted Supabase account. Visitors can view the main website dashboard without logging in.
+        <div class="auth-hero-row">
+          <div class="auth-shield-orb" aria-hidden="true">🛡️</div>
+          <div class="auth-hero-meta">
+            <span class="neon-pill auth-secure-pill">🔒 Protected Admin Vault • Supabase Auth</span>
+            <h2>Admin Login</h2>
+          </div>
+        </div>
+        <p class="sub-copy auth-intro-copy">
+          Sign in with your allowlisted administrator account. Public visitors can access the village dashboard without logging in.
         </p>
-        <form id="adminLoginForm" class="stack-form">
+
+        <div class="auth-trust-strip" aria-label="Security features">
+          <span class="auth-trust-chip">✅ RLS Allowlist</span>
+          <span class="auth-trust-chip">⏱️ 15-Min Auto-Lock</span>
+          <span class="auth-trust-chip">🛡️ Cooldown Shield</span>
+        </div>
+
+        <form id="adminLoginForm" class="stack-form auth-form">
           <input type="text" id="loginUsername" class="hp-field" autocomplete="username" tabindex="-1" aria-hidden="true" />
-          <label for="loginEmail">Admin Email</label>
-          <input type="email" id="loginEmail" autocomplete="email" placeholder="Admin email" required />
-          <label for="loginPassword">Admin Password</label>
-          <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter admin password" required />
-          <button type="submit" id="loginSubmitBtn" class="neon-btn">Unlock Admin Studio</button>
+
+          <div class="auth-field-block">
+            <label for="loginEmail">Admin Email</label>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icon" aria-hidden="true">✉️</span>
+              <input type="email" id="loginEmail" autocomplete="email" placeholder="Enter admin email" required />
+            </div>
+          </div>
+
+          <div class="auth-field-block">
+            <label for="loginPassword">Admin Password</label>
+            <div class="auth-input-wrap has-toggle">
+              <span class="auth-input-icon" aria-hidden="true">🔑</span>
+              <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter admin password" required />
+              <button type="button" id="toggleLoginPasswordBtn" class="auth-pwd-toggle" aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+            <p id="capsLockHint" class="auth-caps-warning" hidden>⚠️ Caps Lock is ON</p>
+          </div>
+
+          <button type="submit" id="loginSubmitBtn" class="neon-btn auth-submit-btn">Unlock Admin Studio →</button>
+          <p id="loginLockoutHint" class="auth-lockout-hint" hidden></p>
         </form>
+
+        <div class="auth-footer-row">
+          <a href="index.html" class="auth-back-link">← Back to Public Dashboard</a>
+          <span class="auth-readonly-note">No public sign-up</span>
+        </div>
       </div>
 
       <details id="setupView" class="setup-help" hidden>
