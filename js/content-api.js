@@ -161,6 +161,41 @@
     return payload;
   }
 
+  async function uploadMedia(file, folder, session) {
+    if (!session?.access_token) {
+      throw new Error("Admin session is required to upload media.");
+    }
+    const config = await getConfig();
+    const safeExt = String(file?.name || "media")
+      .split(".")
+      .pop()
+      .replace(/[^a-zA-Z0-9]/g, "")
+      .toLowerCase() || "bin";
+    const cleanFolder = String(folder || "uploads").replace(/[^a-zA-Z0-9_-]/g, "");
+    const objectPath = `${cleanFolder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${safeExt}`;
+    const response = await fetch(`${config.supabaseUrl}/storage/v1/object/village-media/${objectPath}`, {
+      method: "POST",
+      headers: {
+        apikey: config.publishableKey,
+        Authorization: `Bearer ${session.access_token}`,
+        "Content-Type": file.type || "application/octet-stream",
+        "x-upsert": "true"
+      },
+      body: file
+    });
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) {
+      const error = new Error(payload?.message || payload?.error || `Storage upload failed (${response.status}).`);
+      error.status = response.status;
+      error.code = "storage_unavailable";
+      throw error;
+    }
+    return {
+      url: `${config.supabaseUrl}/storage/v1/object/public/village-media/${objectPath}`,
+      source: "supabase-storage"
+    };
+  }
+
   window.VillageContent = {
     getConfig,
     getSession,
@@ -171,6 +206,7 @@
     saveContent,
     changePassword,
     getAudit,
-    syncToGitHub
+    syncToGitHub,
+    uploadMedia
   };
 })();

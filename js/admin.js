@@ -5,7 +5,14 @@
   function isSafeUrlOrPath(value) {
     const trimmed = String(value ?? "").trim();
     if (!trimmed) return true;
-    if (/^(javascript|vbscript|data|file):/i.test(trimmed)) return false;
+    if (/^(javascript|vbscript|file):/i.test(trimmed)) return false;
+    if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(trimmed)) {
+      return true;
+    }
+    if (/^data:video\/(mp4|webm|ogg);base64,[A-Za-z0-9+/=\s]+$/i.test(trimmed)) {
+      return true;
+    }
+    if (/^data:/i.test(trimmed)) return false;
     if (/^(images\/|videos\/|\.\/|\.\.\/)/i.test(trimmed)) return true;
     try {
       const parsed = new URL(trimmed);
@@ -475,23 +482,87 @@
     document.addEventListener(evt, resetIdleTimer, { passive: true });
   });
 
-  const UI_TEXT_FIELDS = [
-    ["villageTitle", "uiVillageTitle"],
-    ["villageSub", "uiVillageSub"],
-    ["heroHeading", "uiHeroHeading"],
-    ["quickAccessTitle", "uiQuickAccessTitle"],
-    ["highlightsTitle", "uiHighlightsTitle"],
-    ["usefulLinksTitle", "uiUsefulLinksTitle"],
-    ["busStandTitle", "uiBusStandTitle"],
-    ["poovalurBusStandTitle", "uiPoovalurBusStandTitle"],
-    ["waterTitle", "uiWaterTitle"],
-    ["feedbackTitle", "uiFeedbackTitle"],
-    ["feedbackSub", "uiFeedbackSub"],
-    ["villageImagesTitle", "uiVillageImagesTitle"],
-    ["villageVideosTitle", "uiVillageVideosTitle"],
-    ["eventsTitle", "uiEventsTitle"],
-    ["newsTitle", "uiNewsTitle"],
-    ["servicesTitle", "uiServicesTitle"]
+  const UI_TEXT_CATALOG = [
+    ["pageTitle", "Browser Tab Title", "Kkc village dashboard"],
+    ["villageTitle", "Header Village Title", "Karuppukurichi"],
+    ["villageSub", "Header Subtitle", "Poovalur Post • Avudaiyarkovil • Pudukkottai"],
+    ["adminPanel", "Admin Button Text", "Admin"],
+    ["navHome", "Nav Tab: Home", "Home"],
+    ["navBus", "Nav Tab: Bus Timings", "Bus Timings"],
+    ["navWater", "Nav Tab: Water Supply", "Water Supply"],
+    ["navLocation", "Nav Tab: Location & Post", "Location & Post"],
+    ["navFeedback", "Nav Tab: Doubts & Feedback", "Doubts & Feedback"],
+    ["navVillageImages", "Nav Tab: Village Images", "Village Images"],
+    ["navVillageVideos", "Nav Tab: Village Videos", "Village Videos"],
+    ["navEvents", "Nav Tab: Events", "Events"],
+    ["navNews", "Nav Tab: News & Alerts", "News & Alerts"],
+    ["navServices", "Nav Tab: Shops & Services", "Shops & Services"],
+    ["roadBoardTag", "Road Board Photo Tag", "Village Road Board"],
+    ["updatedLabel", "Hero Updated Prefix", "Updated"],
+    ["heroHeading", "Hero Welcome Heading", "Welcome to Karuppukurichi"],
+    ["postLabel", "Hero Stat 1 Label", "Post Office"],
+    ["talukLabel", "Hero Stat 2 Label", "Taluk"],
+    ["districtLabel", "Hero Stat 3 Label", "District"],
+    ["shareAppBtn", "Share Button Text", "📤 Share Dashboard"],
+    ["quickAccessTitle", "Quick Access Heading", "Quick Village Access"],
+    ["highlightsTitle", "Highlights Heading", "Village Highlights"],
+    ["usefulLinksTitle", "Useful Links Heading", "Useful Village Links"],
+    ["openLinkBtn", "Useful Link Button", "Open Link ↗"],
+    ["busStopPill", "Bus Stop Pill Badge", "Main Road Bus Stop"],
+    ["busStandTag", "Bus Stand Photo Tag", "Karuppukurichi Bus Stand"],
+    ["busStandTitle", "Karuppukurichi Bus Stand Title", "Karuppukurichi Bus Stand"],
+    ["kkcBusTableTitle", "Karuppukurichi Schedule Heading", "Karuppukurichi Daily Bus Schedule"],
+    ["poovalurBusStandTag", "Poovalur Bus Photo Tag", "Poovalur Bus Stand"],
+    ["poovalurBusStandTitle", "Poovalur Bus Stand Title", "Poovalur Bus Stand"],
+    ["poovalurBusTableTitle", "Poovalur Schedule Heading", "Poovalur Daily Bus Schedule"],
+    ["viewOnMap", "Bus Stand Map Button", "Open Bus Stand in Maps"],
+    ["busesCountLabel", "Bus Count Word", "Buses"],
+    ["colTime", "Table Column: Time", "Time"],
+    ["colRoute", "Table Column: Route", "Route"],
+    ["colBusType", "Table Column: Bus Type", "Bus Type"],
+    ["colStatus", "Table Column: Note", "Note"],
+    ["noBusesText", "Empty Bus List Message", "No bus timings added yet."],
+    ["waterTitle", "Water Supply Heading", "Water Supply Timings"],
+    ["villageAddrTitle", "Village Address Heading", "Village Address"],
+    ["postOfficeTitle", "Post Office Heading", "Post Office Details"],
+    ["postOfficeTag", "Post Office Photo Tag", "Poovalur Post Office"],
+    ["labelVillage", "Label: Village", "Village"],
+    ["labelPost", "Label: Post", "Post"],
+    ["labelTaluk", "Label: Taluk", "Taluk"],
+    ["labelDistrict", "Label: District", "District"],
+    ["labelState", "Label: State", "State"],
+    ["labelOffice", "Label: Office", "Office"],
+    ["labelArea", "Label: Area", "Area"],
+    ["labelHours", "Label: Hours", "Hours"],
+    ["openVillageMap", "Village Maps Button", "Open Village in Maps"],
+    ["openPostMap", "Post Office Maps Button", "Open Post Office in Maps"],
+    ["sosTitle", "Emergency Helplines Title", "Emergency Helplines"],
+    ["feedbackTitle", "Feedback Title", "Doubts & Village Feedback"],
+    ["feedbackSub", "Feedback Subtitle", "Send bus timing updates, water alerts, or questions directly."],
+    ["fbNamePlaceholder", "Feedback Name Placeholder", "Your Name"],
+    ["fbPhonePlaceholder", "Feedback Phone Placeholder", "Phone Number (Optional)"],
+    ["fbMsgPlaceholder", "Feedback Message Placeholder", "Type your doubt or feedback..."],
+    ["fbRatingLabel", "Feedback Rating Question", "How would you rate this app? (Optional)"],
+    ["fbRatingHint", "Feedback Rating Hint", "Tap a star to rate"],
+    ["sendBtn", "Send Feedback Button", "Send Message"],
+    ["fbDirectLinkLabel", "Direct Feedback Share Button", "🔗 Direct Feedback Link (#feedback)"],
+    ["comingSoonBadge", "Coming Soon Badge", "Coming Soon"],
+    ["comingSoonTitle", "Coming Soon Heading", "Coming Soon"],
+    ["comingSoonNote", "Coming Soon General Note", "This section will be updated in future features."],
+    ["villageImagesTitle", "Village Images Heading", "Village Images"],
+    ["villageImagesDesc", "Village Images Subtitle", "A dedicated gallery for Karuppukurichi village photos, festivals, and landmarks will be updated here soon."],
+    ["villageVideosTitle", "Village Videos Heading", "Village Videos"],
+    ["villageVideosDesc", "Village Videos Subtitle", "A dedicated section for Karuppukurichi village videos, events, and highlights will be updated here soon."],
+    ["eventsTitle", "Events Heading", "Events"],
+    ["eventsDesc", "Events Subtitle", "Village festivals, temple functions, Gram Sabha meetings, and upcoming events will be updated here soon."],
+    ["eventsComingSoonNote", "Events Coming Soon Note", "Any events will be updated soon."],
+    ["newsTitle", "News & Alerts Heading", "News & Alerts"],
+    ["newsDesc", "News & Alerts Subtitle", "Important village announcements, power cut notices, Panchayat alerts, and daily updates will appear here."],
+    ["newsComingSoonNote", "News Coming Soon Note", "Village notices and alerts will be updated here soon."],
+    ["servicesTitle", "Shops & Services Heading", "Shops & Services"],
+    ["servicesDesc", "Shops & Services Subtitle", "Local shops, ration store, school, hospital, electrician, plumber, and essential village contacts will be listed here."],
+    ["servicesComingSoonNote", "Services Coming Soon Note", "Local shops and village services will be updated here soon."],
+    ["callNowBtn", "Service Call Button Word", "Call"]
   ];
 
   let editingBusIndex = null;
@@ -502,28 +573,113 @@
   let editingHighlightIndex = null;
   let editingSosIndex = null;
 
-  function populateUiTextFields() {
-    const overrides = data.uiText && typeof data.uiText === "object" ? data.uiText : {};
-    UI_TEXT_FIELDS.forEach(([key, inputId]) => {
-      const el = document.getElementById(inputId);
-      if (el) el.value = overrides[key] || "";
+  function autoResizeBox(el) {
+    if (!el || el.tagName !== "TEXTAREA") return;
+    el.style.height = "auto";
+    el.style.height = `${Math.max(44, el.scrollHeight + 2)}px`;
+  }
+
+  function resizeAllBoxes(scope = document) {
+    requestAnimationFrame(() => {
+      scope.querySelectorAll("textarea.auto-grow").forEach(autoResizeBox);
     });
   }
 
+  document.addEventListener("input", (e) => {
+    if (e.target && e.target.matches?.("textarea.auto-grow")) {
+      autoResizeBox(e.target);
+    }
+  });
+
+  function renderUiTextEditor(filterText = "") {
+    const container = document.getElementById("uiTextFieldsContainer");
+    if (!container) return;
+    const overrides = data.uiText && typeof data.uiText === "object" ? data.uiText : {};
+    const q = filterText.trim().toLowerCase();
+
+    const filtered = UI_TEXT_CATALOG.filter(([key, label, defVal]) => {
+      if (!q) return true;
+      const currentVal = String(overrides[key] || "");
+      return (
+        key.toLowerCase().includes(q) ||
+        label.toLowerCase().includes(q) ||
+        defVal.toLowerCase().includes(q) ||
+        currentVal.toLowerCase().includes(q)
+      );
+    });
+
+    if (!filtered.length) {
+      container.innerHTML = `<p class="sub-copy">No matching website words found.</p>`;
+      return;
+    }
+
+    container.innerHTML = filtered
+      .map(([key, label, defVal]) => {
+        const val = overrides[key] || "";
+        const isLong = defVal.length > 42 || val.length > 42;
+        return `
+          <div class="ui-text-item ${isLong ? "is-wide" : ""}">
+            <label for="uiKey_${escapeHtml(key)}">${escapeHtml(label)}</label>
+            <textarea id="uiKey_${escapeHtml(key)}" data-ui-key="${escapeHtml(key)}" class="auto-grow" rows="1" placeholder="${escapeHtml(defVal)}">${escapeHtml(val)}</textarea>
+            <span class="ui-text-default">Default: ${escapeHtml(defVal)}</span>
+          </div>`;
+      })
+      .join("");
+
+    resizeAllBoxes(container);
+  }
+
+  function populateUiTextFields() {
+    const searchVal = document.getElementById("uiTextSearchInput")?.value || "";
+    renderUiTextEditor(searchVal);
+  }
+
+  function updatePreviewElement(imgEl, src, fallbackSrc = "") {
+    if (!imgEl) return;
+    const chosen = isSafeUrlOrPath(src) && src ? src : fallbackSrc;
+    if (chosen) {
+      imgEl.src = chosen;
+      imgEl.hidden = false;
+    } else {
+      imgEl.hidden = true;
+    }
+  }
+
   function populateFields() {
+    const logoSrc = data.images?.logo || "images/logo.png";
+    document.getElementById("adminLogoImg").value = logoSrc;
+    updatePreviewElement(document.getElementById("adminLogoPreview"), logoSrc, "images/logo.png");
+    const adminHeaderLogo = document.getElementById("adminBrandLogoImg");
+    if (adminHeaderLogo && isSafeUrlOrPath(logoSrc)) adminHeaderLogo.src = logoSrc;
+
     document.getElementById("adminAnnouncement").value = data.announcement || "";
     document.getElementById("adminQuickNotice").value = data.quickNotice || "";
     document.getElementById("adminContactPhone").value = data.contactPhone || "";
-    document.getElementById("adminRoadImg").value = data.images?.roadBoard || "images/road-board.png";
-    document.getElementById("adminBusImg").value = data.images?.busStand || "images/bus-stand.png";
+
+    const roadSrc = data.images?.roadBoard || "images/road-board.png";
+    const busSrc = data.images?.busStand || "images/bus-stand.png";
+    const poovalurBusSrc = data.images?.poovalurBusStand || "images/poovalur-bus-stand.jpg";
+    const villageSrc = data.images?.villageAddress || "images/village-address.jpg";
+    const postSrc = data.images?.postOffice || "images/post-office.jpg";
+
+    document.getElementById("adminRoadImg").value = roadSrc;
+    updatePreviewElement(document.getElementById("adminRoadPreview"), roadSrc, "images/road-board.png");
+
+    document.getElementById("adminBusImg").value = busSrc;
+    updatePreviewElement(document.getElementById("adminBusPreview"), busSrc, "images/bus-stand.png");
     document.getElementById("adminBusNote").value = data.busStandNote || "";
     document.getElementById("adminBusMapUrl").value = data.busMapUrl || "";
-    document.getElementById("adminPoovalurBusImg").value =
-      data.images?.poovalurBusStand || "images/poovalur-bus-stand.jpg";
+
+    document.getElementById("adminPoovalurBusImg").value = poovalurBusSrc;
+    updatePreviewElement(document.getElementById("adminPoovalurBusPreview"), poovalurBusSrc, "images/poovalur-bus-stand.jpg");
     document.getElementById("adminPoovalurBusNote").value = data.poovalurBusStandNote || "";
     document.getElementById("adminPoovalurBusMapUrl").value = data.poovalurBusMapUrl || "";
-    document.getElementById("adminVillageImg").value = data.images?.villageAddress || "images/village-address.jpg";
-    document.getElementById("adminPostImg").value = data.images?.postOffice || "images/post-office.jpg";
+
+    document.getElementById("adminVillageImg").value = villageSrc;
+    updatePreviewElement(document.getElementById("adminVillagePreview"), villageSrc, "images/village-address.jpg");
+
+    document.getElementById("adminPostImg").value = postSrc;
+    updatePreviewElement(document.getElementById("adminPostPreview"), postSrc, "images/post-office.jpg");
 
     document.getElementById("waterNoticeInput").value = data.water?.notice || "";
     document.getElementById("waterMorningInput").value = data.water?.slots?.[0]?.time || "";
@@ -557,6 +713,7 @@
     renderVillageLinkList();
     renderLocalFeedbacks();
     populateUiTextFields();
+    resizeAllBoxes();
   }
 
   function resetBusForm() {
@@ -589,16 +746,38 @@
     editingVillageImageIndex = null;
     const form = document.getElementById("villageImageAddForm");
     if (form) form.reset();
+    const previewEl = document.getElementById("villageImgPreview");
+    if (previewEl) {
+      previewEl.src = "";
+      previewEl.hidden = true;
+    }
+    const statusEl = document.getElementById("villageImgUploadStatus");
+    if (statusEl) {
+      statusEl.className = "muted-tag";
+      statusEl.textContent = "Or paste URL below";
+    }
     document.getElementById("villageImgSubmitBtn").textContent = "Add Village Image";
     document.getElementById("villageImgCancelEditBtn").hidden = true;
+    resizeAllBoxes(form || document);
   }
 
   function resetVillageVideoForm() {
     editingVillageVideoIndex = null;
     const form = document.getElementById("villageVideoAddForm");
     if (form) form.reset();
+    const previewEl = document.getElementById("villageVidPreview");
+    if (previewEl) {
+      previewEl.src = "";
+      previewEl.hidden = true;
+    }
+    const statusEl = document.getElementById("villageVidUploadStatus");
+    if (statusEl) {
+      statusEl.className = "muted-tag";
+      statusEl.textContent = "Or paste YouTube / Video link below";
+    }
     document.getElementById("villageVidSubmitBtn").textContent = "Add Village Video";
     document.getElementById("villageVidCancelEditBtn").hidden = true;
+    resizeAllBoxes(form || document);
   }
 
   function resetHighlightForm() {
@@ -645,6 +824,7 @@
         document.getElementById("busNoteInput").value = item.note || "Daily";
         document.getElementById("busSubmitBtn").textContent = "Update Karuppukurichi Bus Timing";
         document.getElementById("busCancelEditBtn").hidden = false;
+        resizeAllBoxes(document.getElementById("busAddForm"));
         document.getElementById("busTimeInput").focus();
       });
     });
@@ -693,6 +873,7 @@
         document.getElementById("poovalurBusNoteInput").value = item.note || "Daily";
         document.getElementById("poovalurBusSubmitBtn").textContent = "Update Poovalur Bus Timing";
         document.getElementById("poovalurBusCancelEditBtn").hidden = false;
+        resizeAllBoxes(document.getElementById("poovalurBusAddForm"));
         document.getElementById("poovalurBusTimeInput").focus();
       });
     });
@@ -740,6 +921,7 @@
         document.getElementById("eventDescInput").value = item.desc || "";
         document.getElementById("eventSubmitBtn").textContent = "Update Event";
         document.getElementById("eventCancelEditBtn").hidden = false;
+        resizeAllBoxes(document.getElementById("eventAddForm"));
         document.getElementById("eventTitleInput").focus();
       });
     });
@@ -763,16 +945,21 @@
       return;
     }
     container.innerHTML = items
-      .map(
-        (item, idx) => `
+      .map((item, idx) => {
+        const displaySrc = /^data:image\//i.test(item.url || "") ? "Uploaded Photo" : item.url;
+        const thumbHtml = isSafeUrlOrPath(item.url) && item.url
+          ? `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.title)}" class="admin-media-preview" style="width:44px;height:44px;border-radius:8px;" />`
+          : "";
+        return `
         <div class="admin-row">
-          <span><strong>${escapeHtml(item.title)}</strong> • ${escapeHtml(item.url)}</span>
+          ${thumbHtml}
+          <span><strong>${escapeHtml(item.title)}</strong> • ${escapeHtml(displaySrc)}</span>
           <div class="row-actions">
             <button class="edit-btn" data-index="${idx}" type="button">Edit</button>
             <button class="delete-btn" data-index="${idx}" type="button">Delete</button>
           </div>
-        </div>`
-      )
+        </div>`;
+      })
       .join("");
 
     container.querySelectorAll(".edit-btn").forEach((btn) => {
@@ -784,8 +971,10 @@
         document.getElementById("villageImgTitleInput").value = item.title || "";
         document.getElementById("villageImgUrlInput").value = item.url || "";
         document.getElementById("villageImgCaptionInput").value = item.caption || "";
+        updatePreviewElement(document.getElementById("villageImgPreview"), item.url || "");
         document.getElementById("villageImgSubmitBtn").textContent = "Update Village Image";
         document.getElementById("villageImgCancelEditBtn").hidden = false;
+        resizeAllBoxes(document.getElementById("villageImageAddForm"));
         document.getElementById("villageImgTitleInput").focus();
       });
     });
@@ -809,16 +998,17 @@
       return;
     }
     container.innerHTML = items
-      .map(
-        (item, idx) => `
+      .map((item, idx) => {
+        const displaySrc = /^data:video\//i.test(item.url || "") ? "Uploaded Video" : item.url;
+        return `
         <div class="admin-row">
-          <span><strong>${escapeHtml(item.title)}</strong> • ${escapeHtml(item.url)}</span>
+          <span><strong>${escapeHtml(item.title)}</strong> • ${escapeHtml(displaySrc)}</span>
           <div class="row-actions">
             <button class="edit-btn" data-index="${idx}" type="button">Edit</button>
             <button class="delete-btn" data-index="${idx}" type="button">Delete</button>
           </div>
-        </div>`
-      )
+        </div>`;
+      })
       .join("");
 
     container.querySelectorAll(".edit-btn").forEach((btn) => {
@@ -830,8 +1020,14 @@
         document.getElementById("villageVidTitleInput").value = item.title || "";
         document.getElementById("villageVidUrlInput").value = item.url || "";
         document.getElementById("villageVidDescInput").value = item.desc || "";
+        const previewEl = document.getElementById("villageVidPreview");
+        if (previewEl && /^data:video\/|\.mp4($|\?)|\.webm($|\?)|\.ogg($|\?)/i.test(item.url || "")) {
+          previewEl.src = item.url;
+          previewEl.hidden = false;
+        }
         document.getElementById("villageVidSubmitBtn").textContent = "Update Village Video";
         document.getElementById("villageVidCancelEditBtn").hidden = false;
+        resizeAllBoxes(document.getElementById("villageVideoAddForm"));
         document.getElementById("villageVidTitleInput").focus();
       });
     });
@@ -978,6 +1174,7 @@
 
   document.getElementById("generalForm").addEventListener("submit", (e) => {
     e.preventDefault();
+    const logoImg = document.getElementById("adminLogoImg").value.trim() || "images/logo.png";
     const roadImg = document.getElementById("adminRoadImg").value.trim() || "images/road-board.png";
     const busImg = document.getElementById("adminBusImg").value.trim() || "images/bus-stand.png";
     const poovalurBusImg =
@@ -986,27 +1183,290 @@
     const postImg = document.getElementById("adminPostImg").value.trim() || "images/post-office.jpg";
     const busMapUrl = document.getElementById("adminBusMapUrl").value.trim();
     const poovalurBusMapUrl = document.getElementById("adminPoovalurBusMapUrl").value.trim();
-    if (![roadImg, busImg, poovalurBusImg, villageImg, postImg, busMapUrl, poovalurBusMapUrl].every(isSafeUrlOrPath)) {
-      showFormError("Invalid photo path or URL. Use relative paths (images/...) or https:// links only.");
+    if (![logoImg, roadImg, busImg, poovalurBusImg, villageImg, postImg, busMapUrl, poovalurBusMapUrl].every(isSafeUrlOrPath)) {
+      showFormError("Invalid photo path or URL. Use relative paths (images/...), uploaded media, or https:// links only.");
       return;
     }
-    data.announcement = document.getElementById("adminAnnouncement").value.trim();
-    data.quickNotice = document.getElementById("adminQuickNotice").value.trim();
-    data.contactPhone = document.getElementById("adminContactPhone").value.trim();
+    data.announcement = cleanText(document.getElementById("adminAnnouncement").value);
+    data.quickNotice = cleanText(document.getElementById("adminQuickNotice").value);
+    data.contactPhone = cleanText(document.getElementById("adminContactPhone").value);
     data.images = {
       ...(data.images || {}),
+      logo: logoImg,
       roadBoard: roadImg,
       busStand: busImg,
       poovalurBusStand: poovalurBusImg,
       villageAddress: villageImg,
       postOffice: postImg
     };
-    data.busStandNote = document.getElementById("adminBusNote").value.trim();
+    data.busStandNote = cleanText(document.getElementById("adminBusNote").value);
     data.busMapUrl = busMapUrl;
-    data.poovalurBusStandNote = document.getElementById("adminPoovalurBusNote").value.trim();
+    data.poovalurBusStandNote = cleanText(document.getElementById("adminPoovalurBusNote").value);
     data.poovalurBusMapUrl = poovalurBusMapUrl;
-    persistLocal("General details & photo paths saved!");
+    updatePreviewElement(document.getElementById("adminLogoPreview"), logoImg, "images/logo.png");
+    const adminHeaderLogo = document.getElementById("adminBrandLogoImg");
+    if (adminHeaderLogo && isSafeUrlOrPath(logoImg)) adminHeaderLogo.src = logoImg;
+    persistLocal("General details, logo & photos saved!");
   });
+
+  // Client-side image compression + Supabase Storage upload helper (with automatic safe Data URL fallback)
+  function compressImageToDataUrl(file, { maxDim = 1280, quality = 0.82, preserveAlpha = false } = {}) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Could not read image file."));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Unsupported image file."));
+        img.onload = () => {
+          const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const mime = preserveAlpha || file.type === "image/png" ? "image/png" : "image/jpeg";
+          const dataUrl = canvas.toDataURL(mime, quality);
+          resolve(dataUrl);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Could not read selected file."));
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function processUploadedMedia(file, { folder, isVideo = false, isLogo = false, statusTarget }) {
+    if (!file) return "";
+    if (statusTarget) {
+      statusTarget.hidden = false;
+      statusTarget.className = "muted-tag";
+      statusTarget.textContent = `Uploading ${file.name}…`;
+    }
+
+    let uploadTarget = file;
+    if (!isVideo) {
+      const allowedImg = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+      if (!allowedImg.includes(file.type)) {
+        throw new Error("Please select a PNG, JPG, WebP, or GIF image.");
+      }
+      // Always optimize large images so uploads & loads stay super fast
+      if (file.type !== "image/gif") {
+        const optimizedDataUrl = await compressImageToDataUrl(file, {
+          maxDim: isLogo ? 512 : 1280,
+          quality: isLogo ? 0.92 : 0.82,
+          preserveAlpha: isLogo
+        });
+        const blob = await fetch(optimizedDataUrl).then((r) => r.blob());
+        uploadTarget = new File([blob], file.name, { type: blob.type || "image/jpeg" });
+        // Try Supabase Storage first; if bucket isn't created yet, return safe optimized data URL
+        if (adminSession && window.VillageContent?.uploadMedia) {
+          try {
+            const uploaded = await window.VillageContent.uploadMedia(uploadTarget, folder, adminSession);
+            if (statusTarget) {
+              statusTarget.className = "success-text";
+              statusTarget.textContent = "Uploaded cleanly!";
+            }
+            return uploaded.url;
+          } catch {
+            if (statusTarget) {
+              statusTarget.className = "success-text";
+              statusTarget.textContent = "Image optimized & ready!";
+            }
+            return optimizedDataUrl;
+          }
+        }
+        return optimizedDataUrl;
+      }
+    } else {
+      const allowedVid = ["video/mp4", "video/webm", "video/ogg"];
+      if (!allowedVid.includes(file.type)) {
+        throw new Error("Please select an MP4, WebM, or OGG video.");
+      }
+    }
+
+    if (adminSession && window.VillageContent?.uploadMedia) {
+      try {
+        const uploaded = await window.VillageContent.uploadMedia(uploadTarget, folder, adminSession);
+        if (statusTarget) {
+          statusTarget.className = "success-text";
+          statusTarget.textContent = "Uploaded cleanly!";
+        }
+        return uploaded.url;
+      } catch {
+        // Fallback below
+      }
+    }
+
+    const maxInlineBytes = isVideo ? 3.5 * 1024 * 1024 : 900 * 1024;
+    if (uploadTarget.size > maxInlineBytes) {
+      throw new Error(
+        isVideo
+          ? "Video is larger than 3.5 MB and Supabase Storage bucket 'village-media' is not enabled yet. Run the storage SQL migration or use a compressed clip / YouTube link."
+          : "GIF is too large for inline storage without the Supabase 'village-media' bucket."
+      );
+    }
+
+    const inlineUrl = await readFileAsDataUrl(uploadTarget);
+    if (statusTarget) {
+      statusTarget.className = "success-text";
+      statusTarget.textContent = "Media ready!";
+    }
+    return inlineUrl;
+  }
+
+  function wireCorePhotoUpload(fileInputId, urlInputId, previewId, imageKey, labelName, isLogo = false) {
+    const fileEl = document.getElementById(fileInputId);
+    const urlEl = document.getElementById(urlInputId);
+    const previewEl = document.getElementById(previewId);
+    const coreStatus = document.getElementById("coreMediaUploadStatus");
+    if (!fileEl || !urlEl) return;
+
+    urlEl.addEventListener("input", () => updatePreviewElement(previewEl, urlEl.value.trim()));
+
+    fileEl.addEventListener("change", async () => {
+      const file = fileEl.files?.[0];
+      if (!file) return;
+      try {
+        const mediaUrl = await processUploadedMedia(file, {
+          folder: isLogo ? "logo" : "core",
+          isLogo,
+          statusTarget: coreStatus
+        });
+        if (!mediaUrl || !isSafeUrlOrPath(mediaUrl)) throw new Error("Upload produced invalid URL.");
+        urlEl.value = mediaUrl;
+        updatePreviewElement(previewEl, mediaUrl);
+        data.images = { ...(data.images || {}), [imageKey]: mediaUrl };
+        if (isLogo) {
+          const adminHeaderLogo = document.getElementById("adminBrandLogoImg");
+          if (adminHeaderLogo) adminHeaderLogo.src = mediaUrl;
+        }
+        await persistLocal(`${labelName} uploaded & saved live!`);
+      } catch (err) {
+        if (coreStatus) {
+          coreStatus.hidden = false;
+          coreStatus.className = "error-text";
+          coreStatus.textContent = err.message;
+        }
+        showFormError(err.message);
+      } finally {
+        fileEl.value = "";
+      }
+    });
+  }
+
+  wireCorePhotoUpload("adminLogoFile", "adminLogoImg", "adminLogoPreview", "logo", "Website Logo", true);
+  wireCorePhotoUpload("adminRoadFile", "adminRoadImg", "adminRoadPreview", "roadBoard", "Road Board Photo");
+  wireCorePhotoUpload("adminBusFile", "adminBusImg", "adminBusPreview", "busStand", "Karuppukurichi Bus Photo");
+  wireCorePhotoUpload("adminPoovalurBusFile", "adminPoovalurBusImg", "adminPoovalurBusPreview", "poovalurBusStand", "Poovalur Bus Photo");
+  wireCorePhotoUpload("adminVillageFile", "adminVillageImg", "adminVillagePreview", "villageAddress", "Village Photo");
+  wireCorePhotoUpload("adminPostFile", "adminPostImg", "adminPostPreview", "postOffice", "Post Office Photo");
+
+  const villageImgFileEl = document.getElementById("villageImgFile");
+  if (villageImgFileEl) {
+    villageImgFileEl.addEventListener("change", async () => {
+      const file = villageImgFileEl.files?.[0];
+      if (!file) return;
+      const statusTarget = document.getElementById("villageImgUploadStatus");
+      const urlInput = document.getElementById("villageImgUrlInput");
+      const titleInput = document.getElementById("villageImgTitleInput");
+      const previewEl = document.getElementById("villageImgPreview");
+      try {
+        const mediaUrl = await processUploadedMedia(file, {
+          folder: "gallery",
+          statusTarget
+        });
+        urlInput.value = mediaUrl;
+        updatePreviewElement(previewEl, mediaUrl);
+        if (!titleInput.value.trim()) {
+          titleInput.value = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim() || "Village Photo";
+        }
+        // Automatically save into Village Images when editing an existing item or adding a new uploaded photo!
+        const entry = {
+          title: cleanText(titleInput.value),
+          url: mediaUrl,
+          caption: cleanText(document.getElementById("villageImgCaptionInput").value)
+        };
+        data.villageImages = data.villageImages || [];
+        if (editingVillageImageIndex !== null && data.villageImages[editingVillageImageIndex]) {
+          data.villageImages[editingVillageImageIndex] = entry;
+          await persistLocal("Village image updated & live!");
+        } else {
+          data.villageImages.push(entry);
+          await persistLocal("New village image uploaded & published live!");
+        }
+        resetVillageImageForm();
+        renderVillageImageList();
+      } catch (err) {
+        if (statusTarget) {
+          statusTarget.className = "error-text";
+          statusTarget.textContent = err.message;
+        }
+        showFormError(err.message);
+      } finally {
+        villageImgFileEl.value = "";
+      }
+    });
+  }
+
+  const villageVidFileEl = document.getElementById("villageVidFile");
+  if (villageVidFileEl) {
+    villageVidFileEl.addEventListener("change", async () => {
+      const file = villageVidFileEl.files?.[0];
+      if (!file) return;
+      const statusTarget = document.getElementById("villageVidUploadStatus");
+      const urlInput = document.getElementById("villageVidUrlInput");
+      const titleInput = document.getElementById("villageVidTitleInput");
+      const previewEl = document.getElementById("villageVidPreview");
+      try {
+        const mediaUrl = await processUploadedMedia(file, {
+          folder: "videos",
+          isVideo: true,
+          statusTarget
+        });
+        urlInput.value = mediaUrl;
+        if (previewEl) {
+          previewEl.src = mediaUrl;
+          previewEl.hidden = false;
+        }
+        if (!titleInput.value.trim()) {
+          titleInput.value = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim() || "Village Video";
+        }
+        const entry = {
+          title: cleanText(titleInput.value),
+          url: mediaUrl,
+          desc: cleanText(document.getElementById("villageVidDescInput").value)
+        };
+        data.villageVideos = data.villageVideos || [];
+        if (editingVillageVideoIndex !== null && data.villageVideos[editingVillageVideoIndex]) {
+          data.villageVideos[editingVillageVideoIndex] = entry;
+          await persistLocal("Village video updated & live!");
+        } else {
+          data.villageVideos.push(entry);
+          await persistLocal("New village video uploaded & published live!");
+        }
+        resetVillageVideoForm();
+        renderVillageVideoList();
+      } catch (err) {
+        if (statusTarget) {
+          statusTarget.className = "error-text";
+          statusTarget.textContent = err.message;
+        }
+        showFormError(err.message);
+      } finally {
+        villageVidFileEl.value = "";
+      }
+    });
+  }
 
   document.getElementById("busAddForm").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -1380,21 +1840,28 @@
 
   document.getElementById("sosCancelEditBtn").addEventListener("click", resetSosForm);
 
+  document.getElementById("uiTextSearchInput").addEventListener("input", (e) => {
+    renderUiTextEditor(e.target.value);
+  });
+
   document.getElementById("uiTextForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    const overrides = {};
-    UI_TEXT_FIELDS.forEach(([key, inputId]) => {
-      const val = cleanText(document.getElementById(inputId)?.value);
+    const overrides = { ...(data.uiText && typeof data.uiText === "object" ? data.uiText : {}) };
+    document.querySelectorAll("#uiTextFieldsContainer [data-ui-key]").forEach((el) => {
+      const key = el.getAttribute("data-ui-key");
+      if (!key) return;
+      const val = cleanText(el.value);
       if (val) overrides[key] = val;
+      else delete overrides[key];
     });
     data.uiText = overrides;
-    persistLocal("Dashboard headings & labels saved!");
+    persistLocal("All dashboard words & labels saved!");
   });
 
   document.getElementById("uiTextResetBtn").addEventListener("click", () => {
     data.uiText = {};
     populateUiTextFields();
-    persistLocal("Headings & labels reset to defaults!");
+    persistLocal("All words & labels reset to defaults!");
   });
 
   document.getElementById("newsAddForm").addEventListener("submit", (e) => {

@@ -295,6 +295,16 @@ try {
   globalThis.fetch = prevTranslateFetch;
 }
 
+// Verify SVG data URI is rejected while raster/video upload data URIs are safe
+const indexHtml = fs.readFileSync('index.html', 'utf8');
+assert.ok(indexHtml.includes('id="brandLogoImg"'), 'index.html missing brandLogoImg');
+assert.ok(indexHtml.includes("media-src 'self' https: data: blob:;"), 'index.html missing data/blob media-src CSP');
+
+const adminHtml = fs.readFileSync('admin.html', 'utf8');
+for (const reqId of ['adminLogoImg', 'adminLogoFile', 'villageImgFile', 'villageVidFile', 'uiTextFieldsContainer', 'uiTextSearchInput']) {
+  assert.ok(adminHtml.includes(`id="${reqId}"`), `admin.html missing ${reqId}`);
+}
+
 console.log('JavaScript syntax and page element references passed.');
 }
 

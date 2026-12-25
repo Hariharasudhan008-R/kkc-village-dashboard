@@ -39,7 +39,14 @@
   function safeMediaSrc(src) {
     if (!src) return "";
     const trimmed = String(src).trim();
-    if (/^(javascript|vbscript|data|file):/i.test(trimmed)) return "";
+    if (/^(javascript|vbscript|file):/i.test(trimmed)) return "";
+    if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(trimmed)) {
+      return trimmed;
+    }
+    if (/^data:video\/(mp4|webm|ogg);base64,[A-Za-z0-9+/=\s]+$/i.test(trimmed)) {
+      return trimmed;
+    }
+    if (/^data:/i.test(trimmed)) return "";
     if (/^(images\/|videos\/|\.\/|\.\.\/)/i.test(trimmed)) {
       return trimmed;
     }
@@ -154,31 +161,62 @@
 
   function renderDashboard() {
     const data = getActiveData();
-    const t = window.t || ((k) => k);
+    const rawT = window.t || ((k) => k);
     const uiText = data.uiText && typeof data.uiText === "object" ? data.uiText : {};
+    const t = (key) => {
+      const customVal = typeof uiText[key] === "string" ? uiText[key].trim() : "";
+      return customVal || rawT(key);
+    };
 
-    // Apply admin custom headings/labels overrides (or unlock so i18n translates defaults)
-    const managedUiKeys = [
-      "villageTitle", "villageSub", "heroHeading", "quickAccessTitle",
-      "highlightsTitle", "usefulLinksTitle", "busStandTitle", "poovalurBusStandTitle",
-      "waterTitle", "feedbackTitle", "feedbackSub", "villageImagesTitle",
-      "villageVideosTitle", "eventsTitle", "newsTitle", "servicesTitle"
-    ];
-    managedUiKeys.forEach((key) => {
+    // Browser title override (or default i18n)
+    const customPageTitle = typeof uiText.pageTitle === "string" ? uiText.pageTitle.trim() : "";
+    if (customPageTitle) {
+      document.title = customPageTitle;
+    } else if (rawT("pageTitle")) {
+      document.title = rawT("pageTitle");
+    }
+
+    // Apply all admin UI text overrides across every [data-i18n] and [data-i18n-placeholder] element
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.dataset.i18n;
+      if (!key) return;
+      // Dynamically managed hero/note keys are handled specifically below
+      if (key === "heroDesc" || key === "busStandDesc" || key === "poovalurBusStandDesc" || key === "postName" || key === "talukName" || key === "districtName") {
+        return;
+      }
       const override = typeof uiText[key] === "string" ? uiText[key].trim() : "";
-      document.querySelectorAll(`[data-i18n="${key}"]`).forEach((el) => {
-        if (override) {
-          el.dataset.customLocked = "true";
-          el.textContent = override;
-        } else {
-          el.dataset.customLocked = "false";
-          const fallbackVal = t(key);
-          if (fallbackVal) el.textContent = fallbackVal;
-        }
-      });
+      if (override) {
+        el.dataset.customLocked = "true";
+        el.textContent = override;
+      } else {
+        el.dataset.customLocked = "false";
+        const fallbackVal = rawT(key);
+        if (fallbackVal) el.textContent = fallbackVal;
+      }
     });
 
-    // 1st Photo (Road Board), 2nd Photo (Bus Stand), Village Address Photo & Post Office Photo
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+      const key = el.dataset.i18nPlaceholder;
+      if (!key) return;
+      const override = typeof uiText[key] === "string" ? uiText[key].trim() : "";
+      el.placeholder = override || rawT(key) || el.placeholder;
+    });
+
+    const fbRatingHintEl = document.getElementById("fbRatingText");
+    const currentRatingVal = document.getElementById("fbRatingValue")?.value;
+    if (fbRatingHintEl && !currentRatingVal) {
+      fbRatingHintEl.textContent = t("fbRatingHint") || "Tap a star to rate";
+    }
+
+    // Website Logo & Favicon + 1st Photo (Road Board), Bus Stand Photos, Village & Post Photos
+    const logoImg = document.getElementById("brandLogoImg");
+    const logoSrc = safeMediaSrc(data.images?.logo);
+    if (logoImg && logoSrc) {
+      logoImg.src = logoSrc;
+      document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((lnk) => {
+        lnk.href = logoSrc;
+      });
+    }
     const roadImg = document.getElementById("roadBoardImg");
     const busImg = document.getElementById("busStandImg");
     const poovalurBusImg = document.getElementById("poovalurBusStandImg");
@@ -317,7 +355,7 @@
               <article class="glass-5 info-card village-link-card">
                 <h3>${escapeHtml(item.title)}</h3>
                 ${item.desc ? `<p>${escapeHtml(item.desc)}</p>` : ""}
-                <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="neon-btn service-call-btn">Open Link ↗</a>
+                <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="neon-btn service-call-btn">${escapeHtml(t("openLinkBtn") || "Open Link ↗")}</a>
               </article>`;
           })
           .join("");

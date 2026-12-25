@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; media-src 'self' https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https://txslcwsxhgfuxrupolao.supabase.co https://api.web3forms.com; form-action 'self'; object-src 'none'; base-uri 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https://txslcwsxhgfuxrupolao.supabase.co https://api.web3forms.com; form-action 'self'; object-src 'none'; base-uri 'self'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <title>Kkc village dashboard</title>
@@ -26,7 +26,7 @@
 
   <header class="glass-5 topbar">
     <div class="brand">
-      <img src="images/logo.png" alt="KKC Village Logo" class="brand-logo" />
+      <img id="brandLogoImg" src="images/logo.png" alt="KKC Village Logo" class="brand-logo" />
       <div>
         <h1 data-i18n="villageTitle">Karuppukurichi</h1>
         <p data-i18n="villageSub">Poovalur Post • Avudaiyarkovil • Pudukkottai</p>
