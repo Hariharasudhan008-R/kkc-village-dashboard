@@ -20,28 +20,82 @@ window.VILLAGE_DATA = {
   "news": [],
   "buses": [
     {
-      "note": "Daily",
-      "time": "06:15 AM",
-      "type": "TNSTC Town Bus",
-      "route": "Karuppukurichi → Avudaiyarkovil"
+      "note": "Daily Runs (FREE FOR LADY'S).",
+      "time": "5:20 AM",
+      "type": "TNSTC (BUS NO-2)",
+      "route": "KKC - AVK - ATG."
     },
     {
-      "note": "Daily",
-      "time": "07:30 AM",
-      "type": "TNSTC Mofussil",
-      "route": "Karuppukurichi → Aranthangi"
+      "note": "Daily Runs (FREE FOR LADY'S)",
+      "time": "5:20 AM",
+      "type": "TNSTC (BUS N0-19)",
+      "route": "ATG - AVK -KKC - PMR"
     },
     {
-      "note": "Daily",
-      "time": "09:15 AM",
-      "type": "TNSTC Express",
-      "route": "Karuppukurichi → Pudukkottai"
+      "note": "Daily Runs (FREE FOR LADY'S)",
+      "time": "7:20 AM",
+      "type": "TNSTC (BUS NO: 2)",
+      "route": "ATG - AVK - KKC - PMR"
     },
     {
-      "note": "Evening Return",
-      "time": "05:45 PM",
-      "type": "TNSTC Town Bus",
-      "route": "Aranthangi → Karuppukurichi"
+      "note": "Daily Runs (FREE  FOR LADY'S).",
+      "time": "7:20 AM",
+      "type": "TNSTC ( BUS NO: 19)",
+      "route": "PMR - KKC- AVK"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "8:00 AM",
+      "type": "TNSTC 9BUS NO: 2)",
+      "route": "PMR- KKC- AVK - ATG"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "8:15 AM",
+      "type": "SETC (GOV)",
+      "route": "ATG- KKC- PMR"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "8:30 AM",
+      "type": "SFT (PRIVATE)",
+      "route": "ATG- AVK- KKC- PMR"
+    },
+    {
+      "note": "Daily  Runs.",
+      "time": "8:45 AM",
+      "type": "SFT",
+      "route": "PMR- KKC- AVK- ATG"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "9:35 AM",
+      "type": "TNSTC (BUS NO:2)",
+      "route": "ATG- AVK- KKC- PMR"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "10:20 AM",
+      "type": "TNSTC (BUS NO: 2)",
+      "route": "PMR- KKC- AVK- ATG"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "11:00 AM",
+      "type": "TNSTC (BUS NO 19)",
+      "route": "AVK-KKC"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "12:00 AM",
+      "type": "TNSTC (BUS NO:2)",
+      "route": "ATG- AVK- KKC- PMR"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "12:30 AM",
+      "type": "TNSTC(BUS NO:2)",
+      "route": "PMR- KKC- AVK- ATG"
     }
   ],
   "water": {
@@ -61,13 +115,51 @@ window.VILLAGE_DATA = {
   },
   "events": [],
   "images": {
+    "logo": "images/logo.png",
     "busStand": "images/bus-stand.png",
     "roadBoard": "images/road-board.png",
     "postOffice": "images/post-office.jpg",
     "villageAddress": "images/village-address.jpg",
     "poovalurBusStand": "images/poovalur-bus-stand.jpg"
   },
-  "savedAt": "2026-12-24T15:25:41.322Z",
+  "uiText": {
+    "busStandDesc": "Located at the Karuppukurichi main road entrance. All daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands.",
+    "poovalurBusStandDesc": "Located at Poovalur near Karuppukurichi. Daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands."
+  },
+  "savedAt": "2026-12-25T06:09:13.069Z",
+  "controls": {
+    "cardStyle": "classic",
+    "fontScale": "normal",
+    "footerText": "",
+    "layoutMode": "horizontal",
+    "motionMode": "smooth",
+    "showBgGrid": true,
+    "videoStyle": "none",
+    "accentColor": "",
+    "animeEffect": "none",
+    "cornerStyle": "pill",
+    "defaultLang": "en",
+    "densityMode": "comfortable",
+    "defaultTheme": "liquid-glass",
+    "festivalMode": "christmas",
+    "festivalTitle": "",
+    "showLiveClock": true,
+    "hiddenSections": [],
+    "maintenanceMsg": "",
+    "showLiquidOrbs": true,
+    "enableParticles": true,
+    "festivalMessage": "",
+    "showQuickAccess": true,
+    "showShareButton": true,
+    "showStyleButton": true,
+    "showThemePicker": true,
+    "showLayoutPicker": true,
+    "enableCopyProtect": true,
+    "showFeedbackRating": true,
+    "showLanguagePicker": true,
+    "festivalEffectStyle": "effect-1",
+    "showDirectFeedbackLink": true
+  },
   "location": {
     "post": "Poovalur (Post)",
     "state": "Tamil Nadu, India",
@@ -98,15 +190,108 @@ window.VILLAGE_DATA = {
     "serving": "Poovalur",
     "locationUrl": "https://maps.app.goo.gl/ceioXitpd8z1x9aQA?g_st=ac"
   },
+  "voiceNotes": [],
   "adminConfig": {
-    "feedbackEmail": "karuppukurichyivillage@gmail.com"
+    "feedbackEmail": "karuppukurichyivillage@gmail.com",
+    "feedbackLinkUrl": "",
+    "feedbackLinkLabel": "Open Feedback Link"
   },
-  "lastUpdated": "2026-12-24",
+  "lastUpdated": "2026-12-25",
+  "quickNotice": "",
   "announcement": "Daily bus timings, drinking water supply schedules, post office details, and village updates — all in one place.",
   "busStandNote": "Located right at the Karuppukurichi main road entrance. Daily town and mofussil buses stop here.",
-  "poovalurBuses": [],
+  "contactPhone": "",
+  "villageLinks": [],
+  "poovalurBuses": [
+    {
+      "note": "Daily Runs.",
+      "time": "1:00 PM",
+      "type": "TNSTC (BUS NO:19)",
+      "route": "AVK- KKC- MMK"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "1:30 PM",
+      "type": "SFT",
+      "route": "ATG- AVK- KKC- PMR"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "1:45 PM",
+      "type": "SFT",
+      "route": "PMR- KKC- AVK- ATG"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "3:00 PM",
+      "type": "TNSTC (BUS NO:2)",
+      "route": "ATG- AVK- KKC- PMR"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "3:40 PM",
+      "type": "TNSTC(BUS NO:2)",
+      "route": "PMR- KKC - AVK- ATG"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "4:00 PM",
+      "type": "TNSTC (BUS NO:19)",
+      "route": "AVK-KKC-PMR"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "4:30 PM",
+      "type": "KOTTAI",
+      "route": "ATG-KKC-PMR"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "4:45 PM",
+      "type": "KOTTAI",
+      "route": "PMR- KKC- ATG"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "6:15 PM",
+      "type": "TNSTC (BUS NO:2)",
+      "route": "ATG- AVK- KKC- PMR"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "7:00 PM",
+      "type": "TNSTC (BUS NO:2)",
+      "route": "PMR- KKC- AVK- ATG"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "7:30 PM",
+      "type": "TNSTC (BUS NO: 19)",
+      "route": "AVK- KKC- PMR- MMK"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "8:00 PM",
+      "type": "GOVRNMENT BUS",
+      "route": "ATG- AVK- KKC -PMR"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "9:30 PM",
+      "type": "TNSTC (BUS NO:2)",
+      "route": "ATG- AVK- KKC-PMR"
+    },
+    {
+      "note": "Daily Runs.",
+      "time": "9:30 PM",
+      "type": "TNSTC (BUS NO:19)",
+      "route": "MMK- PMR- KKC- AVK- ATG"
+    }
+  ],
   "villageImages": [],
   "villageVideos": [],
+  "customVideoStyles": [],
   "poovalurBusMapUrl": "https://www.google.com/maps/search/Poovalur+Bus+Stop+Pudukkottai+Tamil+Nadu",
+  "videoStyleOverrides": {},
   "poovalurBusStandNote": "Located at Poovalur near Karuppukurichi. Daily town and mofussil buses stop here."
 };
