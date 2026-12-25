@@ -3885,12 +3885,15 @@ body.motion-classic .admin-panel-reveal {
 
 .topbar {
   padding: 12px 18px;
-  gap: 16px;
+  gap: 14px;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .topbar .brand {
   min-width: 0;
-  flex-shrink: 0;
+  flex: 0 1 auto;
 }
 
 .topbar .brand-logo {
@@ -3916,12 +3919,15 @@ body.motion-classic .admin-panel-reveal {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 7px;
+  gap: 6px;
   padding: 5px;
   border-radius: 15px;
   background: rgba(255, 255, 255, 0.055);
   border: 1px solid rgba(165, 243, 252, 0.16);
   flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 body.theme-light .topbar .top-controls,
@@ -3958,7 +3964,7 @@ body.theme-classic .topbar .top-controls {
   max-width: 126px;
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1240px) {
   .topbar {
     flex-wrap: nowrap;
   }
@@ -3966,26 +3972,25 @@ body.theme-classic .topbar .top-controls {
   .topbar .top-controls {
     flex-wrap: nowrap;
   }
+}
 
-  .admin-panel-body .topbar .top-controls .glass-select,
-  .admin-panel-body .topbar .top-controls .glass-btn,
-  .admin-panel-body .topbar .top-controls .neon-btn,
-  .admin-panel-body .topbar .top-controls .live-clock-pill {
-    padding: 0 10px;
-    font-size: 0.79rem;
-    height: 34px;
+@media (min-width: 1100px) and (max-width: 1420px) {
+  .admin-panel-body .topbar {
+    flex-wrap: wrap;
   }
 
-  .admin-panel-body .topbar .top-controls .theme-mode-select {
-    max-width: 142px;
-  }
-
-  .admin-panel-body .topbar .top-controls .layout-mode-select {
-    max-width: 112px;
+  .admin-panel-body .topbar .top-controls {
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
   }
 }
 
-@media (max-width: 1099px) {
+@media (max-width: 1239px) {
+  .topbar {
+    flex-wrap: wrap;
+  }
+
   .topbar .brand p {
     white-space: normal;
   }
@@ -4265,7 +4270,8 @@ select.glass-select,
    🎬 VIDEO STYLE STUDIO — LIVE ANIME CHARACTER PLAYER
    Full-screen GPU background loop + interactive web-player modal
    ========================================================= */
-#videoStyleCanvas {
+#videoStyleCanvas,
+.video-style-bg-video {
   position: fixed;
   inset: 0;
   width: 100vw;
@@ -4274,6 +4280,10 @@ select.glass-select,
   z-index: 0;
   display: block;
   transition: opacity 0.35s ease;
+}
+
+.video-style-bg-video {
+  object-fit: cover;
 }
 
 body.video-style-active::before {
@@ -4336,10 +4346,15 @@ body.video-style-active.theme-classic .glass-5 {
   box-shadow: 0 18px 42px rgba(2, 6, 23, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.25);
 }
 
-.video-player-canvas {
+.video-player-canvas,
+.video-player-video {
   width: 100%;
   height: 100%;
   display: block;
+}
+
+.video-player-video {
+  object-fit: cover;
 }
 
 .video-player-overlay {
@@ -4590,13 +4605,30 @@ body.video-style-active.theme-classic .glass-5 {
   }
 }
 
-@media (max-width: 1260px) and (min-width: 1100px) {
+.video-thumb-badge {
+  width: 100%;
+  height: 100%;
+  min-height: 92px;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #e2e8f0;
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.72));
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 1380px) and (min-width: 1100px) {
   .admin-panel-body .topbar {
     flex-wrap: wrap;
   }
 
   .admin-panel-body .topbar .top-controls {
     width: 100%;
-    justify-content: flex-start;
+    justify-content: flex-end;
+    flex-wrap: wrap;
   }
 }

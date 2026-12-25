@@ -215,7 +215,9 @@
     if (window.StyleStudio?.applyWithDefaults) {
       window.StyleStudio.applyWithDefaults(ctrl);
     }
-    if (window.VideoStyleStudio?.applyWithDefaults) {
+    if (window.VideoStyleStudio?.refresh) {
+      window.VideoStyleStudio.refresh(data);
+    } else if (window.VideoStyleStudio?.applyWithDefaults) {
       window.VideoStyleStudio.applyWithDefaults(ctrl);
     }
     document.body.classList.remove("hide-liquid-orbs", "hide-bg-grid");

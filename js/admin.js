@@ -148,6 +148,8 @@
           villageImages: Array.isArray(parsed.villageImages) ? parsed.villageImages : base.villageImages || [],
           villageVideos: Array.isArray(parsed.villageVideos) ? parsed.villageVideos : base.villageVideos || [],
           voiceNotes: Array.isArray(parsed.voiceNotes) ? parsed.voiceNotes : base.voiceNotes || [],
+          customVideoStyles: Array.isArray(parsed.customVideoStyles) ? parsed.customVideoStyles : base.customVideoStyles || [],
+          videoStyleOverrides: parsed.videoStyleOverrides && typeof parsed.videoStyleOverrides === "object" ? parsed.videoStyleOverrides : base.videoStyleOverrides || {},
           news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
           services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
           villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
@@ -246,6 +248,8 @@
       villageImages: Array.isArray(parsed.villageImages) ? parsed.villageImages : base.villageImages || [],
       villageVideos: Array.isArray(parsed.villageVideos) ? parsed.villageVideos : base.villageVideos || [],
       voiceNotes: Array.isArray(parsed.voiceNotes) ? parsed.voiceNotes : base.voiceNotes || [],
+      customVideoStyles: Array.isArray(parsed.customVideoStyles) ? parsed.customVideoStyles : base.customVideoStyles || [],
+      videoStyleOverrides: parsed.videoStyleOverrides && typeof parsed.videoStyleOverrides === "object" ? parsed.videoStyleOverrides : base.videoStyleOverrides || {},
       news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
       services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
       villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
@@ -1036,7 +1040,9 @@
     if (window.StyleStudio?.apply) {
       window.StyleStudio.apply(c);
     }
-    if (window.VideoStyleStudio?.apply) {
+    if (window.VideoStyleStudio?.refresh) {
+      window.VideoStyleStudio.refresh(data);
+    } else if (window.VideoStyleStudio?.apply) {
       window.VideoStyleStudio.apply({ videoStyle: c.videoStyle || "none", opacity: 0.88, speed: 1 });
     }
     document.body.classList.remove("hide-liquid-orbs", "hide-bg-grid");
@@ -1195,6 +1201,8 @@
     renderLocalFeedbacks();
     populateUiTextFields();
     populateDashboardControls();
+    syncVideoStyleSelectOptions();
+    renderVideoStyleManager();
     renderAdminStats();
     resizeAllBoxes();
   }
@@ -3150,6 +3158,296 @@
     if (cancelBtn) cancelBtn.addEventListener("click", resetVoiceNoteForm);
   }
 
+  // =========================================================
+  // 17. LIVE VIDEO STYLE MANAGER (Add, Upload MP4/WebM & Edit)
+  // =========================================================
+  let editingVideoStyleTarget = null; // { isCustom: true, index } or { isCustom: false, id }
+
+  function syncVideoStyleSelectOptions() {
+    const sel = document.getElementById("ctrlVideoStyle");
+    if (!sel) return;
+    const prevVal = data.controls?.videoStyle || sel.value || "none";
+    const oldGroup = sel.querySelector('optgroup[data-custom-group="1"]');
+    if (oldGroup) oldGroup.remove();
+    const customs = Array.isArray(data.customVideoStyles) ? data.customVideoStyles : [];
+    if (customs.length > 0) {
+      const grp = document.createElement("optgroup");
+      grp.label = "Custom Uploaded Video Styles";
+      grp.setAttribute("data-custom-group", "1");
+      customs.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = `${c.name}${c.series ? ` (${c.series})` : ""}`;
+        grp.appendChild(opt);
+      });
+      sel.appendChild(grp);
+    }
+    sel.value = prevVal;
+  }
+
+  function resetVideoStyleForm() {
+    editingVideoStyleTarget = null;
+    const form = document.getElementById("videoStyleForm");
+    if (form) form.reset();
+    const accentEl = document.getElementById("vsAccentInput");
+    if (accentEl) accentEl.value = "#22f3e8";
+    const preview = document.getElementById("vsPreviewVideo");
+    if (preview) {
+      preview.pause();
+      preview.removeAttribute("src");
+      preview.hidden = true;
+    }
+    const statusEl = document.getElementById("vsUploadStatus");
+    if (statusEl) statusEl.textContent = "";
+    const submitBtn = document.getElementById("vsSubmitBtn");
+    if (submitBtn) submitBtn.textContent = "Add Video Style";
+    const cancelBtn = document.getElementById("vsCancelEditBtn");
+    if (cancelBtn) cancelBtn.hidden = true;
+  }
+
+  function renderVideoStyleManager() {
+    const listEl = document.getElementById("adminVideoStyleList");
+    if (!listEl) return;
+
+    const customs = Array.isArray(data.customVideoStyles) ? data.customVideoStyles : [];
+    const overrides = data.videoStyleOverrides && typeof data.videoStyleOverrides === "object" ? data.videoStyleOverrides : {};
+    const builtins = (window.VideoStyleStudio?.VIDEO_PRESETS || []).filter((p) => p.id !== "none");
+    const activeBgId = data.controls?.videoStyle || "none";
+
+    const customCards = customs
+      .map((item, idx) => {
+        const isActive = activeBgId === item.id;
+        const safeUrl = isSafeUrlOrPath(item.videoUrl) ? escapeHtml(item.videoUrl) : "";
+        return `
+          <article class="media-gallery-card">
+            <div class="media-gallery-thumb">
+              ${safeUrl ? `<video src="${safeUrl}" muted loop playsinline preload="metadata"></video>` : `<div class="video-thumb-badge">🎬 ${escapeHtml(item.series || "Custom")}</div>`}
+            </div>
+            <div class="media-gallery-body">
+              <strong>${escapeHtml(item.name)} ${isActive ? '<span class="neon-pill">ACTIVE BG</span>' : ""}</strong>
+              <p>${escapeHtml(item.series || "Custom Video")} • ${escapeHtml(item.power || "Looping background video")}</p>
+              <div class="media-gallery-actions">
+                <button type="button" class="glass-btn mini-action-btn vs-use-btn" data-id="${escapeHtml(item.id)}">✅ Use Live</button>
+                <button type="button" class="edit-btn mini-action-btn vs-edit-custom" data-idx="${idx}">✏️ Edit</button>
+                <button type="button" class="delete-btn mini-action-btn vs-del-custom" data-idx="${idx}">🗑️ Delete</button>
+              </div>
+            </div>
+          </article>`;
+      })
+      .join("");
+
+    const builtinCards = builtins
+      .map((base) => {
+        const ov = overrides[base.id] || {};
+        const merged = {
+          id: base.id,
+          name: ov.name || base.name,
+          series: ov.series || base.series,
+          power: ov.power || base.power,
+          accent: ov.accent || base.accent,
+          videoUrl: ov.videoUrl || ""
+        };
+        const isActive = activeBgId === base.id;
+        const hasOverride = Boolean(overrides[base.id]);
+        const safeUrl = isSafeUrlOrPath(merged.videoUrl) ? escapeHtml(merged.videoUrl) : "";
+        return `
+          <article class="media-gallery-card">
+            <div class="media-gallery-thumb">
+              ${safeUrl ? `<video src="${safeUrl}" muted loop playsinline preload="metadata"></video>` : `<div class="video-thumb-badge" style="border-left:4px solid ${escapeHtml(merged.accent)};">✨ ${escapeHtml(merged.series)}</div>`}
+            </div>
+            <div class="media-gallery-body">
+              <strong>${escapeHtml(merged.name)} ${isActive ? '<span class="neon-pill">ACTIVE BG</span>' : ""}</strong>
+              <p>${escapeHtml(merged.series)} • ${escapeHtml(merged.power)}</p>
+              <div class="media-gallery-actions">
+                <button type="button" class="glass-btn mini-action-btn vs-use-btn" data-id="${escapeHtml(base.id)}">✅ Use Live</button>
+                <button type="button" class="edit-btn mini-action-btn vs-edit-builtin" data-id="${escapeHtml(base.id)}">✏️ Edit / Video</button>
+                ${hasOverride ? `<button type="button" class="delete-btn mini-action-btn vs-reset-builtin" data-id="${escapeHtml(base.id)}">↺ Reset</button>` : ""}
+              </div>
+            </div>
+          </article>`;
+      })
+      .join("");
+
+    listEl.innerHTML = customCards + builtinCards;
+
+    listEl.querySelectorAll(".vs-use-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        data.controls = { ...DEFAULT_CONTROLS, ...(data.controls || {}), videoStyle: id };
+        const sel = document.getElementById("ctrlVideoStyle");
+        if (sel) sel.value = id;
+        applyAdminVisualStyles(data.controls);
+        persistLocal("Live Video Style updated on Dashboard!");
+        renderVideoStyleManager();
+      });
+    });
+
+    listEl.querySelectorAll(".vs-edit-custom").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.idx);
+        const item = (data.customVideoStyles || [])[idx];
+        if (!item) return;
+        editingVideoStyleTarget = { isCustom: true, index: idx };
+        document.getElementById("vsNameInput").value = item.name || "";
+        document.getElementById("vsSeriesInput").value = item.series || "";
+        document.getElementById("vsCatSelect").value = item.cat || "custom";
+        document.getElementById("vsAccentInput").value = /^#[0-9a-f]{6}$/i.test(item.accent || "") ? item.accent : "#22f3e8";
+        document.getElementById("vsPowerInput").value = item.power || "";
+        document.getElementById("vsUrlInput").value = item.videoUrl || "";
+        const preview = document.getElementById("vsPreviewVideo");
+        if (preview && item.videoUrl && isSafeUrlOrPath(item.videoUrl)) {
+          preview.src = item.videoUrl;
+          preview.hidden = false;
+        }
+        document.getElementById("vsSubmitBtn").textContent = "Update Video Style";
+        document.getElementById("vsCancelEditBtn").hidden = false;
+        document.getElementById("vsNameInput").focus();
+      });
+    });
+
+    listEl.querySelectorAll(".vs-del-custom").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.idx);
+        const removed = (data.customVideoStyles || []).splice(idx, 1)[0];
+        if (removed && data.controls?.videoStyle === removed.id) {
+          data.controls.videoStyle = "none";
+        }
+        if (editingVideoStyleTarget?.isCustom && editingVideoStyleTarget.index === idx) {
+          resetVideoStyleForm();
+        }
+        syncVideoStyleSelectOptions();
+        applyAdminVisualStyles(data.controls);
+        persistLocal("Custom video style deleted.");
+        renderVideoStyleManager();
+      });
+    });
+
+    listEl.querySelectorAll(".vs-edit-builtin").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        const base = builtins.find((p) => p.id === id);
+        if (!base) return;
+        const ov = (data.videoStyleOverrides || {})[id] || {};
+        editingVideoStyleTarget = { isCustom: false, id };
+        document.getElementById("vsNameInput").value = ov.name || base.name;
+        document.getElementById("vsSeriesInput").value = ov.series || base.series;
+        document.getElementById("vsCatSelect").value = ov.cat || base.cat;
+        document.getElementById("vsAccentInput").value = /^#[0-9a-f]{6}$/i.test(ov.accent || base.accent) ? (ov.accent || base.accent) : "#22f3e8";
+        document.getElementById("vsPowerInput").value = ov.power || base.power;
+        document.getElementById("vsUrlInput").value = ov.videoUrl || "";
+        const preview = document.getElementById("vsPreviewVideo");
+        if (preview) {
+          if (ov.videoUrl && isSafeUrlOrPath(ov.videoUrl)) {
+            preview.src = ov.videoUrl;
+            preview.hidden = false;
+          } else {
+            preview.hidden = true;
+          }
+        }
+        document.getElementById("vsSubmitBtn").textContent = "Save Edited Video Style";
+        document.getElementById("vsCancelEditBtn").hidden = false;
+        document.getElementById("vsNameInput").focus();
+      });
+    });
+
+    listEl.querySelectorAll(".vs-reset-builtin").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        if (data.videoStyleOverrides && data.videoStyleOverrides[id]) {
+          delete data.videoStyleOverrides[id];
+        }
+        applyAdminVisualStyles(data.controls);
+        persistLocal("Video style reset to built-in default.");
+        renderVideoStyleManager();
+      });
+    });
+  }
+
+  function initVideoStyleManager() {
+    const form = document.getElementById("videoStyleForm");
+    const fileInput = document.getElementById("vsFileInput");
+    const cancelBtn = document.getElementById("vsCancelEditBtn");
+    if (!form) return;
+
+    if (fileInput) {
+      fileInput.addEventListener("change", async () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+        const statusTarget = document.getElementById("vsUploadStatus");
+        const urlInput = document.getElementById("vsUrlInput");
+        const nameInput = document.getElementById("vsNameInput");
+        const preview = document.getElementById("vsPreviewVideo");
+        try {
+          const mediaUrl = await processUploadedMedia(file, {
+            folder: "video-styles",
+            isVideo: true,
+            statusTarget
+          });
+          urlInput.value = mediaUrl;
+          if (preview) {
+            preview.src = mediaUrl;
+            preview.hidden = false;
+          }
+          if (!nameInput.value.trim()) {
+            nameInput.value = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim() || "Custom Video Style";
+          }
+        } catch (err) {
+          if (statusTarget) {
+            statusTarget.className = "error-text";
+            statusTarget.textContent = err.message;
+          }
+          showFormError(err.message);
+        } finally {
+          fileInput.value = "";
+        }
+      });
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = cleanText(document.getElementById("vsNameInput").value);
+      if (!name) {
+        showFormError("Please enter a Character / Video Style Name.");
+        return;
+      }
+      const series = cleanText(document.getElementById("vsSeriesInput").value) || "Custom Video";
+      const cat = document.getElementById("vsCatSelect").value || "custom";
+      const accent = /^#[0-9a-f]{6}$/i.test(document.getElementById("vsAccentInput").value) ? document.getElementById("vsAccentInput").value : "#22f3e8";
+      const power = cleanText(document.getElementById("vsPowerInput").value) || "Looping background animation";
+      const videoUrl = cleanText(document.getElementById("vsUrlInput").value);
+      if (videoUrl && !isSafeUrlOrPath(videoUrl)) {
+        showFormError("Invalid video URL. Upload an MP4/WebM file or paste a valid https:// video link.");
+        return;
+      }
+
+      if (editingVideoStyleTarget && !editingVideoStyleTarget.isCustom) {
+        data.videoStyleOverrides = data.videoStyleOverrides || {};
+        data.videoStyleOverrides[editingVideoStyleTarget.id] = { name, series, cat, accent, power, videoUrl };
+        persistLocal("Built-in Video Style updated live!");
+      } else if (editingVideoStyleTarget?.isCustom) {
+        data.customVideoStyles = data.customVideoStyles || [];
+        const prev = data.customVideoStyles[editingVideoStyleTarget.index];
+        if (prev) {
+          data.customVideoStyles[editingVideoStyleTarget.index] = { ...prev, name, series, cat, accent, power, videoUrl };
+          persistLocal("Custom Video Style updated live!");
+        }
+      } else {
+        data.customVideoStyles = data.customVideoStyles || [];
+        const id = `custom-vs-${Date.now()}`;
+        data.customVideoStyles.unshift({ id, name, series, cat, accent, power, videoUrl });
+        persistLocal("New Video Style added & published live!");
+      }
+
+      resetVideoStyleForm();
+      syncVideoStyleSelectOptions();
+      applyAdminVisualStyles(data.controls);
+      renderVideoStyleManager();
+    });
+
+    if (cancelBtn) cancelBtn.addEventListener("click", resetVideoStyleForm);
+  }
+
+  initVideoStyleManager();
   initVoiceNoteControls();
   initAdminThemeSelector();
   initAdminLayoutSelector();

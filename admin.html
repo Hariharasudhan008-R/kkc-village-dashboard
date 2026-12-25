@@ -951,6 +951,64 @@
         </div>
       </form>
     </section>
+
+    <!-- 17. Live Video Style Manager (Upload, Add & Edit Character / Loop Videos) -->
+    <section id="videoStyleManagerSection" class="glass-5 panel-card panel-wide" data-admin-cat="controls">
+      <h2>17. Live Video Style Manager (Add / Upload / Edit Videos)</h2>
+      <p class="sub-copy">Upload custom looping MP4/WebM videos or edit existing anime character &amp; video styles. Every uploaded or edited style appears live in the Dashboard's 🎬 Video Style player!</p>
+      <form id="videoStyleForm" class="stack-form">
+        <div class="admin-two-col">
+          <div class="field-group">
+            <label for="vsNameInput">Character / Video Style Name</label>
+            <input type="text" id="vsNameInput" placeholder="e.g., Gojo Satoru or Village Drone Loop" required />
+          </div>
+          <div class="field-group">
+            <label for="vsSeriesInput">Anime / Series Label</label>
+            <input type="text" id="vsSeriesInput" placeholder="e.g., Jujutsu Kaisen, Naruto, Custom Video" />
+          </div>
+          <div class="field-group">
+            <label for="vsCatSelect">Category Filter Tab</label>
+            <select id="vsCatSelect" class="glass-select">
+              <option value="custom">Custom Uploaded Video</option>
+              <option value="jjk">Jujutsu Kaisen</option>
+              <option value="naruto">Naruto</option>
+              <option value="deathnote">Death Note</option>
+              <option value="solo">Solo Leveling</option>
+              <option value="top5">Top 5 Anime</option>
+              <option value="video">Cinematic Video</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="vsAccentInput">Accent Glow Color</label>
+            <div class="accent-color-row">
+              <input type="color" id="vsAccentInput" value="#22f3e8" />
+              <span class="sub-copy">Highlight color in player</span>
+            </div>
+          </div>
+          <div class="field-group field-span-wide">
+            <label for="vsPowerInput">Power / Animation Description</label>
+            <input type="text" id="vsPowerInput" placeholder="e.g., Unlimited Void • Hollow Purple Live Video Loop" />
+          </div>
+          <div class="field-group field-span-wide">
+            <label for="vsUrlInput">Direct Video URL (MP4 / WebM / OGG) or Upload Below</label>
+            <input type="text" id="vsUrlInput" placeholder="Paste MP4/WebM URL or upload a video file below..." />
+          </div>
+        </div>
+        <div class="upload-inline-box">
+          <label for="vsFileInput">Direct Upload Looping Video (MP4 / WebM / OGG)</label>
+          <input type="file" id="vsFileInput" accept="video/mp4,video/webm,video/ogg,video/*" />
+          <p id="vsUploadStatus" class="sub-copy"></p>
+          <video id="vsPreviewVideo" class="admin-video-preview" controls muted loop playsinline hidden></video>
+        </div>
+        <div class="btn-row">
+          <button type="submit" id="vsSubmitBtn" class="neon-btn">Add Video Style</button>
+          <button type="button" id="vsCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
+        </div>
+      </form>
+      <hr class="divider" />
+      <h3>Saved &amp; Built-in Video Styles (Click Edit to customize or attach a video)</h3>
+      <div id="adminVideoStyleList" class="admin-media-gallery"></div>
+    </section>
   </main>
 
   <script src="data/village-data.js"></script>

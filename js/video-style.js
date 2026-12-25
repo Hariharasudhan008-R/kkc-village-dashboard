@@ -237,7 +237,8 @@
   ];
 
   const CATEGORIES = [
-    ["all", "All (23)"],
+    ["all", "All"],
+    ["custom", "Uploaded Videos"],
     ["jjk", "Jujutsu Kaisen"],
     ["naruto", "Naruto"],
     ["deathnote", "Death Note"],
@@ -246,7 +247,47 @@
     ["video", "Cinematic Video"]
   ];
 
-  const PRESET_MAP = new Map(VIDEO_PRESETS.map((p) => [p.id, p]));
+  let runtimeDataOverride = null;
+
+  function getMergedPresets() {
+    const src = runtimeDataOverride || window.VILLAGE_DATA || {};
+    const overrides = src.videoStyleOverrides && typeof src.videoStyleOverrides === "object" ? src.videoStyleOverrides : {};
+    const customs = Array.isArray(src.customVideoStyles) ? src.customVideoStyles : [];
+
+    const mergedBuiltins = VIDEO_PRESETS.map((p) => {
+      const ov = overrides[p.id];
+      if (!ov || typeof ov !== "object" || p.id === "none") return p;
+      return {
+        ...p,
+        name: ov.name || p.name,
+        series: ov.series || p.series,
+        power: ov.power || p.power,
+        accent: ov.accent || p.accent,
+        cat: ov.cat || p.cat,
+        videoUrl: ov.videoUrl || ""
+      };
+    });
+
+    const normalizedCustoms = customs
+      .filter((c) => c && c.id && c.name)
+      .map((c) => ({
+        id: String(c.id),
+        cat: c.cat || "custom",
+        series: c.series || "Custom Video",
+        name: c.name,
+        power: c.power || "Uploaded looping background video",
+        accent: c.accent || "#22f3e8",
+        bg: ["#050914", "#091326"],
+        videoUrl: c.videoUrl || ""
+      }));
+
+    return [...mergedBuiltins, ...normalizedCustoms];
+  }
+
+  function getPreset(id) {
+    return getMergedPresets().find((p) => p.id === id) || null;
+  }
+
   const isAdminPage = document.body.classList.contains("admin-panel-body");
   const STORAGE_KEY = isAdminPage ? "kk_admin_video_style_prefs" : "kk_user_video_style_prefs";
   const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -269,11 +310,12 @@
   }
 
   function getPrefs() {
-    const adminDef = window.VILLAGE_DATA?.controls || {};
+    const src = runtimeDataOverride || window.VILLAGE_DATA || {};
+    const adminDef = src.controls || {};
     const saved = readSaved() || {};
-    const styleId = PRESET_MAP.has(saved.videoStyle)
+    const styleId = getPreset(saved.videoStyle)
       ? saved.videoStyle
-      : PRESET_MAP.has(adminDef.videoStyle)
+      : getPreset(adminDef.videoStyle)
         ? adminDef.videoStyle
         : "none";
     const opacity = Number.isFinite(Number(saved.opacity)) ? Math.max(0.2, Math.min(1, Number(saved.opacity))) : 0.88;
@@ -349,7 +391,7 @@
   }
 
   function renderFrame(ctx, w, h, presetId, t) {
-    const preset = PRESET_MAP.get(presetId);
+    const preset = getPreset(presetId);
     if (!preset || presetId === "none") {
       ctx.clearRect(0, 0, w, h);
       return;
@@ -930,9 +972,10 @@
     }
   }
 
-  // --- Full-Screen Background Canvas Controller ---
+  // --- Full-Screen Background Canvas & <video> Controller ---
   let bgCanvas = null;
   let bgCtx = null;
+  let bgVideoEl = null;
   let bgRaf = null;
   let bgActiveId = "none";
   let bgSpeed = 1;
@@ -940,6 +983,7 @@
   let bgPaused = false;
   let tAccum = 0;
   let lastTs = 0;
+  let refreshModalUIFn = null;
 
   function ensureBgCanvas() {
     if (bgCanvas) return bgCanvas;
@@ -960,15 +1004,30 @@
     return bgCanvas;
   }
 
+  function ensureBgVideo() {
+    if (bgVideoEl) return bgVideoEl;
+    bgVideoEl = document.createElement("video");
+    bgVideoEl.id = "videoStyleBgVideo";
+    bgVideoEl.className = "video-style-bg-video";
+    bgVideoEl.autoplay = true;
+    bgVideoEl.loop = true;
+    bgVideoEl.muted = true;
+    bgVideoEl.playsInline = true;
+    bgVideoEl.setAttribute("aria-hidden", "true");
+    document.body.prepend(bgVideoEl);
+    return bgVideoEl;
+  }
+
   function loopBg(ts) {
     if (!lastTs) lastTs = ts;
     const dt = Math.min(0.05, (ts - lastTs) / 1000);
     lastTs = ts;
-    if (!bgPaused && !document.hidden && bgActiveId !== "none" && bgCtx) {
+    const preset = getPreset(bgActiveId);
+    if (!bgPaused && !document.hidden && bgActiveId !== "none" && !preset?.videoUrl && bgCtx) {
       tAccum += dt * bgSpeed;
       renderFrame(bgCtx, window.innerWidth, window.innerHeight, bgActiveId, tAccum);
     }
-    if (bgActiveId !== "none" && !REDUCED_MOTION) {
+    if (bgActiveId !== "none" && !preset?.videoUrl && !REDUCED_MOTION) {
       bgRaf = requestAnimationFrame(loopBg);
     } else {
       bgRaf = null;
@@ -976,7 +1035,8 @@
   }
 
   function applyVideoStyle(prefs) {
-    const styleId = PRESET_MAP.has(prefs?.videoStyle) ? prefs.videoStyle : "none";
+    const preset = getPreset(prefs?.videoStyle);
+    const styleId = preset ? preset.id : "none";
     bgActiveId = styleId;
     bgOpacity = Number.isFinite(Number(prefs?.opacity)) ? Math.max(0.2, Math.min(1, Number(prefs.opacity))) : 0.88;
     bgSpeed = Number.isFinite(Number(prefs?.speed)) ? Math.max(0.25, Math.min(2.5, Number(prefs.speed))) : 1;
@@ -988,12 +1048,41 @@
         bgCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
         bgCanvas.style.opacity = "0";
       }
+      if (bgVideoEl) {
+        bgVideoEl.pause();
+        bgVideoEl.hidden = true;
+        bgVideoEl.removeAttribute("src");
+        bgVideoEl.load();
+      }
       return;
     }
 
+    document.body.classList.add("video-style-active");
+    if (preset.videoUrl) {
+      if (bgRaf) { cancelAnimationFrame(bgRaf); bgRaf = null; }
+      if (bgCanvas && bgCtx) {
+        bgCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        bgCanvas.style.opacity = "0";
+      }
+      const vid = ensureBgVideo();
+      vid.hidden = false;
+      vid.style.opacity = String(bgOpacity);
+      if (vid.getAttribute("data-src") !== preset.videoUrl) {
+        vid.setAttribute("data-src", preset.videoUrl);
+        vid.src = preset.videoUrl;
+      }
+      vid.playbackRate = bgSpeed;
+      if (bgPaused) vid.pause();
+      else vid.play().catch(() => {});
+      return;
+    }
+
+    if (bgVideoEl) {
+      bgVideoEl.pause();
+      bgVideoEl.hidden = true;
+    }
     const canvas = ensureBgCanvas();
     canvas.style.opacity = String(bgOpacity);
-    document.body.classList.add("video-style-active");
     if (bgCtx) renderFrame(bgCtx, window.innerWidth, window.innerHeight, bgActiveId, tAccum);
     if (!bgRaf && !REDUCED_MOTION) {
       lastTs = 0;
@@ -1036,6 +1125,13 @@
     const playerCanvas = document.createElement("canvas");
     playerCanvas.className = "video-player-canvas";
     const playerCtx = playerCanvas.getContext("2d");
+    const playerVideo = document.createElement("video");
+    playerVideo.className = "video-player-video";
+    playerVideo.autoplay = true;
+    playerVideo.loop = true;
+    playerVideo.muted = true;
+    playerVideo.playsInline = true;
+    playerVideo.hidden = true;
 
     const overlay = document.createElement("div");
     overlay.className = "video-player-overlay";
@@ -1088,7 +1184,7 @@
 
     controls.append(prevBtn, playPauseBtn, nextBtn, speedSel, opWrap);
     overlay.append(meta, controls);
-    playerShell.append(playerCanvas, overlay);
+    playerShell.append(playerCanvas, playerVideo, overlay);
 
     // Filter Pills
     const filterRow = document.createElement("div");
@@ -1136,10 +1232,25 @@
     let previewT = 0;
 
     function updateMeta(id) {
-      const preset = PRESET_MAP.get(id) || PRESET_MAP.get("jjk-gojo");
-      badge.textContent = preset.series;
+      const preset = getPreset(id) || getPreset("jjk-gojo");
+      badge.textContent = preset.series + (preset.videoUrl ? " • Uploaded Video" : "");
       pName.textContent = preset.name;
       pPower.textContent = preset.power;
+      if (preset.videoUrl) {
+        playerCanvas.hidden = true;
+        playerVideo.hidden = false;
+        if (playerVideo.getAttribute("data-src") !== preset.videoUrl) {
+          playerVideo.setAttribute("data-src", preset.videoUrl);
+          playerVideo.src = preset.videoUrl;
+        }
+        playerVideo.playbackRate = bgSpeed;
+        if (bgPaused) playerVideo.pause();
+        else playerVideo.play().catch(() => {});
+      } else {
+        playerVideo.pause();
+        playerVideo.hidden = true;
+        playerCanvas.hidden = false;
+      }
     }
 
     function sizePreviewCanvas() {
@@ -1158,9 +1269,10 @@
       if (!previewLastTs) previewLastTs = ts;
       const dt = Math.min(0.05, (ts - previewLastTs) / 1000);
       previewLastTs = ts;
-      if (!bgPaused && !document.hidden) previewT += dt * bgSpeed;
+      const preset = getPreset(previewId);
+      if (!bgPaused && !document.hidden && !preset?.videoUrl) previewT += dt * bgSpeed;
       const rect = playerShell.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
+      if (rect.width > 0 && rect.height > 0 && !preset?.videoUrl) {
         renderFrame(playerCtx, rect.width, rect.height, previewId === "none" ? "jjk-gojo" : previewId, previewT);
       }
       previewRaf = requestAnimationFrame(loopPreview);
@@ -1177,7 +1289,7 @@
     }
 
     function stepPreset(delta) {
-      const playable = VIDEO_PRESETS.filter((p) => p.id !== "none");
+      const playable = getMergedPresets().filter((p) => p.id !== "none");
       const idx = playable.findIndex((p) => p.id === previewId);
       const nextIdx = (idx + delta + playable.length) % playable.length;
       selectPreset(playable[nextIdx].id);
@@ -1186,7 +1298,7 @@
     function renderGrid() {
       const curId = getPrefs().videoStyle;
       presetGrid.innerHTML = "";
-      VIDEO_PRESETS.filter((p) => p.id !== "none" && (activeCat === "all" || p.cat === activeCat)).forEach((preset) => {
+      getMergedPresets().filter((p) => p.id !== "none" && (activeCat === "all" || p.cat === activeCat)).forEach((preset) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `video-preset-card${curId === preset.id ? " is-active" : ""}`;
@@ -1223,12 +1335,21 @@
     playPauseBtn.addEventListener("click", () => {
       bgPaused = !bgPaused;
       playPauseBtn.textContent = bgPaused ? "▶ Play" : "⏸ Pause";
+      if (!playerVideo.hidden) {
+        if (bgPaused) playerVideo.pause();
+        else playerVideo.play().catch(() => {});
+      }
+      if (bgVideoEl && !bgVideoEl.hidden) {
+        if (bgPaused) bgVideoEl.pause();
+        else bgVideoEl.play().catch(() => {});
+      }
     });
     speedSel.addEventListener("change", () => {
       const cur = getPrefs();
       const next = { ...cur, speed: Number(speedSel.value) || 1 };
       writeSaved(next);
       applyVideoStyle(next);
+      if (!playerVideo.hidden) playerVideo.playbackRate = next.speed;
     });
     opRange.addEventListener("input", () => {
       const cur = getPrefs();
@@ -1238,8 +1359,16 @@
     });
     offBtn.addEventListener("click", () => selectPreset("none"));
 
+    refreshModalUIFn = () => {
+      if (!modal.hidden) {
+        updateMeta(previewId);
+        renderGrid();
+      }
+    };
+
     const close = () => {
       modal.hidden = true;
+      playerVideo.pause();
       if (previewRaf) { cancelAnimationFrame(previewRaf); previewRaf = null; }
     };
     closeBtn.addEventListener("click", close);
@@ -1272,8 +1401,14 @@
   window.VideoStyleStudio = {
     VIDEO_PRESETS,
     CATEGORIES,
+    getAllPresets: getMergedPresets,
     apply: applyVideoStyle,
     getPrefs,
+    refresh(dataObj) {
+      if (dataObj) runtimeDataOverride = dataObj;
+      window.VideoStyleStudio.applyWithDefaults((runtimeDataOverride || window.VILLAGE_DATA)?.controls || {});
+      if (refreshModalUIFn) refreshModalUIFn();
+    },
     applyWithDefaults(adminControls) {
       const saved = readSaved();
       if (saved) {
