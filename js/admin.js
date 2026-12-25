@@ -39,6 +39,12 @@
       .replace(/'/g, "&#39;");
   }
 
+  function cleanText(value) {
+    return String(value ?? "")
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+      .trim();
+  }
+
   function loadData() {
     const base = structuredClone(window.VILLAGE_DATA);
     base.adminConfig = base.adminConfig || { feedbackEmail: "" };
@@ -87,6 +93,10 @@
           news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
           services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
           villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
+          uiText: {
+            ...(base.uiText || {}),
+            ...(parsed.uiText && typeof parsed.uiText === "object" ? parsed.uiText : {})
+          },
           adminConfig: {
             feedbackEmail: parsed.adminConfig?.feedbackEmail || base.adminConfig.feedbackEmail || "",
             feedbackLinkUrl: parsed.adminConfig?.feedbackLinkUrl || base.adminConfig.feedbackLinkUrl || "",
@@ -176,6 +186,10 @@
       news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
       services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
       villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
+      uiText: {
+        ...(base.uiText || {}),
+        ...(parsed.uiText && typeof parsed.uiText === "object" ? parsed.uiText : {})
+      },
       adminConfig: {
         feedbackEmail: parsed.adminConfig?.feedbackEmail ?? base.adminConfig?.feedbackEmail ?? "",
         feedbackLinkUrl: parsed.adminConfig?.feedbackLinkUrl ?? base.adminConfig?.feedbackLinkUrl ?? "",
@@ -461,6 +475,41 @@
     document.addEventListener(evt, resetIdleTimer, { passive: true });
   });
 
+  const UI_TEXT_FIELDS = [
+    ["villageTitle", "uiVillageTitle"],
+    ["villageSub", "uiVillageSub"],
+    ["heroHeading", "uiHeroHeading"],
+    ["quickAccessTitle", "uiQuickAccessTitle"],
+    ["highlightsTitle", "uiHighlightsTitle"],
+    ["usefulLinksTitle", "uiUsefulLinksTitle"],
+    ["busStandTitle", "uiBusStandTitle"],
+    ["poovalurBusStandTitle", "uiPoovalurBusStandTitle"],
+    ["waterTitle", "uiWaterTitle"],
+    ["feedbackTitle", "uiFeedbackTitle"],
+    ["feedbackSub", "uiFeedbackSub"],
+    ["villageImagesTitle", "uiVillageImagesTitle"],
+    ["villageVideosTitle", "uiVillageVideosTitle"],
+    ["eventsTitle", "uiEventsTitle"],
+    ["newsTitle", "uiNewsTitle"],
+    ["servicesTitle", "uiServicesTitle"]
+  ];
+
+  let editingBusIndex = null;
+  let editingPoovalurBusIndex = null;
+  let editingEventIndex = null;
+  let editingVillageImageIndex = null;
+  let editingVillageVideoIndex = null;
+  let editingHighlightIndex = null;
+  let editingSosIndex = null;
+
+  function populateUiTextFields() {
+    const overrides = data.uiText && typeof data.uiText === "object" ? data.uiText : {};
+    UI_TEXT_FIELDS.forEach(([key, inputId]) => {
+      const el = document.getElementById(inputId);
+      if (el) el.value = overrides[key] || "";
+    });
+  }
+
   function populateFields() {
     document.getElementById("adminAnnouncement").value = data.announcement || "";
     document.getElementById("adminQuickNotice").value = data.quickNotice || "";
@@ -507,6 +556,65 @@
     renderServiceList();
     renderVillageLinkList();
     renderLocalFeedbacks();
+    populateUiTextFields();
+  }
+
+  function resetBusForm() {
+    editingBusIndex = null;
+    const form = document.getElementById("busAddForm");
+    if (form) form.reset();
+    document.getElementById("busNoteInput").value = "Daily";
+    document.getElementById("busSubmitBtn").textContent = "Add Karuppukurichi Bus Timing";
+    document.getElementById("busCancelEditBtn").hidden = true;
+  }
+
+  function resetPoovalurBusForm() {
+    editingPoovalurBusIndex = null;
+    const form = document.getElementById("poovalurBusAddForm");
+    if (form) form.reset();
+    document.getElementById("poovalurBusNoteInput").value = "Daily";
+    document.getElementById("poovalurBusSubmitBtn").textContent = "Add Poovalur Bus Timing";
+    document.getElementById("poovalurBusCancelEditBtn").hidden = true;
+  }
+
+  function resetEventForm() {
+    editingEventIndex = null;
+    const form = document.getElementById("eventAddForm");
+    if (form) form.reset();
+    document.getElementById("eventSubmitBtn").textContent = "Add Event";
+    document.getElementById("eventCancelEditBtn").hidden = true;
+  }
+
+  function resetVillageImageForm() {
+    editingVillageImageIndex = null;
+    const form = document.getElementById("villageImageAddForm");
+    if (form) form.reset();
+    document.getElementById("villageImgSubmitBtn").textContent = "Add Village Image";
+    document.getElementById("villageImgCancelEditBtn").hidden = true;
+  }
+
+  function resetVillageVideoForm() {
+    editingVillageVideoIndex = null;
+    const form = document.getElementById("villageVideoAddForm");
+    if (form) form.reset();
+    document.getElementById("villageVidSubmitBtn").textContent = "Add Village Video";
+    document.getElementById("villageVidCancelEditBtn").hidden = true;
+  }
+
+  function resetHighlightForm() {
+    editingHighlightIndex = null;
+    const form = document.getElementById("highlightAddForm");
+    if (form) form.reset();
+    document.getElementById("highlightSubmitBtn").textContent = "Add Highlight";
+    document.getElementById("highlightCancelEditBtn").hidden = true;
+  }
+
+  function resetSosForm() {
+    editingSosIndex = null;
+    const form = document.getElementById("sosAddForm");
+    if (form) form.reset();
+    document.getElementById("sosSubmitBtn").textContent = "Add Helpline";
+    document.getElementById("sosCancelEditBtn").hidden = true;
   }
 
   function renderBusList() {
@@ -517,14 +625,35 @@
         (b, idx) => `
         <div class="admin-row">
           <span><strong>${escapeHtml(b.time)}</strong> • ${escapeHtml(b.route)} (${escapeHtml(b.type)})</span>
-          <button class="delete-btn" data-index="${idx}" type="button">Delete</button>
+          <div class="row-actions">
+            <button class="edit-btn" data-index="${idx}" type="button">Edit</button>
+            <button class="delete-btn" data-index="${idx}" type="button">Delete</button>
+          </div>
         </div>`
       )
       .join("");
 
+    container.querySelectorAll(".edit-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.index);
+        const item = data.buses[idx];
+        if (!item) return;
+        editingBusIndex = idx;
+        document.getElementById("busTimeInput").value = item.time || "";
+        document.getElementById("busRouteInput").value = item.route || "";
+        document.getElementById("busTypeInput").value = item.type || "";
+        document.getElementById("busNoteInput").value = item.note || "Daily";
+        document.getElementById("busSubmitBtn").textContent = "Update Karuppukurichi Bus Timing";
+        document.getElementById("busCancelEditBtn").hidden = false;
+        document.getElementById("busTimeInput").focus();
+      });
+    });
+
     container.querySelectorAll(".delete-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        data.buses.splice(Number(btn.dataset.index), 1);
+        const idx = Number(btn.dataset.index);
+        data.buses.splice(idx, 1);
+        if (editingBusIndex === idx) resetBusForm();
         persistLocal("Bus timing deleted.");
         renderBusList();
       });
@@ -544,14 +673,35 @@
         (b, idx) => `
         <div class="admin-row">
           <span><strong>${escapeHtml(b.time)}</strong> • ${escapeHtml(b.route)} (${escapeHtml(b.type)})</span>
-          <button class="delete-btn" data-index="${idx}" type="button">Delete</button>
+          <div class="row-actions">
+            <button class="edit-btn" data-index="${idx}" type="button">Edit</button>
+            <button class="delete-btn" data-index="${idx}" type="button">Delete</button>
+          </div>
         </div>`
       )
       .join("");
 
+    container.querySelectorAll(".edit-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.index);
+        const item = data.poovalurBuses[idx];
+        if (!item) return;
+        editingPoovalurBusIndex = idx;
+        document.getElementById("poovalurBusTimeInput").value = item.time || "";
+        document.getElementById("poovalurBusRouteInput").value = item.route || "";
+        document.getElementById("poovalurBusTypeInput").value = item.type || "";
+        document.getElementById("poovalurBusNoteInput").value = item.note || "Daily";
+        document.getElementById("poovalurBusSubmitBtn").textContent = "Update Poovalur Bus Timing";
+        document.getElementById("poovalurBusCancelEditBtn").hidden = false;
+        document.getElementById("poovalurBusTimeInput").focus();
+      });
+    });
+
     container.querySelectorAll(".delete-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        data.poovalurBuses.splice(Number(btn.dataset.index), 1);
+        const idx = Number(btn.dataset.index);
+        data.poovalurBuses.splice(idx, 1);
+        if (editingPoovalurBusIndex === idx) resetPoovalurBusForm();
         persistLocal("Poovalur bus timing deleted.");
         renderPoovalurBusList();
       });
@@ -570,14 +720,35 @@
         (ev, idx) => `
         <div class="admin-row">
           <span><strong>${escapeHtml(ev.title)}</strong>${ev.date ? ` • ${escapeHtml(ev.date)}` : ""}${ev.place ? ` (${escapeHtml(ev.place)})` : ""}</span>
-          <button class="delete-btn" data-index="${idx}" type="button">Delete</button>
+          <div class="row-actions">
+            <button class="edit-btn" data-index="${idx}" type="button">Edit</button>
+            <button class="delete-btn" data-index="${idx}" type="button">Delete</button>
+          </div>
         </div>`
       )
       .join("");
 
+    container.querySelectorAll(".edit-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.index);
+        const item = data.events[idx];
+        if (!item) return;
+        editingEventIndex = idx;
+        document.getElementById("eventTitleInput").value = item.title || "";
+        document.getElementById("eventDateInput").value = item.date || "";
+        document.getElementById("eventPlaceInput").value = item.place || "";
+        document.getElementById("eventDescInput").value = item.desc || "";
+        document.getElementById("eventSubmitBtn").textContent = "Update Event";
+        document.getElementById("eventCancelEditBtn").hidden = false;
+        document.getElementById("eventTitleInput").focus();
+      });
+    });
+
     container.querySelectorAll(".delete-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        data.events.splice(Number(btn.dataset.index), 1);
+        const idx = Number(btn.dataset.index);
+        data.events.splice(idx, 1);
+        if (editingEventIndex === idx) resetEventForm();
         persistLocal("Event deleted.");
         renderEventList();
       });
@@ -596,14 +767,34 @@
         (item, idx) => `
         <div class="admin-row">
           <span><strong>${escapeHtml(item.title)}</strong> • ${escapeHtml(item.url)}</span>
-          <button class="delete-btn" data-index="${idx}" type="button">Delete</button>
+          <div class="row-actions">
+            <button class="edit-btn" data-index="${idx}" type="button">Edit</button>
+            <button class="delete-btn" data-index="${idx}" type="button">Delete</button>
+          </div>
         </div>`
       )
       .join("");
 
+    container.querySelectorAll(".edit-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.index);
+        const item = data.villageImages[idx];
+        if (!item) return;
+        editingVillageImageIndex = idx;
+        document.getElementById("villageImgTitleInput").value = item.title || "";
+        document.getElementById("villageImgUrlInput").value = item.url || "";
+        document.getElementById("villageImgCaptionInput").value = item.caption || "";
+        document.getElementById("villageImgSubmitBtn").textContent = "Update Village Image";
+        document.getElementById("villageImgCancelEditBtn").hidden = false;
+        document.getElementById("villageImgTitleInput").focus();
+      });
+    });
+
     container.querySelectorAll(".delete-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        data.villageImages.splice(Number(btn.dataset.index), 1);
+        const idx = Number(btn.dataset.index);
+        data.villageImages.splice(idx, 1);
+        if (editingVillageImageIndex === idx) resetVillageImageForm();
         persistLocal("Village image deleted.");
         renderVillageImageList();
       });
@@ -622,14 +813,34 @@
         (item, idx) => `
         <div class="admin-row">
           <span><strong>${escapeHtml(item.title)}</strong> • ${escapeHtml(item.url)}</span>
-          <button class="delete-btn" data-index="${idx}" type="button">Delete</button>
+          <div class="row-actions">
+            <button class="edit-btn" data-index="${idx}" type="button">Edit</button>
+            <button class="delete-btn" data-index="${idx}" type="button">Delete</button>
+          </div>
         </div>`
       )
       .join("");
 
+    container.querySelectorAll(".edit-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.index);
+        const item = data.villageVideos[idx];
+        if (!item) return;
+        editingVillageVideoIndex = idx;
+        document.getElementById("villageVidTitleInput").value = item.title || "";
+        document.getElementById("villageVidUrlInput").value = item.url || "";
+        document.getElementById("villageVidDescInput").value = item.desc || "";
+        document.getElementById("villageVidSubmitBtn").textContent = "Update Village Video";
+        document.getElementById("villageVidCancelEditBtn").hidden = false;
+        document.getElementById("villageVidTitleInput").focus();
+      });
+    });
+
     container.querySelectorAll(".delete-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        data.villageVideos.splice(Number(btn.dataset.index), 1);
+        const idx = Number(btn.dataset.index);
+        data.villageVideos.splice(idx, 1);
+        if (editingVillageVideoIndex === idx) resetVillageVideoForm();
         persistLocal("Village video deleted.");
         renderVillageVideoList();
       });
@@ -648,14 +859,33 @@
         (item, idx) => `
         <div class="admin-row">
           <span><strong>${escapeHtml(item.title)}</strong> • ${escapeHtml(item.desc)}</span>
-          <button class="delete-btn" data-index="${idx}" type="button">Delete</button>
+          <div class="row-actions">
+            <button class="edit-btn" data-index="${idx}" type="button">Edit</button>
+            <button class="delete-btn" data-index="${idx}" type="button">Delete</button>
+          </div>
         </div>`
       )
       .join("");
 
+    container.querySelectorAll(".edit-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.index);
+        const item = data.highlights[idx];
+        if (!item) return;
+        editingHighlightIndex = idx;
+        document.getElementById("highlightTitleInput").value = item.title || "";
+        document.getElementById("highlightDescInput").value = item.desc || "";
+        document.getElementById("highlightSubmitBtn").textContent = "Update Highlight";
+        document.getElementById("highlightCancelEditBtn").hidden = false;
+        document.getElementById("highlightTitleInput").focus();
+      });
+    });
+
     container.querySelectorAll(".delete-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        data.highlights.splice(Number(btn.dataset.index), 1);
+        const idx = Number(btn.dataset.index);
+        data.highlights.splice(idx, 1);
+        if (editingHighlightIndex === idx) resetHighlightForm();
         persistLocal("Highlight deleted.");
         renderHighlightList();
       });
@@ -674,14 +904,33 @@
         (item, idx) => `
         <div class="admin-row">
           <span><strong>${escapeHtml(item.label)}</strong> • ${escapeHtml(item.number)}</span>
-          <button class="delete-btn" data-index="${idx}" type="button">Delete</button>
+          <div class="row-actions">
+            <button class="edit-btn" data-index="${idx}" type="button">Edit</button>
+            <button class="delete-btn" data-index="${idx}" type="button">Delete</button>
+          </div>
         </div>`
       )
       .join("");
 
+    container.querySelectorAll(".edit-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.index);
+        const item = data.sos[idx];
+        if (!item) return;
+        editingSosIndex = idx;
+        document.getElementById("sosLabelInput").value = item.label || "";
+        document.getElementById("sosNumberInput").value = item.number || "";
+        document.getElementById("sosSubmitBtn").textContent = "Update Helpline";
+        document.getElementById("sosCancelEditBtn").hidden = false;
+        document.getElementById("sosLabelInput").focus();
+      });
+    });
+
     container.querySelectorAll(".delete-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        data.sos.splice(Number(btn.dataset.index), 1);
+        const idx = Number(btn.dataset.index);
+        data.sos.splice(idx, 1);
+        if (editingSosIndex === idx) resetSosForm();
         persistLocal("Helpline deleted.");
         renderSosList();
       });
@@ -762,32 +1011,46 @@
   document.getElementById("busAddForm").addEventListener("submit", (e) => {
     e.preventDefault();
     data.buses = data.buses || [];
-    data.buses.push({
-      time: document.getElementById("busTimeInput").value.trim(),
-      route: document.getElementById("busRouteInput").value.trim(),
-      type: document.getElementById("busTypeInput").value.trim(),
-      note: document.getElementById("busNoteInput").value.trim() || "Daily"
-    });
-    persistLocal("New bus timing added!");
+    const entry = {
+      time: cleanText(document.getElementById("busTimeInput").value),
+      route: cleanText(document.getElementById("busRouteInput").value),
+      type: cleanText(document.getElementById("busTypeInput").value),
+      note: cleanText(document.getElementById("busNoteInput").value) || "Daily"
+    };
+    if (editingBusIndex !== null && data.buses[editingBusIndex]) {
+      data.buses[editingBusIndex] = entry;
+      persistLocal("Bus timing updated!");
+    } else {
+      data.buses.push(entry);
+      persistLocal("New bus timing added!");
+    }
+    resetBusForm();
     renderBusList();
-    e.target.reset();
-    document.getElementById("busNoteInput").value = "Daily";
   });
+
+  document.getElementById("busCancelEditBtn").addEventListener("click", resetBusForm);
 
   document.getElementById("poovalurBusAddForm").addEventListener("submit", (e) => {
     e.preventDefault();
     data.poovalurBuses = data.poovalurBuses || [];
-    data.poovalurBuses.push({
-      time: document.getElementById("poovalurBusTimeInput").value.trim(),
-      route: document.getElementById("poovalurBusRouteInput").value.trim(),
-      type: document.getElementById("poovalurBusTypeInput").value.trim(),
-      note: document.getElementById("poovalurBusNoteInput").value.trim() || "Daily"
-    });
-    persistLocal("New Poovalur bus timing added!");
+    const entry = {
+      time: cleanText(document.getElementById("poovalurBusTimeInput").value),
+      route: cleanText(document.getElementById("poovalurBusRouteInput").value),
+      type: cleanText(document.getElementById("poovalurBusTypeInput").value),
+      note: cleanText(document.getElementById("poovalurBusNoteInput").value) || "Daily"
+    };
+    if (editingPoovalurBusIndex !== null && data.poovalurBuses[editingPoovalurBusIndex]) {
+      data.poovalurBuses[editingPoovalurBusIndex] = entry;
+      persistLocal("Poovalur bus timing updated!");
+    } else {
+      data.poovalurBuses.push(entry);
+      persistLocal("New Poovalur bus timing added!");
+    }
+    resetPoovalurBusForm();
     renderPoovalurBusList();
-    e.target.reset();
-    document.getElementById("poovalurBusNoteInput").value = "Daily";
   });
+
+  document.getElementById("poovalurBusCancelEditBtn").addEventListener("click", resetPoovalurBusForm);
 
   document.getElementById("waterForm").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -811,64 +1074,96 @@
   document.getElementById("eventAddForm").addEventListener("submit", (e) => {
     e.preventDefault();
     data.events = data.events || [];
-    data.events.push({
-      title: document.getElementById("eventTitleInput").value.trim(),
-      date: document.getElementById("eventDateInput").value.trim(),
-      place: document.getElementById("eventPlaceInput").value.trim(),
-      desc: document.getElementById("eventDescInput").value.trim()
-    });
-    persistLocal("New event added!");
+    const entry = {
+      title: cleanText(document.getElementById("eventTitleInput").value),
+      date: cleanText(document.getElementById("eventDateInput").value),
+      place: cleanText(document.getElementById("eventPlaceInput").value),
+      desc: cleanText(document.getElementById("eventDescInput").value)
+    };
+    if (editingEventIndex !== null && data.events[editingEventIndex]) {
+      data.events[editingEventIndex] = entry;
+      persistLocal("Event updated!");
+    } else {
+      data.events.push(entry);
+      persistLocal("New event added!");
+    }
+    resetEventForm();
     renderEventList();
-    e.target.reset();
   });
+
+  document.getElementById("eventCancelEditBtn").addEventListener("click", resetEventForm);
 
   document.getElementById("villageImageAddForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    const imgUrl = document.getElementById("villageImgUrlInput").value.trim();
+    const imgUrl = cleanText(document.getElementById("villageImgUrlInput").value);
     if (!isSafeUrlOrPath(imgUrl)) {
       showFormError("Invalid image path or URL. Use images/... or https:// links only.");
       return;
     }
     data.villageImages = data.villageImages || [];
-    data.villageImages.push({
-      title: document.getElementById("villageImgTitleInput").value.trim(),
+    const entry = {
+      title: cleanText(document.getElementById("villageImgTitleInput").value),
       url: imgUrl,
-      caption: document.getElementById("villageImgCaptionInput").value.trim()
-    });
-    persistLocal("New village image added!");
+      caption: cleanText(document.getElementById("villageImgCaptionInput").value)
+    };
+    if (editingVillageImageIndex !== null && data.villageImages[editingVillageImageIndex]) {
+      data.villageImages[editingVillageImageIndex] = entry;
+      persistLocal("Village image updated!");
+    } else {
+      data.villageImages.push(entry);
+      persistLocal("New village image added!");
+    }
+    resetVillageImageForm();
     renderVillageImageList();
-    e.target.reset();
   });
+
+  document.getElementById("villageImgCancelEditBtn").addEventListener("click", resetVillageImageForm);
 
   document.getElementById("villageVideoAddForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    const vidUrl = document.getElementById("villageVidUrlInput").value.trim();
+    const vidUrl = cleanText(document.getElementById("villageVidUrlInput").value);
     if (!isSafeUrlOrPath(vidUrl)) {
       showFormError("Invalid video link or path. Use videos/... or https:// YouTube links only.");
       return;
     }
     data.villageVideos = data.villageVideos || [];
-    data.villageVideos.push({
-      title: document.getElementById("villageVidTitleInput").value.trim(),
+    const entry = {
+      title: cleanText(document.getElementById("villageVidTitleInput").value),
       url: vidUrl,
-      desc: document.getElementById("villageVidDescInput").value.trim()
-    });
-    persistLocal("New village video added!");
+      desc: cleanText(document.getElementById("villageVidDescInput").value)
+    };
+    if (editingVillageVideoIndex !== null && data.villageVideos[editingVillageVideoIndex]) {
+      data.villageVideos[editingVillageVideoIndex] = entry;
+      persistLocal("Village video updated!");
+    } else {
+      data.villageVideos.push(entry);
+      persistLocal("New village video added!");
+    }
+    resetVillageVideoForm();
     renderVillageVideoList();
-    e.target.reset();
   });
+
+  document.getElementById("villageVidCancelEditBtn").addEventListener("click", resetVillageVideoForm);
 
   document.getElementById("highlightAddForm").addEventListener("submit", (e) => {
     e.preventDefault();
     data.highlights = data.highlights || [];
-    data.highlights.push({
-      title: document.getElementById("highlightTitleInput").value.trim(),
-      desc: document.getElementById("highlightDescInput").value.trim()
-    });
-    persistLocal("New village highlight added!");
+    const entry = {
+      title: cleanText(document.getElementById("highlightTitleInput").value),
+      desc: cleanText(document.getElementById("highlightDescInput").value)
+    };
+    if (editingHighlightIndex !== null && data.highlights[editingHighlightIndex]) {
+      data.highlights[editingHighlightIndex] = entry;
+      persistLocal("Village highlight updated!");
+    } else {
+      data.highlights.push(entry);
+      persistLocal("New village highlight added!");
+    }
+    resetHighlightForm();
     renderHighlightList();
-    e.target.reset();
   });
+
+  document.getElementById("highlightCancelEditBtn").addEventListener("click", resetHighlightForm);
 
   document.getElementById("locationForm").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -1068,13 +1363,38 @@
   document.getElementById("sosAddForm").addEventListener("submit", (e) => {
     e.preventDefault();
     data.sos = data.sos || [];
-    data.sos.push({
-      label: document.getElementById("sosLabelInput").value.trim(),
-      number: document.getElementById("sosNumberInput").value.trim()
-    });
-    persistLocal("Emergency helpline added!");
+    const entry = {
+      label: cleanText(document.getElementById("sosLabelInput").value),
+      number: cleanText(document.getElementById("sosNumberInput").value)
+    };
+    if (editingSosIndex !== null && data.sos[editingSosIndex]) {
+      data.sos[editingSosIndex] = entry;
+      persistLocal("Emergency helpline updated!");
+    } else {
+      data.sos.push(entry);
+      persistLocal("Emergency helpline added!");
+    }
+    resetSosForm();
     renderSosList();
-    e.target.reset();
+  });
+
+  document.getElementById("sosCancelEditBtn").addEventListener("click", resetSosForm);
+
+  document.getElementById("uiTextForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const overrides = {};
+    UI_TEXT_FIELDS.forEach(([key, inputId]) => {
+      const val = cleanText(document.getElementById(inputId)?.value);
+      if (val) overrides[key] = val;
+    });
+    data.uiText = overrides;
+    persistLocal("Dashboard headings & labels saved!");
+  });
+
+  document.getElementById("uiTextResetBtn").addEventListener("click", () => {
+    data.uiText = {};
+    populateUiTextFields();
+    persistLocal("Headings & labels reset to defaults!");
   });
 
   document.getElementById("newsAddForm").addEventListener("submit", (e) => {

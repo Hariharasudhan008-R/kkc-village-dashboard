@@ -127,6 +127,11 @@
           villageVideos: Array.isArray(parsed.villageVideos) ? parsed.villageVideos : base.villageVideos || [],
           news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
           services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
+          villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
+          uiText: {
+            ...(base.uiText || {}),
+            ...(parsed.uiText && typeof parsed.uiText === "object" ? parsed.uiText : {})
+          },
           adminConfig: {
             feedbackEmail: parsed.adminConfig?.feedbackEmail || base.adminConfig?.feedbackEmail || ""
           }
@@ -138,9 +143,40 @@
     return base;
   }
 
+  let autoTranslateTimer = 0;
+  function scheduleAutoTranslate(langCode) {
+    if (typeof window.autoTranslateDynamicContent !== "function") return;
+    clearTimeout(autoTranslateTimer);
+    autoTranslateTimer = window.setTimeout(() => {
+      window.autoTranslateDynamicContent(langCode || langSelect?.value || "en");
+    }, 60);
+  }
+
   function renderDashboard() {
     const data = getActiveData();
     const t = window.t || ((k) => k);
+    const uiText = data.uiText && typeof data.uiText === "object" ? data.uiText : {};
+
+    // Apply admin custom headings/labels overrides (or unlock so i18n translates defaults)
+    const managedUiKeys = [
+      "villageTitle", "villageSub", "heroHeading", "quickAccessTitle",
+      "highlightsTitle", "usefulLinksTitle", "busStandTitle", "poovalurBusStandTitle",
+      "waterTitle", "feedbackTitle", "feedbackSub", "villageImagesTitle",
+      "villageVideosTitle", "eventsTitle", "newsTitle", "servicesTitle"
+    ];
+    managedUiKeys.forEach((key) => {
+      const override = typeof uiText[key] === "string" ? uiText[key].trim() : "";
+      document.querySelectorAll(`[data-i18n="${key}"]`).forEach((el) => {
+        if (override) {
+          el.dataset.customLocked = "true";
+          el.textContent = override;
+        } else {
+          el.dataset.customLocked = "false";
+          const fallbackVal = t(key);
+          if (fallbackVal) el.textContent = fallbackVal;
+        }
+      });
+    });
 
     // 1st Photo (Road Board), 2nd Photo (Bus Stand), Village Address Photo & Post Office Photo
     const roadImg = document.getElementById("roadBoardImg");
@@ -730,9 +766,10 @@
   const hasSavedLang = window.INDIAN_LANGUAGES.some((l) => l.code === savedLang);
   langSelect.value = hasSavedLang ? savedLang : "en";
 
-  window.onLanguageApplied = function () {
+  window.onLanguageApplied = function (langCode) {
     renderDashboard();
     requestAnimationFrame(() => moveLiquidPill(document.querySelector(".nav-tab.active")));
+    scheduleAutoTranslate(langCode || langSelect.value);
   };
 
   langSelect.addEventListener("change", (e) => window.applyLanguage(e.target.value));
@@ -985,6 +1022,11 @@
       },
       location: { ...(previous.location || {}), ...(row.content.location || {}) },
       postOffice: { ...(previous.postOffice || {}), ...(row.content.postOffice || {}) },
+      villageLinks: Array.isArray(row.content.villageLinks) ? row.content.villageLinks : previous.villageLinks || [],
+      uiText: {
+        ...(previous.uiText || {}),
+        ...(row.content.uiText && typeof row.content.uiText === "object" ? row.content.uiText : {})
+      },
       adminConfig: {
         feedbackEmail: row.content.adminConfig?.feedbackEmail ?? previous.adminConfig?.feedbackEmail ?? "",
         feedbackLinkUrl: row.content.adminConfig?.feedbackLinkUrl ?? previous.adminConfig?.feedbackLinkUrl ?? "",

@@ -3,7 +3,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
 async function run() {
-for (const file of ['js/admin.js', 'js/app.js', 'js/content-api.js', 'js/i18n.js', 'js/media-lightbox.js', 'js/festival-effects.js', 'data/village-data.js', 'api/config.js', 'api/sync-github.js', 'api/feedback.js', 'scripts/sync-published-content.cjs']) {
+for (const file of ['js/admin.js', 'js/app.js', 'js/content-api.js', 'js/i18n.js', 'js/auto-translate.js', 'js/media-lightbox.js', 'js/festival-effects.js', 'data/village-data.js', 'api/config.js', 'api/sync-github.js', 'api/feedback.js', 'api/translate.js', 'scripts/sync-published-content.cjs']) {
   new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file });
 }
 
@@ -256,6 +256,44 @@ assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-18T12:00
 assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-19T00:00:00+05:30')).id, 'republic-day');
 assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-27T23:59:00+05:30')).id, 'republic-day');
 assert.equal(festivalContext.window.getActiveFestival(new Date('2027-01-28T00:00:00+05:30')), null);
+
+// Test vercel.json security headers
+const vercelCfg = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
+const globalRule = (vercelCfg.headers || []).find((h) => h.source === '/(.*)');
+assert.ok(globalRule, 'vercel.json missing global security headers rule');
+const headerKeys = new Set((globalRule.headers || []).map((h) => h.key));
+for (const requiredKey of ['X-Content-Type-Options', 'X-Frame-Options', 'Referrer-Policy', 'Strict-Transport-Security']) {
+  assert.ok(headerKeys.has(requiredKey), `vercel.json missing header ${requiredKey}`);
+}
+
+// Test api/translate.js
+const translateHandler = require('../api/translate.js');
+async function invokeTranslate(method, body = {}) {
+  const result = { headers: {}, statusCode: 0, body: null };
+  const response = {
+    setHeader(name, value) { result.headers[name] = value; return this; },
+    status(code) { result.statusCode = code; return this; },
+    json(payload) { result.body = payload; return this; }
+  };
+  await translateHandler({ method, body }, response);
+  return result;
+}
+
+const prevTranslateFetch = globalThis.fetch;
+try {
+  assert.equal((await invokeTranslate('GET')).statusCode, 405);
+  assert.equal((await invokeTranslate('POST', { targetLang: 'zz', texts: ['Hello'] })).statusCode, 400);
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => [[['வணக்கம்\u0007', 'Hello']]]
+  });
+  const okTr = await invokeTranslate('POST', { targetLang: 'ta', texts: ['Hello'] });
+  assert.equal(okTr.statusCode, 200);
+  assert.equal(okTr.body.targetLang, 'ta');
+  assert.equal(okTr.body.translations.Hello, 'வணக்கம்');
+} finally {
+  globalThis.fetch = prevTranslateFetch;
+}
 
 console.log('JavaScript syntax and page element references passed.');
 }

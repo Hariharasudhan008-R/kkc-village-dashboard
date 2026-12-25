@@ -128,7 +128,10 @@
         <input type="text" id="busRouteInput" placeholder="Route (e.g., Karuppukurichi → Aranthangi)" required />
         <input type="text" id="busTypeInput" placeholder="Type (e.g., TNSTC Town Bus)" required />
         <input type="text" id="busNoteInput" placeholder="Note (e.g., Daily)" value="Daily" />
-        <button type="submit" class="neon-btn">Add Karuppukurichi Bus Timing</button>
+        <div class="btn-row">
+          <button type="submit" id="busSubmitBtn" class="neon-btn">Add Karuppukurichi Bus Timing</button>
+          <button type="button" id="busCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
+        </div>
       </form>
 
       <div id="adminBusList" class="admin-list"></div>
@@ -141,7 +144,10 @@
         <input type="text" id="poovalurBusRouteInput" placeholder="Route (e.g., Poovalur → Aranthangi)" required />
         <input type="text" id="poovalurBusTypeInput" placeholder="Type (e.g., TNSTC Town Bus)" required />
         <input type="text" id="poovalurBusNoteInput" placeholder="Note (e.g., Daily)" value="Daily" />
-        <button type="submit" class="neon-btn">Add Poovalur Bus Timing</button>
+        <div class="btn-row">
+          <button type="submit" id="poovalurBusSubmitBtn" class="neon-btn">Add Poovalur Bus Timing</button>
+          <button type="button" id="poovalurBusCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
+        </div>
       </form>
 
       <div id="adminPoovalurBusList" class="admin-list"></div>
@@ -223,7 +229,10 @@
         <input type="text" id="eventDateInput" placeholder="Date & Time (e.g., 15 Jan 2027, 09:00 AM)" />
         <input type="text" id="eventPlaceInput" placeholder="Place (e.g., Village Temple Ground)" />
         <textarea id="eventDescInput" rows="2" placeholder="Event Description (Optional)"></textarea>
-        <button type="submit" class="neon-btn">Add Event</button>
+        <div class="btn-row">
+          <button type="submit" id="eventSubmitBtn" class="neon-btn">Add Event</button>
+          <button type="button" id="eventCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
+        </div>
       </form>
       <div id="adminEventList" class="admin-list"></div>
     </section>
@@ -236,7 +245,10 @@
         <input type="text" id="villageImgTitleInput" placeholder="Image Title (e.g., Village Temple)" required />
         <input type="text" id="villageImgUrlInput" placeholder="Image Path or URL (e.g., images/temple.jpg)" required />
         <input type="text" id="villageImgCaptionInput" placeholder="Short Caption (Optional)" />
-        <button type="submit" class="neon-btn">Add Village Image</button>
+        <div class="btn-row">
+          <button type="submit" id="villageImgSubmitBtn" class="neon-btn">Add Village Image</button>
+          <button type="button" id="villageImgCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
+        </div>
       </form>
       <div id="adminVillageImageList" class="admin-list"></div>
     </section>
@@ -249,7 +261,10 @@
         <input type="text" id="villageVidTitleInput" placeholder="Video Title (e.g., Village Festival Highlights)" required />
         <input type="text" id="villageVidUrlInput" placeholder="YouTube Link or Video Path" required />
         <input type="text" id="villageVidDescInput" placeholder="Short Description (Optional)" />
-        <button type="submit" class="neon-btn">Add Village Video</button>
+        <div class="btn-row">
+          <button type="submit" id="villageVidSubmitBtn" class="neon-btn">Add Village Video</button>
+          <button type="button" id="villageVidCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
+        </div>
       </form>
       <div id="adminVillageVideoList" class="admin-list"></div>
     </section>
@@ -260,7 +275,10 @@
       <form id="highlightAddForm" class="stack-form">
         <input type="text" id="highlightTitleInput" placeholder="Highlight Title" required />
         <textarea id="highlightDescInput" rows="2" placeholder="Highlight Description" required></textarea>
-        <button type="submit" class="neon-btn">Add Highlight</button>
+        <div class="btn-row">
+          <button type="submit" id="highlightSubmitBtn" class="neon-btn">Add Highlight</button>
+          <button type="button" id="highlightCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
+        </div>
       </form>
       <div id="adminHighlightList" class="admin-list"></div>
     </section>
@@ -311,7 +329,10 @@
       <form id="sosAddForm" class="stack-form">
         <input type="text" id="sosLabelInput" placeholder="Service Name (e.g., Ambulance)" required />
         <input type="text" id="sosNumberInput" placeholder="Phone Number (e.g., 108)" required />
-        <button type="submit" class="neon-btn">Add Helpline</button>
+        <div class="btn-row">
+          <button type="submit" id="sosSubmitBtn" class="neon-btn">Add Helpline</button>
+          <button type="button" id="sosCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
+        </div>
       </form>
       <div id="adminSosList" class="admin-list"></div>
     </section>
@@ -365,6 +386,50 @@
         </div>
       </form>
       <div id="adminVillageLinkList" class="admin-list"></div>
+    </section>
+
+    <!-- 15. Custom Labels / UI Text Overrides -->
+    <section class="glass-5 panel-card">
+      <h2>15. Dashboard Headings &amp; Labels (All Text)</h2>
+      <p class="sub-copy">Customize any main heading or subtitle on the public dashboard. Leave blank to keep default translated text. Custom text auto-translates into all 23 languages.</p>
+      <form id="uiTextForm" class="stack-form">
+        <label for="uiVillageTitle">Header Village Title</label>
+        <input type="text" id="uiVillageTitle" placeholder="Default: Karuppukurichi" />
+        <label for="uiVillageSub">Header Subtitle</label>
+        <input type="text" id="uiVillageSub" placeholder="Default: Poovalur Post • Avudaiyarkovil • Pudukkottai" />
+        <label for="uiHeroHeading">Home Welcome Heading</label>
+        <input type="text" id="uiHeroHeading" placeholder="Default: Welcome to Karuppukurichi" />
+        <label for="uiQuickAccessTitle">Quick Access Heading</label>
+        <input type="text" id="uiQuickAccessTitle" placeholder="Default: Quick Village Access" />
+        <label for="uiHighlightsTitle">Highlights Heading</label>
+        <input type="text" id="uiHighlightsTitle" placeholder="Default: Village Highlights" />
+        <label for="uiUsefulLinksTitle">Useful Links Heading</label>
+        <input type="text" id="uiUsefulLinksTitle" placeholder="Default: Useful Village Links" />
+        <label for="uiBusStandTitle">Karuppukurichi Bus Stand Title</label>
+        <input type="text" id="uiBusStandTitle" placeholder="Default: Karuppukurichi Bus Stand" />
+        <label for="uiPoovalurBusStandTitle">Poovalur Bus Stand Title</label>
+        <input type="text" id="uiPoovalurBusStandTitle" placeholder="Default: Poovalur Bus Stand" />
+        <label for="uiWaterTitle">Water Supply Heading</label>
+        <input type="text" id="uiWaterTitle" placeholder="Default: Water Supply Timings" />
+        <label for="uiFeedbackTitle">Feedback Section Title</label>
+        <input type="text" id="uiFeedbackTitle" placeholder="Default: Doubts & Village Feedback" />
+        <label for="uiFeedbackSub">Feedback Subtitle</label>
+        <input type="text" id="uiFeedbackSub" placeholder="Default: Send bus timing updates, water alerts, or questions directly." />
+        <label for="uiVillageImagesTitle">Village Images Title</label>
+        <input type="text" id="uiVillageImagesTitle" placeholder="Default: Village Images" />
+        <label for="uiVillageVideosTitle">Village Videos Title</label>
+        <input type="text" id="uiVillageVideosTitle" placeholder="Default: Village Videos" />
+        <label for="uiEventsTitle">Events Title</label>
+        <input type="text" id="uiEventsTitle" placeholder="Default: Events" />
+        <label for="uiNewsTitle">News &amp; Alerts Title</label>
+        <input type="text" id="uiNewsTitle" placeholder="Default: News & Alerts" />
+        <label for="uiServicesTitle">Shops &amp; Services Title</label>
+        <input type="text" id="uiServicesTitle" placeholder="Default: Shops & Services" />
+        <div class="btn-row">
+          <button type="submit" class="neon-btn">Save Headings &amp; Labels</button>
+          <button type="button" id="uiTextResetBtn" class="glass-btn">Reset to Defaults</button>
+        </div>
+      </form>
     </section>
   </main>
 
