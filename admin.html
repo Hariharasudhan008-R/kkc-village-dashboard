@@ -98,6 +98,26 @@
             <p id="capsLockHint" class="auth-caps-warning" hidden>⚠️ Caps Lock is ON</p>
           </div>
 
+          <div class="auth-field-block">
+            <label for="loginAuthCode">Google Authenticator Code <span class="auth-label-note">(6-digit 2FA)</span></label>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icon" aria-hidden="true">📲</span>
+              <input type="text" id="loginAuthCode" class="auth-totp-inline" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Enter 6-digit code (if 2FA enabled)" />
+            </div>
+          </div>
+
+          <div class="auth-field-block">
+            <label for="captchaAnswerInput">Security CAPTCHA <span class="auth-label-note">(Required)</span></label>
+            <div class="auth-captcha-row">
+              <canvas id="captchaCanvas" class="auth-captcha-canvas" width="168" height="44" aria-label="Security CAPTCHA challenge"></canvas>
+              <button type="button" id="captchaRefreshBtn" class="glass-btn auth-captcha-refresh" title="New CAPTCHA" aria-label="Refresh CAPTCHA">↻</button>
+            </div>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icon" aria-hidden="true">🧩</span>
+              <input type="text" id="captchaAnswerInput" autocomplete="off" spellcheck="false" placeholder="Type the characters shown above" required />
+            </div>
+          </div>
+
           <button type="submit" id="loginSubmitBtn" class="neon-btn auth-submit-btn">Unlock Admin Studio →</button>
           <p id="loginLockoutHint" class="auth-lockout-hint" hidden></p>
         </form>
@@ -1107,6 +1127,7 @@
   <script src="js/style-studio.js"></script>
   <script src="js/video-style.js"></script>
   <script src="js/glass-select.js"></script>
+  <script src="js/interactive-glow.js"></script>
   <script src="js/media-lightbox.js"></script>
 </body>
 </html>

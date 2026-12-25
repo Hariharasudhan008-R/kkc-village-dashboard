@@ -594,10 +594,80 @@
     return false;
   }
 
+  // Offline Canvas Security CAPTCHA Generator
+  let currentCaptchaCode = "";
+  function generateCaptcha() {
+    const canvas = document.getElementById("captchaCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "";
+    for (let i = 0; i < 5; i++) {
+      code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    currentCaptchaCode = code;
+
+    const w = canvas.width;
+    const h = canvas.height;
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, "#0b1428");
+    bg.addColorStop(1, "#182447");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle noise lines
+    for (let i = 0; i < 5; i++) {
+      ctx.strokeStyle = i % 2 === 0 ? "rgba(34,243,232,0.28)" : "rgba(168,85,247,0.28)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(Math.random() * w * 0.3, Math.random() * h);
+      ctx.bezierCurveTo(w * 0.35, Math.random() * h, w * 0.65, Math.random() * h, w, Math.random() * h);
+      ctx.stroke();
+    }
+    // Noise dots
+    for (let i = 0; i < 26; i++) {
+      ctx.fillStyle = "rgba(226,232,240,0.28)";
+      ctx.beginPath();
+      ctx.arc(Math.random() * w, Math.random() * h, 1 + Math.random(), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Crisp rotated characters
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+    const colors = ["#e0f2fe", "#a5f3fc", "#f0abfc", "#fde68a", "#bbf7d0"];
+    for (let i = 0; i < code.length; i++) {
+      ctx.save();
+      const x = 22 + i * 31;
+      const y = h / 2 + (Math.random() - 0.5) * 8;
+      ctx.translate(x, y);
+      ctx.rotate((Math.random() - 0.5) * 0.42);
+      ctx.font = "800 22px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.fillText(code[i], 0, 0);
+      ctx.restore();
+    }
+  }
+
   (function initLoginUxControls() {
+    const emailInput = document.getElementById("loginEmail");
     const pwdInput = document.getElementById("loginPassword");
+    const authCodeInput = document.getElementById("loginAuthCode");
+    const captchaInput = document.getElementById("captchaAnswerInput");
+    const captchaRefreshBtn = document.getElementById("captchaRefreshBtn");
+    const loginForm = document.getElementById("adminLoginForm");
     const toggleBtn = document.getElementById("toggleLoginPasswordBtn");
     const capsHint = document.getElementById("capsLockHint");
+
+    generateCaptcha();
+    if (captchaRefreshBtn) {
+      captchaRefreshBtn.addEventListener("click", () => {
+        generateCaptcha();
+        if (captchaInput) {
+          captchaInput.value = "";
+          captchaInput.focus();
+        }
+      });
+    }
 
     if (pwdInput && toggleBtn) {
       toggleBtn.addEventListener("click", () => {
@@ -620,6 +690,23 @@
       pwdInput.addEventListener("keyup", checkCaps);
       pwdInput.addEventListener("blur", () => { capsHint.hidden = true; });
     }
+
+    // Smooth Enter-key progression across login inputs (submits automatically when ready!)
+    const orderedInputs = [emailInput, pwdInput, authCodeInput, captchaInput].filter(Boolean);
+    orderedInputs.forEach((inp) => {
+      inp.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        if (!emailInput?.value.trim()) { emailInput?.focus(); return; }
+        if (!pwdInput?.value) { pwdInput?.focus(); return; }
+        if (!captchaInput?.value.trim()) { captchaInput?.focus(); return; }
+        if (loginForm) {
+          if (typeof loginForm.requestSubmit === "function") loginForm.requestSubmit();
+          else loginForm.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+        }
+      });
+    });
+
     syncLoginCooldownUI();
   })();
 
@@ -633,8 +720,29 @@
       return;
     }
 
+    const captchaInput = document.getElementById("captchaAnswerInput");
+    const captchaVal = (captchaInput?.value || "").trim().toUpperCase();
+    if (!currentCaptchaCode || captchaVal !== currentCaptchaCode) {
+      const prev = readLoginFailState();
+      const nextCount = prev.count + 1;
+      writeLoginFailState({
+        count: nextCount,
+        lockUntil: nextCount >= MAX_LOGIN_FAILS ? Date.now() + LOGIN_COOLDOWN_MS : 0
+      });
+      authStatus.textContent = "CAPTCHA mismatch. Please solve the new CAPTCHA and press Enter.";
+      generateCaptcha();
+      if (captchaInput) {
+        captchaInput.value = "";
+        captchaInput.focus();
+      }
+      syncLoginCooldownUI();
+      return;
+    }
+
     const email = document.getElementById("loginEmail").value.trim().toLowerCase();
     const pwdInput = document.getElementById("loginPassword");
+    const authCodeInput = document.getElementById("loginAuthCode");
+    const inlineCode = (authCodeInput?.value || "").replace(/\D/g, "");
     const pwd = pwdInput.value;
     const loginBtn = document.getElementById("loginSubmitBtn");
     if (loginBtn) loginBtn.disabled = true;
@@ -649,9 +757,50 @@
           count: nextCount,
           lockUntil: nextCount >= MAX_LOGIN_FAILS ? Date.now() + LOGIN_COOLDOWN_MS : 0
         });
+        generateCaptcha();
+        if (captchaInput) captchaInput.value = "";
         authStatus.textContent = "This Supabase account is not authorized to manage the site.";
         return;
       }
+
+      // Check if Google Authenticator (TOTP MFA) is enabled on this Supabase account
+      let verifiedFactors = [];
+      try {
+        const factors = await window.VillageContent.listTotpFactors(session);
+        verifiedFactors = factors.filter((f) => f.status === "verified");
+      } catch {}
+
+      let finalSession = session;
+      if (verifiedFactors.length > 0) {
+        if (inlineCode.length === 6) {
+          try {
+            finalSession = await window.VillageContent.verifyTotpFactor(session, verifiedFactors[0].id, inlineCode);
+          } catch (mfaErr) {
+            await window.VillageContent.signOut().catch(() => {});
+            const prev = readLoginFailState();
+            const nextCount = prev.count + 1;
+            writeLoginFailState({
+              count: nextCount,
+              lockUntil: nextCount >= MAX_LOGIN_FAILS ? Date.now() + LOGIN_COOLDOWN_MS : 0
+            });
+            generateCaptcha();
+            if (captchaInput) captchaInput.value = "";
+            if (authCodeInput) { authCodeInput.value = ""; authCodeInput.focus(); }
+            authStatus.textContent = `Invalid Authenticator code: ${mfaErr.message}`;
+            return;
+          }
+        } else {
+          pendingMfaSession = session;
+          pendingMfaFactorId = verifiedFactors[0].id;
+          document.getElementById("loginView").hidden = true;
+          const mfaView = document.getElementById("mfaVerifyView");
+          if (mfaView) mfaView.hidden = false;
+          authStatus.textContent = "Enter your 6-digit Google Authenticator code to finish unlocking.";
+          document.getElementById("mfaCodeInput")?.focus();
+          return;
+        }
+      }
+
       clearLoginFailState();
       // Ask Chrome / Google Password Manager to save credentials on this device
       try {
@@ -668,28 +817,11 @@
         toggleBtn.setAttribute("aria-pressed", "false");
       }
 
-      // Check if Google Authenticator (TOTP MFA) is enabled on this Supabase account
-      let verifiedFactors = [];
-      try {
-        const factors = await window.VillageContent.listTotpFactors(session);
-        verifiedFactors = factors.filter((f) => f.status === "verified");
-      } catch {}
-
-      if (verifiedFactors.length > 0) {
-        pendingMfaSession = session;
-        pendingMfaFactorId = verifiedFactors[0].id;
-        document.getElementById("loginView").hidden = true;
-        const mfaView = document.getElementById("mfaVerifyView");
-        if (mfaView) mfaView.hidden = false;
-        authStatus.textContent = "";
-        document.getElementById("mfaCodeInput")?.focus();
-        return;
-      }
-
-      adminSession = session;
+      adminSession = finalSession;
       authStatus.textContent = "";
       e.target.reset();
-      await loadRemoteContent(session);
+      generateCaptcha();
+      await loadRemoteContent(finalSession);
       unlockAdminWorkspace();
       syncMfaSettingsUI();
     } catch (error) {
@@ -699,6 +831,8 @@
         count: nextCount,
         lockUntil: nextCount >= MAX_LOGIN_FAILS ? Date.now() + LOGIN_COOLDOWN_MS : 0
       });
+      generateCaptcha();
+      if (captchaInput) captchaInput.value = "";
       authStatus.textContent = `Sign-in failed: ${error.message}`;
       if (pwdInput) pwdInput.value = "";
     } finally {
