@@ -330,6 +330,7 @@ for (const reqId of [
   'dashboardControlsSection',
   'ctrlFestivalMode',
   'ctrlDefaultTheme',
+  'ctrlFestivalEffectStyle',
   'ctrlResetBtn',
   'adminThemeModeSelect',
   'adminNavLiquidPill',
@@ -352,6 +353,10 @@ for (const reqId of [
 ]) {
   assert.ok(adminHtml.includes(`id="${reqId}"`), `admin.html missing ${reqId}`);
 }
+
+assert.ok(adminHtml.includes('value="diwali"'), 'admin.html missing Diwali festival option');
+assert.ok(adminHtml.includes('value="holi"'), 'admin.html missing Holi festival option');
+assert.ok(adminHtml.includes('value="effect-3"'), 'admin.html missing 3rd festival effect option');
 
 const adminJs = fs.readFileSync('js/admin.js', 'utf8');
 assert.ok(adminJs.includes('IDLE_TIMEOUT_MS = 15 * 60 * 1000'), 'js/admin.js must enforce 15-minute auto-lock');

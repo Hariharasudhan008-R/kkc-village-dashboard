@@ -995,6 +995,7 @@
 
   const DEFAULT_CONTROLS = {
     festivalMode: "auto",
+    festivalEffectStyle: "effect-1",
     festivalTitle: "",
     festivalMessage: "",
     enableParticles: true,
@@ -1051,6 +1052,7 @@
     const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
     const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = v !== false; };
     setVal("ctrlFestivalMode", ctrl.festivalMode || "auto");
+    setVal("ctrlFestivalEffectStyle", ctrl.festivalEffectStyle || "effect-1");
     setVal("ctrlDefaultTheme", ctrl.defaultTheme || "default");
     setVal("ctrlFestivalTitle", ctrl.festivalTitle || "");
     setVal("ctrlFestivalMessage", ctrl.festivalMessage || "");
@@ -2499,6 +2501,7 @@
     const accentColor = rawAccent.toLowerCase() === "#22f3e8" ? "" : rawAccent;
     data.controls = {
       festivalMode: document.getElementById("ctrlFestivalMode").value || "auto",
+      festivalEffectStyle: document.getElementById("ctrlFestivalEffectStyle").value || "effect-1",
       festivalTitle: cleanText(document.getElementById("ctrlFestivalTitle").value),
       festivalMessage: cleanText(document.getElementById("ctrlFestivalMessage").value),
       enableParticles: document.getElementById("ctrlEnableParticles").checked,
