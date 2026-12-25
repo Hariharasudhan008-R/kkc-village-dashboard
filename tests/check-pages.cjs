@@ -302,6 +302,7 @@ const indexHtml = fs.readFileSync('index.html', 'utf8');
 assert.ok(indexHtml.includes('id="brandLogoImg"'), 'index.html missing brandLogoImg');
 assert.ok(indexHtml.includes('id="layoutModeSelect"'), 'index.html missing layoutModeSelect');
 assert.ok(indexHtml.includes('id="openStyleStudioBtn"'), 'index.html missing openStyleStudioBtn');
+assert.ok(indexHtml.includes('id="openAnimationStudioBtn"'), 'index.html missing openAnimationStudioBtn');
 assert.ok(indexHtml.includes('id="voiceNotesPanel"'), 'index.html missing voiceNotesPanel');
 assert.ok(indexHtml.includes('id="siteFooter"'), 'index.html missing siteFooter');
 assert.ok(indexHtml.includes("media-src 'self' https: data: blob:;"), 'index.html missing data/blob media-src CSP');
@@ -343,6 +344,7 @@ for (const reqId of [
   'ctrlAnimeEffect',
   'ctrlShowStyleButton',
   'adminOpenStyleStudioBtn',
+  'adminOpenAnimationStudioBtn',
   'voiceNotesSection',
   'voiceRecordBtn',
   'voiceFileInput',

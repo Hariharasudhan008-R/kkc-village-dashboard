@@ -177,6 +177,7 @@
     const themeSelEl = document.getElementById("themeModeSelect");
     const layoutSelEl = document.getElementById("layoutModeSelect");
     const styleBtnEl = document.getElementById("openStyleStudioBtn");
+    const animBtnEl = document.getElementById("openAnimationStudioBtn");
     const maintEl = document.getElementById("maintenanceBanner");
     const footerEl = document.getElementById("siteFooter");
     const clockEl = document.getElementById("liveIstClock");
@@ -189,6 +190,7 @@
     if (themeSelEl) themeSelEl.hidden = ctrl.showThemePicker === false;
     if (layoutSelEl) layoutSelEl.hidden = ctrl.showLayoutPicker === false;
     if (styleBtnEl) styleBtnEl.hidden = ctrl.showStyleButton === false;
+    if (animBtnEl) animBtnEl.hidden = ctrl.showStyleButton === false;
     if (clockEl) clockEl.hidden = ctrl.showLiveClock === false;
     if (shareEl) shareEl.hidden = ctrl.showShareButton === false;
     if (quickGridEl) quickGridEl.hidden = ctrl.showQuickAccess === false;

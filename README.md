@@ -1,10 +1,10 @@
 # Karuppukurichi Village Dashboard
 
-A fast, mobile-first digital community portal for **Karuppukurichi** village (Poovalur Post, Avudaiyarkovil Taluk, Pudukkottai District, Tamil Nadu). Visitors can access daily village information without logging in, while authorized admins can manage all content live through a Supabase-authenticated Admin Panel.
+A fast, mobile-first digital community portal for **Karuppukurichi** village (Poovalur Post, Avudaiyarkovil Taluk, Pudukkottai District, Tamil Nadu). Visitors can access daily village information without logging in, while authorized admins manage every word, photo, video, voice note, effect, and setting live through a Supabase-authenticated **Admin Studio**.
 
 - **Live Website:** [kkc-village-dashboard-loard.vercel.app](https://kkc-village-dashboard-loard.vercel.app)
 - **Direct Feedback Form:** [kkc-village-dashboard-loard.vercel.app/#feedback](https://kkc-village-dashboard-loard.vercel.app/#feedback)
-- **Admin Panel:** [kkc-village-dashboard-loard.vercel.app/admin.html](https://kkc-village-dashboard-loard.vercel.app/admin.html)
+- **Admin Studio:** [kkc-village-dashboard-loard.vercel.app/admin.html](https://kkc-village-dashboard-loard.vercel.app/admin.html)
 - **GitHub Repository:** [Hariharasudhan008-R/kkc-village-dashboard](https://github.com/Hariharasudhan008-R/kkc-village-dashboard)
 
 ---
@@ -12,76 +12,81 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
 ## Key Features
 
 ### Public Dashboard (`index.html`)
-- **Live Bus Timings:** Daily bus schedules for both **Karuppukurichi Bus Stand** and **Poovalur Bus Stand** with direct Google Maps links.
-- **Water Supply, Location & Post Office:** Water supply slots, village address map link, and Poovalur Post Office hours/location.
-- **Emergency SOS Helplines:** One-tap `tel:` links for emergency numbers (`112`, `108`, `100`, `101`).
-- **23 Indian Languages:** Instant client-side language switcher supporting English, Tamil, Hindi, Telugu, Malayalam, Kannada, and 17 more Indian languages.
-- **10 User-Selectable Color Themes:** Initialized to **Default Theme** for every visitor, with optional customization for Dark, Light, Neon, Liquid Glass, Emerald Village, Royal Sunset, Heritage Gold, Deep Ocean, and Cosmic Rose.
-- **Automatic Seasonal & Festival Effects (IST):**
-  - **Dec 1 – Dec 24:** Winter Snowfall & Frost Aura
-  - **Dec 25 – Dec 27:** Happy Christmas (Santa Sleigh & Reindeer night sky + Snowfall + Lights)
-  - **Dec 28 – Jan 3:** Happy New Year (Firework rockets + Confetti)
-  - **Jan 4 – Jan 15:** Happy Pongal (Golden marigold petals + Thoranam)
-  - **Jan 16:** Happy Mattu Pongal (Floral petals + Sparkles)
-  - **Jan 17:** Happy Uzhavar Dina Nalvazhthukkal (Green-gold harvest glow)
-  - **Jan 19 – Jan 27:** Happy Republic Day (Tricolor ribbons + Lights)
-- **Media Gallery & Lightbox Zoom:** Village images, YouTube/local videos, events, news & alerts, shops & services, and useful village links with pinch/wheel zoom lightbox viewing.
-- **Home Quick Features:** Quick Village Access shortcuts, Top Quick Notice banner, Village Contact Phone button, Live IST Clock, and WhatsApp / native Share button.
-- **Direct Feedback & 1–5 Star Rating:** Visitors can send doubts/feedback and an optional 1–5 star app rating directly to the admin email without opening an email app.
-- **Content Copy Protection:** Disables copy, cut, paste, drag, right-click, and text selection on the public dashboard.
+- **Live Bus Timings:** Daily bus schedules for both **Karuppukurichi Bus Stand** and **Poovalur Bus Stand** with Google Maps links.
+- **Water Supply, Location & Post Office:** Water supply timings, village address map link, and Poovalur Post Office hours/location.
+- **Emergency SOS Helplines:** One-tap `tel:` links (`112`, `108`, `100`, `101`, editable in Admin Studio).
+- **Admin-Only Voice Notes (Listen Only):** Villagers can play official audio announcements right on the Home page and the dedicated **Voice Notes** tab.
+- **Full 23-Language Auto-Translation:** Built-in i18n dictionary + live serverless **`/api/translate`** engine with `localStorage` caching (`kk_tr_cache_v2_`), village shorthand expansion (`KKC`, `AVK`, `ATG`, `MMK`, `GOV`, `TNSTC`, `SETC`, `SFT`, `AM/PM`), proper-noun corrections (`Poovalur`, `Pudukkottai`), and translation of dynamic content, placeholders, theme options, festival banner, browser title, and live IST clock.
+- **10 Color Themes & Horizontal / Vertical Layouts:**
+  - Themes: Aurora Default, Dark, Light, Neon, Liquid Glass, Emerald Village, Royal Sunset, Heritage Gold, Deep Ocean, Cosmic Rose.
+  - Layouts: Switch manually between **Horizontal** (top nav bar) and **Vertical** (sticky left sidebar) — **both** featuring the smooth 60fps **draggable liquid glass pill** (`translate3d` + `scaleX`/`scaleY` + click ripple).
+- **🎨 Style Studio & ✨ Animation Studio (13 Styles • 10 Animations • 4 Anime FX):**
+  - **13 Card Visual Styles:** Liquid Glass, **Lumina Glass** (custom color glow + quick swatches), Elevated Solid, Minimal Neon Outline, Soft Pill Depth, Cyber Hologram Grid, Frosted Aurora, Liquid Mirror Chrome, Neo-Brutalist Bold, **Jujutsu Kaisen (Cursed Energy)**, **Naruto (Chakra & Rasengan)**, **Death Note (Shinigami Noir)**, and **Classroom of the Elite (Cold Elite Glass)**.
+  - **10 Animation Presets:** Smooth 60fps, Snappy Fast, Elastic Bounce, Cyber Pulse / Glitch, Cinematic Slow Glide, **JJK Domain Expansion**, **Naruto Chakra Surge**, **Death Note Ink Reveal**, **COTE Tactical Slide**, and Minimal / No Motion.
+  - **4 Signature Anime Aura Particle Effects:** Jujutsu Kaisen (Domain rings + cursed energy sparks), Naruto (Rasengan vortex + Nine-Tails embers), Death Note (crimson & dark feathers), Classroom of the Elite (cold silver dust & tactical glint).
+- **Automatic Seasonal & Festival Effects (IST):** Winter Snowfall (Dec 1–24), Happy Christmas with Santa Sleigh (Dec 25–27), Happy New Year Fireworks (Dec 28–Jan 3), Happy Pongal (Jan 4–15), Happy Mattu Pongal (Jan 16), Happy Uzhavar Day (Jan 17), Happy Republic Day (Jan 19–27).
+- **Media Gallery & Lightbox Zoom:** Village images, YouTube/local videos, events, news & alerts, shops & services, and useful village links with pinch/wheel zoom lightbox.
+- **Direct Feedback & 1–5 Star Rating:** Sends visitor feedback and app rating straight to the admin email via Web3Forms (no email app redirect).
+- **Security & Copy Protection:** HTTP security headers (`vercel.json`), strict CSP, and toggleable public copy/cut/paste/drag/right-click protection.
 
-### Admin Panel (`admin.html`)
-- **Single-Admin Authentication:** Powered by Supabase Auth + `site_admin_emails` allowlist + Row-Level Security (RLS) + concurrency-safe `update_site_content` RPC + `site_content_audit` history.
-- **14 Editable Sections:** General details & photo paths, top quick notice & contact phone, Karuppukurichi & Poovalur bus timings, water supply, feedback email & external feedback links, events, images, videos, highlights, location & post office, SOS helplines, news & alerts, shops & services, and useful village links.
-- **Live Sync & Backups:** Real-time cross-tab refresh (`BroadcastChannel`), 30-second public dashboard auto-refresh, JSON backup download, and automated GitHub snapshot sync (`data/published-content.json` and `data/village-data.js`).
+### Admin Studio (`admin.html`)
+- **Balanced Bento Studio UI/UX:** Live KPI strip (counts for buses, photos, videos, voice notes, events, news, services, links, feedback), sticky category filter tabs with **draggable liquid glass pill** (Horizontal & Vertical), 10 admin themes, Style & Animation Studios, and auto-expanding content-aware input boxes (`textarea.auto-grow`).
+- **Single-Admin Auth & 15-Minute Auto-Lock:** Supabase Auth + `site_admin_emails` allowlist + RLS + concurrency-safe `update_site_content` RPC + audit log + **wall-clock 15-minute inactivity auto-lock** with live countdown pill (`🔒 Auto-lock: 15:00`).
+- **Direct Photo, Video, Logo & Audio Uploads:**
+  - Upload/Replace/Reset **Website Logo**, Road Board, Karuppukurichi & Poovalur Bus Stand photos, Village Address, and **Post Office** photo, plus 1-click **Exchange / Swap Any Two Photos**.
+  - **Village Images Gallery** & **Village Videos Gallery** cards with direct Upload, Replace, Edit, and Delete.
+  - **Admin-Only Voice Notes Manager:** Live microphone recording (`MediaRecorder` with timer & preview — `microphone=(self)` restricted strictly to `/admin.html`) or audio file upload (`MP3/WAV/M4A/OGG/WebM/AAC`), with Replace, Edit, and Delete.
+- **Full Edit Support Across All 17 Sections:** Edit + Cancel Edit on Bus Timings, Events, Images, Videos, Voice Notes, Highlights, SOS Helplines, News & Alerts, Shops & Services, Useful Links, and Location/Post Office.
+- **Section 15 — Edit Every Dashboard Word (86 Labels):** Searchable editor for every heading, pill (`Main Road Bus Stop`), photo tag, button (`Open Bus Stand in Maps`), Bus Stand card text, table column, placeholder, and Coming Soon note.
+- **Section 16 — Effects, Theme, Layout & Feature Controls:** Control seasonal festival mode/title/message, particles, default theme, default language, Horizontal/Vertical layout, 13 card styles, 10 animations, 4 anime auras, custom Lumina color, density, corner radius, text size, maintenance banner, footer text, background orbs/grid toggles, copy protection, and Show/Hide toggles for every navigation tab.
+- **Live Sync & GitHub Automation:** Real-time cross-tab refresh (`BroadcastChannel`), 30-second public dashboard auto-refresh, JSON backup download, and automated GitHub snapshot sync (`data/published-content.json` & `data/village-data.js`).
 
 ---
 
 ## Tech Stack
 
-- **Frontend:** HTML5, CSS3 (5-layer Glassmorphism, Responsive Desktop & Mobile UI), Vanilla JavaScript (ES6+)
-- **Backend & Hosting:** Vercel Static Hosting + Vercel Serverless Functions (`api/config.js`, `api/feedback.js`, `api/sync-github.js`)
-- **Database & Auth:** Supabase (PostgreSQL, Auth, RLS, RPC)
+- **Frontend:** HTML5, CSS3 (5-layer Liquid Glass, Responsive Bento Grid, GPU-only 60fps animations), Vanilla JavaScript (ES6+)
+- **Backend & Hosting:** Vercel Static Hosting + Vercel Serverless Functions (`api/config.js`, `api/feedback.js`, `api/sync-github.js`, `api/translate.js`)
+- **Database, Auth & Storage:** Supabase (PostgreSQL, Auth, RLS, RPC, Storage migration `village-media`)
 - **Email Delivery:** Web3Forms API
-- **CI/CD & Automation:** GitHub Actions (`validate.yml`, `sync-content.yml`), Node.js (`tests/check-pages.cjs`)
+- **CI/CD & Testing:** GitHub Actions (`validate.yml`, `sync-content.yml`), Node.js (`tests/check-pages.cjs`)
 
 ---
 
 ## How to Download & Run Locally
 
-### Option 1: Download ZIP
-1. Open [github.com/Hariharasudhan008-R/kkc-village-dashboard](https://github.com/Hariharasudhan008-R/kkc-village-dashboard).
-2. Click **Code** → **Download ZIP** and extract the folder.
-
-### Option 2: Clone with Git
+### Option 1: Clone with Git
 ```bash
 git clone https://github.com/Hariharasudhan008-R/kkc-village-dashboard.git
 cd kkc-village-dashboard
 ```
 
+### Option 2: Download ZIP
+Open [github.com/Hariharasudhan008-R/kkc-village-dashboard](https://github.com/Hariharasudhan008-R/kkc-village-dashboard) → **Code** → **Download ZIP**.
+
 ### Run Locally
-1. Copy `.env.example` to `.env.local` (do not commit `.env.local`) and fill in your environment variables:
+1. Copy `.env.example` to `.env.local` (never commit `.env.local`) and fill in:
    - `SUPABASE_URL`
    - `SUPABASE_PUBLISHABLE_KEY`
-   - `WEB3FORMS_ACCESS_KEY` (for direct feedback email delivery)
-   - `GITHUB_TOKEN` (optional, for instant GitHub commit from `/api/sync-github`)
-2. Start the local dev server with Vercel Functions enabled:
+   - `WEB3FORMS_ACCESS_KEY`
+   - `GITHUB_TOKEN` *(optional, for instant GitHub commit from `/api/sync-github`)*
+2. Start local dev server with serverless functions:
    ```bash
    vercel dev
    ```
-   *(A plain static server like `python -m http.server` renders the UI with `data/published-content.json` fallback, but `/api/*` serverless routes require `vercel dev`.)*
+
+### Optional Supabase Storage Migration (for large videos/audio > 3.5 MB)
+Run [`supabase/migrations/20261225100000_village_media_bucket.sql`](supabase/migrations/20261225100000_village_media_bucket.sql) once in the Supabase SQL Editor to enable the 50 MB `village-media` bucket (photos, videos, and voice notes). Smaller uploads work automatically out of the box.
 
 ---
 
 ## How to Check & Test
 
-Run the automated syntax, DOM ID integrity, API handler, and festival schedule tests:
-
 ```powershell
 node tests/check-pages.cjs
 ```
 
-GitHub Actions automatically runs this check on every push to `main` and pull request via `.github/workflows/validate.yml`.
+Validates JavaScript syntax, HTML element ID references, `vercel.json` security headers & `/admin.html` mic policy, API handlers (`config`, `sync-github`, `feedback`, `translate`), and the IST seasonal festival schedule.
 
 ---
 
@@ -89,36 +94,40 @@ GitHub Actions automatically runs this check on every push to `main` and pull re
 
 ```text
 ├── index.html                        # Public village dashboard
-├── admin.html                        # Supabase-authenticated Admin Panel
-├── vercel.json                       # Vercel build & output settings
+├── admin.html                        # Supabase-authenticated Admin Studio
+├── vercel.json                       # Security headers, mic policy & build config
 ├── .env.example                      # Environment variable template
 ├── api/
-│   ├── config.js                     # Public runtime config (Supabase + Web3Forms key)
+│   ├── config.js                     # Public runtime config (Supabase + Web3Forms)
 │   ├── feedback.js                   # Server-side feedback email relay
-│   └── sync-github.js                # Admin-authenticated GitHub snapshot sync
+│   ├── sync-github.js                # Admin-authenticated GitHub snapshot sync
+│   └── translate.js                  # 23-language auto-translation API
 ├── css/
-│   └── style.css                     # Responsive glassmorphism, 10 themes, festival styles
+│   └── style.css                     # Aurora Liquid Glass, 10 themes, 13 styles, animations
 ├── data/
 │   ├── village-data.js               # Bundled village data fallback
 │   └── published-content.json        # Synced Supabase content snapshot
 ├── js/
-│   ├── app.js                        # Public dashboard logic, themes, feedback, live sync
-│   ├── admin.js                      # Admin panel forms, Supabase save & GitHub sync
-│   ├── content-api.js                # Supabase Auth, REST & RPC client wrapper
-│   ├── festival-effects.js           # Automatic IST seasonal & festival canvas effects
+│   ├── app.js                        # Public dashboard logic, voice playback, sync
+│   ├── admin.js                      # Admin Studio, media uploads, voice recorder, controls
+│   ├── auto-translate.js             # Dynamic DOM, placeholder, option & title translator
+│   ├── content-api.js                # Supabase Auth, REST, RPC & Storage client
+│   ├── festival-effects.js           # Automatic & Admin-controlled seasonal effects
 │   ├── i18n.js                       # 23 Indian languages dictionary & switcher
-│   └── media-lightbox.js             # Global image & video zoom lightbox
+│   ├── media-lightbox.js             # Global image & video zoom lightbox
+│   └── style-studio.js               # Style Studio, Animation Studio & Anime aura engine
 ├── scripts/
 │   └── sync-published-content.cjs    # Sync script for GitHub Actions
-├── supabase/migrations/              # Database schema, seed, allowlist & RLS policies
+├── supabase/migrations/              # Schema, seed, allowlist, RLS & media bucket SQL
 └── tests/
-    └── check-pages.cjs               # Automated page, API, and schedule tests
+    └── check-pages.cjs               # Automated syntax, DOM, API & security test suite
 ```
 
 ---
 
-## Security & Environment Notes
+## Security Notes
 
-- Only `SUPABASE_PUBLISHABLE_KEY` and `WEB3FORMS_ACCESS_KEY` (public client keys) are returned by `/api/config`.
-- **Never** commit a Supabase `service_role` key, database password, or `GITHUB_TOKEN` to client-side code or Git.
-- Allowlisted admin emails (`sudhanhari4500@gmail.com`, `karuppukurichyivillage@gmail.com`) are enforced in PostgreSQL via `public.site_admin_emails` and `public.is_site_admin()`.
+- Only public client keys (`SUPABASE_PUBLISHABLE_KEY`, `WEB3FORMS_ACCESS_KEY`) are served by `/api/config`.
+- Never commit Supabase `service_role` keys, database passwords, or `GITHUB_TOKEN`.
+- Allowlisted admins are enforced in PostgreSQL via `public.site_admin_emails` and `public.is_site_admin()`.
+- `Permissions-Policy` restricts `microphone=(self)` strictly to `/admin.html` while keeping `microphone=()` blocked on the public dashboard.
