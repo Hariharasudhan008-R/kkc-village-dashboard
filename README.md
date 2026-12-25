@@ -1,7 +1,8 @@
-# Karuppukurichi Village Dashboard
+# Karuppukurichi Village Dashboard `v2.5.0`
 
 A fast, mobile-first digital community portal for **Karuppukurichi** village (Poovalur Post, Avudaiyarkovil Taluk, Pudukkottai District, Tamil Nadu). Visitors can access daily village information without logging in, while authorized admins manage every word, photo, video, voice note, effect, and setting live through a Supabase-authenticated **Admin Studio**.
 
+- **Version:** `v2.5.0` (December 2026)
 - **Live Website:** [kkc-village-dashboard-loard.vercel.app](https://kkc-village-dashboard-loard.vercel.app)
 - **Direct Feedback Form:** [kkc-village-dashboard-loard.vercel.app/#feedback](https://kkc-village-dashboard-loard.vercel.app/#feedback)
 - **Admin Studio:** [kkc-village-dashboard-loard.vercel.app/admin.html](https://kkc-village-dashboard-loard.vercel.app/admin.html)
@@ -17,20 +18,20 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
 - **Emergency SOS Helplines:** One-tap `tel:` links (`112`, `108`, `100`, `101`, editable in Admin Studio).
 - **Admin-Only Voice Notes (Listen Only):** Villagers can play official audio announcements right on the Home page and the dedicated **Voice Notes** tab.
 - **Full 23-Language Auto-Translation:** Built-in i18n dictionary + live serverless **`/api/translate`** engine with `localStorage` caching (`kk_tr_cache_v2_`), village shorthand expansion (`KKC`, `AVK`, `ATG`, `MMK`, `GOV`, `TNSTC`, `SETC`, `SFT`, `AM/PM`), proper-noun corrections (`Poovalur`, `Pudukkottai`), and translation of dynamic content, placeholders, theme options, festival banner, browser title, and live IST clock.
-- **10 Color Themes & Horizontal / Vertical Layouts:**
-  - Themes: Aurora Default, Dark, Light, Neon, Liquid Glass, Emerald Village, Royal Sunset, Heritage Gold, Deep Ocean, Cosmic Rose.
+- **14 Color Themes & Horizontal / Vertical Layouts:**
+  - Themes: Aurora Default, **Classic (Normal Clean)**, Dark, Light, Neon, Liquid Glass, Emerald Village, Royal Sunset, Heritage Gold, Deep Ocean, Cosmic Rose, **Solo Leveling (Shadow Monarch)**, **Sukuna (Malevolent Shrine)**, and **Gojo (Unlimited Void)**.
   - Layouts: Switch manually between **Horizontal** (top nav bar) and **Vertical** (sticky left sidebar) — **both** featuring the smooth 60fps **draggable liquid glass pill** (`translate3d` + `scaleX`/`scaleY` + click ripple).
-- **🎨 Style Studio & ✨ Animation Studio (13 Styles • 10 Animations • 4 Anime FX):**
-  - **13 Card Visual Styles:** Liquid Glass, **Lumina Glass** (custom color glow + quick swatches), Elevated Solid, Minimal Neon Outline, Soft Pill Depth, Cyber Hologram Grid, Frosted Aurora, Liquid Mirror Chrome, Neo-Brutalist Bold, **Jujutsu Kaisen (Cursed Energy)**, **Naruto (Chakra & Rasengan)**, **Death Note (Shinigami Noir)**, and **Classroom of the Elite (Cold Elite Glass)**.
-  - **10 Animation Presets:** Smooth 60fps, Snappy Fast, Elastic Bounce, Cyber Pulse / Glitch, Cinematic Slow Glide, **JJK Domain Expansion**, **Naruto Chakra Surge**, **Death Note Ink Reveal**, **COTE Tactical Slide**, and Minimal / No Motion.
-  - **4 Signature Anime Aura Particle Effects:** Jujutsu Kaisen (Domain rings + cursed energy sparks), Naruto (Rasengan vortex + Nine-Tails embers), Death Note (crimson & dark feathers), Classroom of the Elite (cold silver dust & tactical glint).
+- **🎨 Style Studio & ✨ Animation Studio (17 Styles • 14 Animations • 7 Anime FX):**
+  - **17 Card Visual Styles:** Liquid Glass, **Classic (Normal Clean Card)**, **Lumina Glass** (custom color glow + quick swatches), Elevated Solid, Minimal Neon Outline, Soft Pill Depth, Cyber Hologram Grid, Frosted Aurora, Liquid Mirror Chrome, Neo-Brutalist Bold, **Jujutsu Kaisen (Cursed Energy)**, **Naruto (Chakra & Rasengan)**, **Death Note (Shinigami Noir)**, **Classroom of the Elite (Cold Elite Glass)**, **Solo Leveling (Shadow Monarch)**, **Sukuna (Malevolent Shrine)**, and **Gojo (Unlimited Void)**.
+  - **14 Animation Presets:** Smooth 60fps, **Classic (Normal Clean)**, Snappy Fast, Elastic Bounce, Cyber Pulse / Glitch, Cinematic Slow Glide, **JJK Domain Expansion**, **Naruto Chakra Surge**, **Death Note Ink Reveal**, **COTE Tactical Slide**, **Solo Leveling "ARISE" Shadow Rise**, **Sukuna Dismantle & Cleave**, **Gojo Unlimited Void**, and Minimal / No Motion.
+  - **7 Signature Anime Aura Particle Effects + 1-Click Combos:** Classic (Clean & Normal), Jujutsu Kaisen (Domain rings + cursed energy sparks), Naruto (Rasengan vortex + Nine-Tails embers), Death Note (crimson & dark feathers), Classroom of the Elite (cold silver dust & tactical glint), **Solo Leveling (Shadow Monarch mist & System blue aura)**, **Sukuna (Dismantle & Cleave diagonal crimson slash arcs)**, and **Gojo (Blue + Red orbiting orbs merging into Hollow Purple)**.
 - **25+ All-India Festivals & 3 Selectable Effects per Festival:** Supports Automatic IST Schedule (Winter, Christmas, New Year, Pongal, Mattu Pongal, Uzhavar Thirunal, Republic Day) PLUS Admin-selectable Indian festivals & events (**Diwali, Holi, Thaipusam, Maha Shivaratri, Tamil Puthandu / Ugadi / Vishu, Sri Rama Navami, Eid, Buddha Purnima, Aadi Perukku, Independence Day, Raksha Bandhan, Krishna Janmashtami, Vinayagar / Ganesh Chaturthi, Onam, Navratri / Ayudha Pooja / Dussehra, Karthigai Deepam, Guru Nanak Jayanti, Village Thiruvizha**) — **each with 3 selectable visual effects**: `Effect 1 (Classic Festive Drift)`, `Effect 2 (Grand Celebration Burst Fireworks)`, and `Effect 3 (Royal Temple Lanterns & Prism Glow)`, plus custom festival wish messages!
 - **Media Gallery & Lightbox Zoom:** Village images, YouTube/local videos, events, news & alerts, shops & services, and useful village links with pinch/wheel zoom lightbox.
 - **Direct Feedback & 1–5 Star Rating:** Sends visitor feedback and app rating straight to the admin email via Web3Forms (no email app redirect).
 - **Security & Copy Protection:** HTTP security headers (`vercel.json`), strict CSP, and toggleable public copy/cut/paste/drag/right-click protection.
 
 ### Admin Studio (`admin.html`)
-- **Balanced Bento Studio UI/UX:** Live KPI strip (counts for buses, photos, videos, voice notes, events, news, services, links, feedback), sticky category filter tabs with **draggable liquid glass pill** (Horizontal & Vertical), 10 admin themes, Style & Animation Studios, and auto-expanding content-aware input boxes (`textarea.auto-grow`).
+- **Balanced Bento Studio UI/UX:** Live KPI strip (counts for buses, photos, videos, voice notes, events, news, services, links, feedback), sticky category filter tabs with **draggable liquid glass pill** (Horizontal & Vertical), **14 admin themes** (including Classic & Anime themes), Style & Animation Studios, and auto-expanding content-aware input boxes (`textarea.auto-grow`).
 - **Single-Admin Auth & 15-Minute Auto-Lock:** Supabase Auth + `site_admin_emails` allowlist + RLS + concurrency-safe `update_site_content` RPC + audit log + **wall-clock 15-minute inactivity auto-lock** with live countdown pill (`🔒 Auto-lock: 15:00`).
 - **Direct Photo, Video, Logo & Audio Uploads:**
   - Upload/Replace/Reset **Website Logo**, Road Board, Karuppukurichi & Poovalur Bus Stand photos, Village Address, and **Post Office** photo, plus 1-click **Exchange / Swap Any Two Photos**.
@@ -38,7 +39,7 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
   - **Admin-Only Voice Notes Manager:** Live microphone recording (`MediaRecorder` with timer & preview — `microphone=(self)` restricted strictly to `/admin.html`) or audio file upload (`MP3/WAV/M4A/OGG/WebM/AAC`), with Replace, Edit, and Delete.
 - **Full Edit Support Across All 17 Sections:** Edit + Cancel Edit on Bus Timings, Events, Images, Videos, Voice Notes, Highlights, SOS Helplines, News & Alerts, Shops & Services, Useful Links, and Location/Post Office.
 - **Section 15 — Edit Every Dashboard Word (86 Labels):** Searchable editor for every heading, pill (`Main Road Bus Stop`), photo tag, button (`Open Bus Stand in Maps`), Bus Stand card text, table column, placeholder, and Coming Soon note.
-- **Section 16 — Effects, Theme, Layout & Feature Controls:** Control seasonal festival mode/title/message, particles, default theme, default language, Horizontal/Vertical layout, 13 card styles, 10 animations, 4 anime auras, custom Lumina color, density, corner radius, text size, maintenance banner, footer text, background orbs/grid toggles, copy protection, and Show/Hide toggles for every navigation tab.
+- **Section 16 — Effects, Theme, Layout & Feature Controls:** Control seasonal festival mode/title/message, particles, default theme (14 themes incl. Classic), default language, Horizontal/Vertical layout, 17 card styles, 14 animations, 7 anime auras, custom Lumina color, density, corner radius, text size, maintenance banner, footer text, background orbs/grid toggles, copy protection, and Show/Hide toggles for every navigation tab.
 - **Live Sync & GitHub Automation:** Real-time cross-tab refresh (`BroadcastChannel`), 30-second public dashboard auto-refresh, JSON backup download, and automated GitHub snapshot sync (`data/published-content.json` & `data/village-data.js`).
 
 ---
@@ -103,7 +104,7 @@ Validates JavaScript syntax, HTML element ID references, `vercel.json` security 
 │   ├── sync-github.js                # Admin-authenticated GitHub snapshot sync
 │   └── translate.js                  # 23-language auto-translation API
 ├── css/
-│   └── style.css                     # Aurora Liquid Glass, 10 themes, 13 styles, animations
+│   └── style.css                     # Aurora Liquid Glass, 14 themes, 17 styles, animations
 ├── data/
 │   ├── village-data.js               # Bundled village data fallback
 │   └── published-content.json        # Synced Supabase content snapshot
