@@ -6496,6 +6496,52 @@ body.theme-classic .preset-meta {
   color: #475569;
 }
 
+/* =========================================================
+   HEADER DROPDOWN FULL-LABEL FIX (ZERO TRUNCATION)
+   Ensures Default Theme, Horizontal/Vertical & Language always
+   display full selected text across 1024, 1280, 1366, 1440, 1920px.
+   ========================================================= */
+.topbar .top-controls .theme-mode-select,
+.topbar .top-controls .layout-mode-select,
+#languageSelect,
+.topbar .top-controls .lg-select-trigger {
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.topbar .top-controls .theme-mode-select {
+  max-width: 230px !important;
+}
+
+.topbar .top-controls .lg-select-trigger-label {
+  white-space: nowrap;
+}
+
+@media (max-width: 1360px) and (min-width: 681px) {
+  .topbar {
+    flex-wrap: wrap !important;
+    row-gap: 10px;
+  }
+
+  .topbar .top-controls {
+    width: 100% !important;
+    justify-content: flex-end !important;
+    flex-wrap: wrap !important;
+  }
+}
+
+@media (min-width: 1361px) {
+  .topbar {
+    flex-wrap: nowrap !important;
+  }
+
+  .topbar .top-controls {
+    flex-wrap: nowrap !important;
+  }
+}
+
 @media (max-width: 1460px) and (min-width: 1100px) {
   .admin-panel-body .topbar {
     flex-wrap: wrap;

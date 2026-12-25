@@ -1,8 +1,8 @@
-# Karuppukurichi Village Dashboard `v2.6.0`
+# Karuppukurichi Village Dashboard `v2.7.0`
 
 A fast, mobile-first digital community portal for **Karuppukurichi** village (Poovalur Post, Avudaiyarkovil Taluk, Pudukkottai District, Tamil Nadu). Visitors can access daily village information without logging in, while authorized admins manage every word, photo, video, voice note, effect, and setting live through a Supabase-authenticated **Admin Studio**.
 
-- **Version:** `v2.6.0` (December 2026)
+- **Version:** `v2.7.0` (December 2026)
 - **Live Website:** [kkc-village-dashboard-loard.vercel.app](https://kkc-village-dashboard-loard.vercel.app)
 - **Direct Feedback Form:** [kkc-village-dashboard-loard.vercel.app/#feedback](https://kkc-village-dashboard-loard.vercel.app/#feedback)
 - **Admin Studio:** [kkc-village-dashboard-loard.vercel.app/admin.html](https://kkc-village-dashboard-loard.vercel.app/admin.html)
@@ -13,7 +13,8 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
 ## Key Features
 
 ### Public Dashboard (`index.html`)
-- **Live Bus Timings:** Daily bus schedules for both **Karuppukurichi Bus Stand** and **Poovalur Bus Stand** with Google Maps links.
+- **Live Bus Timings & Next Bus Countdown:** Daily bus schedules for both **Karuppukurichi Bus Stand** and **Poovalur Bus Stand** with Google Maps links, plus a live IST **Next Bus Countdown Card** (`in 18 min` / `Departing Now`) and time-of-day village greeting.
+- **Live Scrolling Village Ticker Bar:** Smooth pause-on-hover marquee announcement bar with pulsing `● LIVE` badge (editable and toggleable from Admin Studio).
 - **Water Supply, Location & Post Office:** Water supply timings, village address map link, and Poovalur Post Office hours/location.
 - **Emergency SOS Helplines:** One-tap `tel:` links (`112`, `108`, `100`, `101`, editable in Admin Studio).
 - **Admin-Only Voice Notes (Listen Only):** Villagers can play official audio announcements right on the Home page and the dedicated **Voice Notes** tab.
@@ -32,10 +33,11 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
   - **Death Note & Solo Leveling (3):** Light Yagami, Kira & Ryuk, Sung Jin-Woo (Shadow Monarch — ARISE).
   - **Top 5 Bonus Anime Characters:** Levi Ackerman (Attack on Titan), Tanjiro Kamado (Demon Slayer), Goku (Ultra Instinct), Luffy (Gear 5), Ichigo Kurosaki (Bleach — Bankai).
   - **5 Original Cinematic Video Loops:** Aurora Borealis Wave, Cyberpunk Neon Rain, Cosmic Nebula Warp, Sakura Moonlight Breeze, Golden Ember Phoenix.
-- **25+ All-India Festivals & 3 Selectable Effects per Festival:** Supports Automatic IST Schedule (Winter, Christmas, New Year, Pongal, Mattu Pongal, Uzhavar Thirunal, Republic Day) PLUS Admin-selectable Indian festivals & events (**Diwali, Holi, Thaipusam, Maha Shivaratri, Tamil Puthandu / Ugadi / Vishu, Sri Rama Navami, Eid, Buddha Purnima, Aadi Perukku, Independence Day, Raksha Bandhan, Krishna Janmashtami, Vinayagar / Ganesh Chaturthi, Onam, Navratri / Ayudha Pooja / Dussehra, Karthigai Deepam, Guru Nanak Jayanti, Village Thiruvizha**) — **each with 3 selectable visual effects**: `Effect 1 (Classic Festive Drift)`, `Effect 2 (Grand Celebration Burst Fireworks)`, and `Effect 3 (Royal Temple Lanterns & Prism Glow)`, plus custom festival wish messages!
+- **80+ Separate All-India State Festivals & 3 Selectable Effects per Festival:** Every festival is listed individually by state/region (e.g., Bhogi, Thai Pongal, Mattu Pongal, Kaanum Pongal, Navratri, Ayudha Pooja, Saraswati Pooja, Vijayadashami, Dussehra, Tamil Puthandu, Ugadi, Vishu, Durga Puja, Kali Puja, Bihu, Chhath Puja, Rath Yatra, Hornbill, Onam, Diwali, Holi, Eid al-Fitr, Eid al-Adha, Easter, etc.) — **each with 3 selectable visual effects**: `Effect 1`, `Effect 2`, and `Effect 3`, plus custom festival wish messages!
 - **Media Gallery & Lightbox Zoom:** Village images, YouTube/local videos, events, news & alerts, shops & services, and useful village links with pinch/wheel zoom lightbox.
-- **Direct Feedback & 1–5 Star Rating:** Sends visitor feedback and app rating straight to the admin email via Web3Forms (no email app redirect).
-- **Security & Copy Protection:** HTTP security headers (`vercel.json`), strict CSP, and toggleable public copy/cut/paste/drag/right-click protection.
+- **Direct Feedback, Native Place, Topic & 1–5 Star Rating:** Sends visitor name, native place/village, topic, phone (optional), feedback message, and app rating straight to the admin email via Web3Forms.
+- **Custom Liquid Glass Dropdowns, Drag Popups & Global Protection:** All `<select>` dropdowns use sculpted **Liquid Glass floating popups** (`js/glass-select.js`) with invisible scrollbars, a 60fps draggable option pill, and movable popup handles. Global **Copy/Cut/Paste/Right-Click protection** (`js/copy-protect.js`), top neon **Scroll Progress Bar**, and floating **Back-to-Top button** run across both public and admin pages.
+- **SEO & Google Search Console Ready:** Verified ownership (`googleb0d7756d0f79da0e.html`), `robots.txt`, `sitemap.xml`, canonical meta tags, and `X-Robots-Tag: index, follow` on public dashboard (`/admin.html` kept `noindex, nofollow`).
 
 ### Admin Studio (`admin.html`)
 - **Balanced Bento Studio UI/UX:** Live KPI strip (counts for buses, photos, videos, voice notes, events, news, services, links, feedback), sticky category filter tabs with **draggable liquid glass pill** (Horizontal & Vertical), **14 admin themes** (including Classic & Anime themes), Style & Animation Studios, and auto-expanding content-aware input boxes (`textarea.auto-grow`).
@@ -46,7 +48,10 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
   - **Admin-Only Voice Notes Manager:** Live microphone recording (`MediaRecorder` with timer & preview — `microphone=(self)` restricted strictly to `/admin.html`) or audio file upload (`MP3/WAV/M4A/OGG/WebM/AAC`), with Replace, Edit, and Delete.
 - **Full Edit Support Across All 17 Sections:** Edit + Cancel Edit on Bus Timings, Events, Images, Videos, Voice Notes, Highlights, SOS Helplines, News & Alerts, Shops & Services, Useful Links, and Location/Post Office.
 - **Section 15 — Edit Every Dashboard Word (86 Labels):** Searchable editor for every heading, pill (`Main Road Bus Stop`), photo tag, button (`Open Bus Stand in Maps`), Bus Stand card text, table column, placeholder, and Coming Soon note.
-- **Section 16 — Effects, Theme, Layout & Feature Controls:** Control seasonal festival mode/title/message, particles, default theme (14 themes incl. Classic), default language, Horizontal/Vertical layout, 17 card styles, 14 animations, 7 anime auras, custom Lumina color, density, corner radius, text size, maintenance banner, footer text, background orbs/grid toggles, copy protection, and Show/Hide toggles for every navigation tab.
+- **Section 16 — Effects, Theme, Layout, Shared Style Presets & Feature Controls:** Control seasonal festival mode/title/message, particles, default theme (14 themes incl. Classic), default language, Horizontal/Vertical layout, 17 card styles, 14 animations, **Admin-only Hover/Drag Pop Mode**, **Motion Performance Mode (`balanced` / `vivid` / `eco`)**, 7 anime auras, live ticker text, Next Bus card toggle, custom Lumina color, density, corner radius, text size, maintenance banner, footer text, background orbs/grid toggles, copy protection, tab visibility, plus **Shared Multi-Preset Style Manager** (Save, Preview, Cancel Preview, Apply/Restore, Rename, Delete & legacy `localStorage` import).
+- **Section 17 — Live Video Style Manager:** Upload custom looping MP4/WebM/OGG videos, add new styles, or edit/customize any of the 23 built-in anime/cinematic video styles and push them live to the public dashboard.
+- **Section 18 — Google Authenticator (Real Supabase TOTP 2FA):** Scan QR code, verify 6-digit rotating code, enforce inline 2FA + offline Canvas CAPTCHA + Caps Lock warning + password Show/Hide + 60s brute-force cooldown + Google Password Manager auto-save on login!
+- **Admin Productivity Tools:** Quick section search (`#adminSectionSearch`), live **Unsaved Changes indicator** (`#adminUnsavedBadge`), and `beforeunload` warning preventing accidental loss of unsaved edits.
 - **Live Sync & GitHub Automation:** Real-time cross-tab refresh (`BroadcastChannel`), 30-second public dashboard auto-refresh, JSON backup download, and automated GitHub snapshot sync (`data/published-content.json` & `data/village-data.js`).
 
 ---
@@ -123,6 +128,9 @@ Validates JavaScript syntax, HTML element ID references, `vercel.json` security 
 │   ├── festival-effects.js           # Automatic & Admin-controlled seasonal effects
 │   ├── i18n.js                       # 23 Indian languages dictionary & switcher
 │   ├── media-lightbox.js             # Global image & video zoom lightbox
+│   ├── glass-select.js               # Sculpted Liquid Glass dropdown popups & draggable pill
+│   ├── interactive-glow.js           # Pointer spotlight glow & subtle hover/long-press lift
+│   ├── copy-protect.js               # Global copy-paste protection, scroll bar & back-to-top
 │   ├── style-studio.js               # Style Studio, Animation Studio & Anime aura engine
 │   └── video-style.js                # 23 live anime character & cinematic video loop player
 ├── scripts/
