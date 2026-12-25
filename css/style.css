@@ -3871,3 +3871,282 @@ body.motion-classic .admin-panel-reveal {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* =========================================================
+   UNIFIED EXECUTIVE HEADER & BALANCED BENTO ADMIN COMMAND BAR
+   Aligns Brand + Controls on ONE sleek horizontal row (desktop)
+   and balances KPI tiles + Quick Jump buttons symmetrically.
+   ========================================================= */
+.topbar,
+.nav-bar,
+.dashboard-wrap {
+  max-width: 1320px;
+}
+
+.topbar {
+  padding: 12px 18px;
+  gap: 16px;
+}
+
+.topbar .brand {
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.topbar .brand-logo {
+  width: 48px;
+  height: 48px;
+}
+
+.topbar .brand h1 {
+  font-size: clamp(1.12rem, 1.75vw, 1.32rem);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.topbar .brand p {
+  font-size: 0.78rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar .top-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  padding: 5px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(165, 243, 252, 0.16);
+  flex-wrap: wrap;
+}
+
+body.theme-light .topbar .top-controls,
+body.theme-classic .topbar .top-controls {
+  background: rgba(15, 23, 42, 0.045);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.topbar .top-controls .glass-select,
+.topbar .top-controls .glass-btn,
+.topbar .top-controls .neon-btn,
+.topbar .top-controls .live-clock-pill {
+  height: 36px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+  line-height: 1;
+  border-radius: 11px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.topbar .top-controls .theme-mode-select {
+  max-width: 156px;
+}
+
+.topbar .top-controls .layout-mode-select {
+  max-width: 122px;
+}
+
+#languageSelect {
+  max-width: 126px;
+}
+
+@media (min-width: 1100px) {
+  .topbar {
+    flex-wrap: nowrap;
+  }
+
+  .topbar .top-controls {
+    flex-wrap: nowrap;
+  }
+
+  .admin-panel-body .topbar .top-controls .glass-select,
+  .admin-panel-body .topbar .top-controls .glass-btn,
+  .admin-panel-body .topbar .top-controls .neon-btn,
+  .admin-panel-body .topbar .top-controls .live-clock-pill {
+    padding: 0 10px;
+    font-size: 0.79rem;
+    height: 34px;
+  }
+
+  .admin-panel-body .topbar .top-controls .theme-mode-select {
+    max-width: 142px;
+  }
+
+  .admin-panel-body .topbar .top-controls .layout-mode-select {
+    max-width: 112px;
+  }
+}
+
+@media (max-width: 1099px) {
+  .topbar .brand p {
+    white-space: normal;
+  }
+
+  .topbar .top-controls {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 680px) {
+  .topbar .top-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .topbar .top-controls .glass-select,
+  .topbar .top-controls .glass-btn,
+  .topbar .top-controls .neon-btn,
+  .topbar .top-controls .live-clock-pill {
+    width: 100%;
+    max-width: none !important;
+    min-width: 0;
+  }
+
+  .topbar .top-controls .neon-btn {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Admin Studio Command Card: balanced 2-side header + uniform KPI grid */
+.admin-command-card {
+  padding: 18px 20px;
+  gap: 14px;
+}
+
+.admin-command-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.admin-command-top > div:first-child {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.admin-command-top > div:first-child .neon-pill {
+  justify-self: start;
+}
+
+.admin-command-summary {
+  margin-top: 0;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.admin-command-top .btn-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 5px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(165, 243, 252, 0.14);
+}
+
+body.theme-light .admin-command-top .btn-row,
+body.theme-classic .admin-command-top .btn-row {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.admin-command-top .btn-row .glass-btn {
+  height: 34px;
+  padding: 0 11px;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+@media (min-width: 1120px) {
+  .admin-command-top {
+    flex-wrap: nowrap;
+  }
+
+  .admin-command-top .btn-row {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+
+  .admin-kpi-strip {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+@media (max-width: 1119px) and (min-width: 641px) {
+  .admin-kpi-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-command-top .btn-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .admin-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+.admin-kpi-item {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  padding: 12px 8px;
+  min-height: 82px;
+  border-radius: 14px;
+}
+
+.admin-kpi-item > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.admin-kpi-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.admin-kpi-item strong {
+  font-size: 1.28rem;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.admin-kpi-item span {
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
