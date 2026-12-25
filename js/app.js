@@ -130,7 +130,7 @@
           },
           buses: Array.isArray(parsed.buses) ? parsed.buses : base.buses,
           poovalurBuses: Array.isArray(parsed.poovalurBuses) ? parsed.poovalurBuses : base.poovalurBuses || [],
-          highlights: Array.isArray(parsed.highlights) ? parsed.highlights : base.highlights,
+          highlights: Array.isArray(parsed.highlights) && parsed.highlights.length > 0 ? parsed.highlights : base.highlights,
           sos: Array.isArray(parsed.sos) ? parsed.sos : base.sos,
           events: Array.isArray(parsed.events) ? parsed.events : base.events || [],
           villageImages: Array.isArray(parsed.villageImages) ? parsed.villageImages : base.villageImages || [],
@@ -426,17 +426,24 @@
       poovalurMapLink.href = safeHttpUrl(data.poovalurBusMapUrl, DEFAULT_POOVALUR_MAP_URL);
     }
 
-    // Highlights
-    const highlights = Array.isArray(data.highlights) ? data.highlights : [];
-    document.getElementById("highlightsGrid").innerHTML = highlights
-      .map(
-        (h) => `
-        <article class="glass-5 info-card">
-          <h3>${escapeHtml(h.title)}</h3>
-          <p>${escapeHtml(h.desc)}</p>
-        </article>`
-      )
-      .join("");
+    // Highlights (always preserved with safe bundled fallback!)
+    const baseHighlights = Array.isArray(window.VILLAGE_DATA?.highlights) ? window.VILLAGE_DATA.highlights : [];
+    const highlights = Array.isArray(data.highlights) && data.highlights.length > 0 ? data.highlights : baseHighlights;
+    const highlightsEl = document.getElementById("highlightsGrid");
+    const highlightsLabel = document.querySelector('[data-i18n="highlightsTitle"]');
+    if (highlightsLabel) highlightsLabel.hidden = false;
+    if (highlightsEl) {
+      highlightsEl.hidden = false;
+      highlightsEl.innerHTML = highlights
+        .map(
+          (h) => `
+          <article class="glass-5 info-card">
+            <h3>${escapeHtml(h.title)}</h3>
+            <p>${escapeHtml(h.desc)}</p>
+          </article>`
+        )
+        .join("");
+    }
 
     // Useful Village Links (Admin-editable)
     const villageLinks = Array.isArray(data.villageLinks) ? data.villageLinks : [];

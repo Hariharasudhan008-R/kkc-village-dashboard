@@ -6166,6 +6166,73 @@ body.pop-mode-off .fx-glow-card::after {
   display: none !important;
 }
 
+/* Global Copy-Paste Disable + Top Scroll Progress Bar + Back-to-Top Button */
+body.no-copy-global,
+body.no-copy-global * {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+
+body.no-copy-global input,
+body.no-copy-global textarea {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+}
+
+#scrollProgressBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 9998;
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  background: linear-gradient(90deg, #22f3e8, #38bdf8, #a855f7, #f472b6);
+  box-shadow: 0 0 10px rgba(34, 243, 232, 0.5);
+}
+
+.back-to-top-btn {
+  position: fixed;
+  right: 20px;
+  bottom: 22px;
+  z-index: 999;
+  width: 44px;
+  height: 44px;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem !important;
+  font-weight: 800;
+  color: #e0f2fe;
+  background: rgba(15, 23, 42, 0.78) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(165, 243, 252, 0.35) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+  transition: transform 0.24s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.back-to-top-btn:hover {
+  transform: translate3d(0, -3px, 0) scale(1.06);
+  border-color: rgba(34, 243, 232, 0.7) !important;
+}
+
+.back-to-top-btn[hidden] {
+  display: none !important;
+}
+
+body.theme-light .back-to-top-btn,
+body.theme-classic .back-to-top-btn {
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.2) !important;
+}
+
 @media (max-width: 1460px) and (min-width: 1100px) {
   .admin-panel-body .topbar {
     flex-wrap: wrap;

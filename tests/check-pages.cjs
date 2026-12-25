@@ -3,7 +3,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
 async function run() {
-for (const file of ['js/admin.js', 'js/app.js', 'js/content-api.js', 'js/i18n.js', 'js/auto-translate.js', 'js/style-studio.js', 'js/video-style.js', 'js/glass-select.js', 'js/interactive-glow.js', 'js/media-lightbox.js', 'js/festival-effects.js', 'data/village-data.js', 'api/config.js', 'api/sync-github.js', 'api/feedback.js', 'api/translate.js', 'scripts/sync-published-content.cjs']) {
+for (const file of ['js/admin.js', 'js/app.js', 'js/content-api.js', 'js/i18n.js', 'js/auto-translate.js', 'js/style-studio.js', 'js/video-style.js', 'js/glass-select.js', 'js/interactive-glow.js', 'js/copy-protect.js', 'js/media-lightbox.js', 'js/festival-effects.js', 'data/village-data.js', 'api/config.js', 'api/sync-github.js', 'api/feedback.js', 'api/translate.js', 'scripts/sync-published-content.cjs']) {
   new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file });
 }
 
