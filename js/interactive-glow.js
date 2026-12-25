@@ -1,37 +1,68 @@
 /* =========================================================
-   ✨ INTERACTIVE CURSOR SPOTLIGHT GLOW & HOVER POP ENGINE
-   Smooth 60fps pointer-tracking glow + gentle box pop on mouse
-   hover and touch interaction across Public & Admin Dashboards.
+   ✨ INTERACTIVE LIQUID GLASS GLOW, HOVER, LONG-PRESS & DRAG POP
+   Smooth 60fps pointer-tracking spotlight glow + noticeable Liquid
+   Glass zoom pop when hovering, long-pressing, or dragging across
+   any dashboard box/card on desktop or mobile.
    ========================================================= */
 (function () {
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const GLOW_SELECTOR = [
-    ".glass-5",
-    ".panel-card",
+    ".quick-action-card",
     ".info-card",
-    ".hero-card",
-    ".bus-hero-card",
+    ".glass-mini",
     ".admin-kpi-item",
     ".video-preset-card",
     ".anim-preset-card",
     ".studio-field-card",
     ".media-gallery-card",
     ".media-editor-box",
-    ".auth-vault-card",
     ".auth-trust-chip",
-    ".auth-input-wrap",
     ".control-check-card",
     ".ui-text-item",
     ".voice-note-card",
-    ".glass-mini"
+    ".sos-list li"
   ].join(",");
+
+  const SURFACE_SELECTOR = [
+    ".glass-5",
+    ".panel-card",
+    ".hero-card",
+    ".bus-hero-card",
+    ".auth-vault-card",
+    ".auth-input-wrap"
+  ].join(",");
+
+  const ALL_SELECTOR = `${GLOW_SELECTOR},${SURFACE_SELECTOR}`;
 
   let pendingEvent = null;
   let rafId = null;
+  let isPointerDown = false;
+  let longPressTimer = null;
+  let activeZoomCard = null;
+
+  function clearZoom() {
+    if (longPressTimer) {
+      clearTimeout(longPressTimer);
+      longPressTimer = null;
+    }
+    if (activeZoomCard) {
+      activeZoomCard.classList.remove("is-liquid-zoom");
+      activeZoomCard = null;
+    }
+  }
+
+  function setZoomCard(card) {
+    if (activeZoomCard === card) return;
+    if (activeZoomCard) activeZoomCard.classList.remove("is-liquid-zoom");
+    activeZoomCard = card || null;
+    if (activeZoomCard) {
+      activeZoomCard.classList.add("fx-glow-card", "is-liquid-zoom");
+    }
+  }
 
   function applyGlow(clientX, clientY, target) {
-    const card = target && target.closest ? target.closest(GLOW_SELECTOR) : null;
+    const card = target && target.closest ? target.closest(ALL_SELECTOR) : null;
     if (!card) return;
     const rect = card.getBoundingClientRect();
     const x = clientX - rect.left;
@@ -52,17 +83,43 @@
       const ev = pendingEvent;
       pendingEvent = null;
       applyGlow(ev.clientX, ev.clientY, ev.target);
+      if (isPointerDown) {
+        const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+        const popTarget = hit && hit.closest ? hit.closest(GLOW_SELECTOR) : null;
+        if (popTarget) {
+          applyGlow(ev.clientX, ev.clientY, popTarget);
+          setZoomCard(popTarget);
+        }
+      }
     });
   }
 
   document.addEventListener("pointermove", scheduleGlow, { passive: true });
+
   document.addEventListener("pointerdown", (e) => {
+    isPointerDown = true;
     applyGlow(e.clientX, e.clientY, e.target);
-    const card = e.target && e.target.closest ? e.target.closest(GLOW_SELECTOR) : null;
-    if (card) {
-      card.classList.add("is-touch-pop");
-      clearTimeout(card._popTimer);
-      card._popTimer = setTimeout(() => card.classList.remove("is-touch-pop"), 220);
+    const popTarget = e.target && e.target.closest ? e.target.closest(GLOW_SELECTOR) : null;
+    if (popTarget) {
+      popTarget.classList.add("fx-glow-card", "is-touch-pop");
+      clearTimeout(popTarget._popTimer);
+      popTarget._popTimer = setTimeout(() => popTarget.classList.remove("is-touch-pop"), 220);
+
+      // Long-press zoom (200ms) for tactile Liquid Glass magnification
+      clearTimeout(longPressTimer);
+      longPressTimer = setTimeout(() => {
+        if (isPointerDown) setZoomCard(popTarget);
+      }, 190);
     }
+  }, { passive: true });
+
+  document.addEventListener("pointerup", () => {
+    isPointerDown = false;
+    clearZoom();
+  }, { passive: true });
+
+  document.addEventListener("pointercancel", () => {
+    isPointerDown = false;
+    clearZoom();
   }, { passive: true });
 })();

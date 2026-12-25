@@ -5654,6 +5654,66 @@ body.theme-classic .fx-glow-card::after {
   100% { transform: scale(1); }
 }
 
+/* Liquid Glass Magnification Pop on Hover, Long-Press & Drag across Dashboard Boxes */
+.quick-action-card,
+.info-card,
+.glass-mini,
+.admin-kpi-item,
+.voice-note-card,
+.media-gallery-card,
+.control-check-card,
+.sos-list li,
+.auth-trust-chip {
+  position: relative;
+  transition: transform 0.28s cubic-bezier(0.22, 1.4, 0.36, 1), box-shadow 0.26s ease, border-color 0.24s ease, background 0.24s ease;
+  will-change: transform;
+}
+
+.quick-action-card:hover,
+.info-card:hover,
+.glass-mini:hover,
+.admin-kpi-item:hover,
+.voice-note-card:hover,
+.media-gallery-card:hover,
+.control-check-card:hover,
+.sos-list li:hover,
+.auth-trust-chip:hover {
+  z-index: 8;
+  transform: translate3d(0, -5px, 0) scale(1.045) !important;
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border-color: rgba(186, 230, 253, 0.62) !important;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.5),
+    0 18px 40px rgba(2, 6, 23, 0.56),
+    0 0 24px rgba(56, 189, 248, 0.22) !important;
+}
+
+.is-liquid-zoom,
+.fx-glow-card.is-liquid-zoom {
+  z-index: 16 !important;
+  transform: translate3d(0, -7px, 0) scale(1.08) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border-color: rgba(255, 255, 255, 0.78) !important;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.62),
+    0 24px 54px rgba(0, 0, 0, 0.68),
+    0 0 32px rgba(34, 243, 232, 0.3) !important;
+}
+
+body.theme-light .quick-action-card:hover,
+body.theme-light .info-card:hover,
+body.theme-classic .quick-action-card:hover,
+body.theme-classic .info-card:hover,
+body.theme-light .is-liquid-zoom,
+body.theme-classic .is-liquid-zoom {
+  border-color: rgba(37, 99, 235, 0.45) !important;
+  box-shadow:
+    0 18px 42px rgba(15, 23, 42, 0.16),
+    0 0 0 1px rgba(37, 99, 235, 0.18) !important;
+}
+
 @media (max-width: 1460px) and (min-width: 1100px) {
   .admin-panel-body .topbar {
     flex-wrap: wrap;
