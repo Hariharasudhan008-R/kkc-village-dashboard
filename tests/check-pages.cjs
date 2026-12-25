@@ -311,13 +311,15 @@ for (const reqId of [
   'sessionTimeoutPill',
   'swapPhotoA',
   'swapPhotoB',
-  'swapPhotosBtn'
+  'swapPhotosBtn',
+  'adminStatsBar',
+  'adminFilterBar'
 ]) {
   assert.ok(adminHtml.includes(`id="${reqId}"`), `admin.html missing ${reqId}`);
 }
 
 const adminJs = fs.readFileSync('js/admin.js', 'utf8');
-assert.ok(adminJs.includes('IDLE_TIMEOUT_MS = 5 * 60 * 1000'), 'js/admin.js must enforce maximum 5-minute auto-lock');
+assert.ok(adminJs.includes('IDLE_TIMEOUT_MS = 15 * 60 * 1000'), 'js/admin.js must enforce 15-minute auto-lock');
 
 console.log('JavaScript syntax and page element references passed.');
 }

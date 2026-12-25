@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; connect-src 'self' https://txslcwsxhgfuxrupolao.supabase.co; form-action 'self'; object-src 'none'; base-uri 'self'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-  <title>Admin Panel • Kkc village dashboard</title>
+  <title>Admin Studio • Kkc village dashboard</title>
   <link rel="icon" type="image/png" href="images/logo.png" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -15,20 +15,21 @@
     <span class="orb orb-1"></span>
     <span class="orb orb-2"></span>
     <span class="orb orb-3"></span>
+    <span class="orb orb-4"></span>
   </div>
 
-  <header class="glass-5 topbar">
+  <header class="glass-5 topbar admin-topbar">
     <div class="brand">
       <img id="adminBrandLogoImg" src="images/logo.png" alt="KKC Village Logo" class="brand-logo" />
       <div>
-        <h1>Karuppukurichi Admin</h1>
-        <p>Full Website Editor • Direct Photo &amp; Video Upload • Protected Panel</p>
+        <h1>Karuppukurichi Admin Studio</h1>
+        <p>Balanced Bento Workspace • Live Media &amp; Content Editor</p>
       </div>
     </div>
     <div class="top-controls">
-      <span id="sessionTimeoutPill" class="live-clock-pill" hidden>🔒 Auto-lock: 05:00</span>
+      <span id="sessionTimeoutPill" class="live-clock-pill" hidden>🔒 Auto-lock: 15:00</span>
       <button id="lockAdminBtn" class="glass-btn" type="button" hidden>Lock Admin</button>
-      <a href="index.html" class="glass-btn">Back to Website</a>
+      <a href="index.html" class="neon-btn">Open Dashboard ↗</a>
     </div>
   </header>
 
@@ -47,7 +48,7 @@
           <input type="email" id="loginEmail" autocomplete="email" placeholder="Admin email" required />
           <label for="loginPassword">Admin Password</label>
           <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter admin password" required />
-          <button type="submit" id="loginSubmitBtn" class="neon-btn">Unlock Admin Panel</button>
+          <button type="submit" id="loginSubmitBtn" class="neon-btn">Unlock Admin Studio</button>
         </form>
       </div>
 
@@ -62,31 +63,51 @@
     </div>
   </section>
 
-  <!-- Unlocked Admin Workspace -->
-  <main id="adminApp" class="dashboard-wrap admin-grid" hidden>
-    <div class="notice-banner" role="status" aria-live="polite">
-      <strong>Live Dashboard &amp; GitHub Auto-Sync</strong>
-      <p id="publishSummary">Every change saves to Supabase and automatically reflects on the live dashboard.</p>
-      <div class="btn-row">
-        <a href="#uiTextSection" class="glass-btn">Edit Every Website Word</a>
-        <a href="#villageImagesSection" class="glass-btn">Upload Photos</a>
-        <a href="#villageVideosSection" class="glass-btn">Upload Videos</a>
-        <a href="#contentDatabaseSection" class="glass-btn">Sync &amp; Backup</a>
-        <a href="index.html" class="neon-btn">View Live Dashboard</a>
+  <!-- Unlocked Admin Studio Workspace -->
+  <main id="adminApp" class="dashboard-wrap admin-studio-grid" hidden>
+    <!-- Command Hero Strip + Live KPI Metrics -->
+    <div class="glass-5 admin-command-card panel-wide" role="status" aria-live="polite">
+      <div class="admin-command-top">
+        <div>
+          <span class="neon-pill">Live Studio • Auto-Sync Active</span>
+          <p id="publishSummary" class="admin-command-summary">Every change saves to Supabase and automatically reflects on the live dashboard.</p>
+        </div>
+        <div class="btn-row">
+          <a href="#villageImagesSection" class="glass-btn">📷 Photos</a>
+          <a href="#villageVideosSection" class="glass-btn">🎬 Videos</a>
+          <a href="#uiTextSection" class="glass-btn">✏️ All Labels</a>
+          <a href="#contentDatabaseSection" class="glass-btn">🔄 Sync</a>
+        </div>
       </div>
+      <div id="adminStatsBar" class="admin-kpi-strip" aria-label="Dashboard content summary"></div>
     </div>
-    <div id="publishReminderBanner" class="notice-banner" hidden>
+
+    <!-- Sticky Workspace Filter Tabs -->
+    <nav id="adminFilterBar" class="glass-5 admin-filter-bar panel-wide" aria-label="Admin section filter">
+      <button type="button" class="admin-filter-tab active" data-admin-filter="all">All Sections</button>
+      <button type="button" class="admin-filter-tab" data-admin-filter="media">Photos &amp; Videos</button>
+      <button type="button" class="admin-filter-tab" data-admin-filter="transport">Bus &amp; Water</button>
+      <button type="button" class="admin-filter-tab" data-admin-filter="content">Village Updates</button>
+      <button type="button" class="admin-filter-tab" data-admin-filter="security">Security &amp; Sync</button>
+      <button type="button" class="admin-filter-tab" data-admin-filter="labels">All Labels (80)</button>
+    </nav>
+
+    <div id="publishReminderBanner" class="notice-banner panel-wide" hidden>
       <strong>Sync issue:</strong> <span id="publishReminderText">Your local draft is preserved. Resolve the database issue before retrying.</span>
     </div>
 
     <!-- 1. General, Website Logo & All Core Photos -->
-    <section class="glass-5 panel-card panel-wide">
-      <h2>1. General Details, Website Logo &amp; Core Photos</h2>
-      <p class="sub-copy">Upload Logo and Dashboard photos directly from your device (auto-saved and reflected live on the dashboard) or paste image URLs.</p>
+    <section class="glass-5 panel-card panel-wide" data-admin-cat="media">
+      <div class="section-head-row">
+        <div>
+          <h2>1. General Details, Website Logo &amp; Core Photos</h2>
+          <p class="sub-copy">Upload, edit, reset, or swap any core dashboard image directly. Changes save live instantly.</p>
+        </div>
+      </div>
       <form id="generalForm" class="stack-form">
         <div class="admin-two-col">
           <div class="field-group field-span-wide">
-            <label for="adminAnnouncement">Home Announcement / Description (Update Anytime)</label>
+            <label for="adminAnnouncement">Home Announcement / Description</label>
             <textarea id="adminAnnouncement" class="auto-grow" rows="2"></textarea>
           </div>
 
@@ -101,19 +122,19 @@
           </div>
         </div>
 
-        <hr class="divider" />
-        <h3>Website Logo &amp; Main Photos (Direct Upload)</h3>
-
-        <div class="admin-media-cards">
+        <div class="admin-media-cards core-photos-grid">
           <!-- Website Logo -->
           <div class="media-editor-box">
-            <label for="adminLogoImg">Website Logo</label>
+            <div class="media-box-head">
+              <label for="adminLogoImg">Website Logo</label>
+              <button type="button" class="delete-btn media-reset-btn" data-reset-core="logo">Reset</button>
+            </div>
             <div class="media-upload-row">
               <img id="adminLogoPreview" src="images/logo.png" alt="Logo preview" class="admin-media-preview logo-preview" />
               <div class="media-upload-fields">
                 <input type="text" id="adminLogoImg" value="images/logo.png" placeholder="images/logo.png or https://..." />
                 <label class="glass-btn upload-trigger-btn">
-                  📤 Upload Logo Image
+                  📤 Upload / Replace Logo
                   <input type="file" id="adminLogoFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
                 </label>
               </div>
@@ -122,66 +143,34 @@
 
           <!-- Road Board Photo -->
           <div class="media-editor-box">
-            <label for="adminRoadImg">Road Board Photo (1st Photo)</label>
+            <div class="media-box-head">
+              <label for="adminRoadImg">Road Board Photo (1st Photo)</label>
+              <button type="button" class="delete-btn media-reset-btn" data-reset-core="roadBoard">Reset</button>
+            </div>
             <div class="media-upload-row">
               <img id="adminRoadPreview" src="images/road-board.png" alt="Road board preview" class="admin-media-preview" />
               <div class="media-upload-fields">
                 <input type="text" id="adminRoadImg" value="images/road-board.png" />
                 <label class="glass-btn upload-trigger-btn">
-                  📤 Upload Road Board Photo
+                  📤 Upload / Replace Photo
                   <input type="file" id="adminRoadFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
                 </label>
               </div>
             </div>
           </div>
 
-          <!-- Karuppukurichi Bus Stand Photo -->
-          <div class="media-editor-box">
-            <label for="adminBusImg">Karuppukurichi Bus Stand Photo</label>
-            <div class="media-upload-row">
-              <img id="adminBusPreview" src="images/bus-stand.png" alt="Bus stand preview" class="admin-media-preview" />
-              <div class="media-upload-fields">
-                <input type="text" id="adminBusImg" value="images/bus-stand.png" />
-                <label class="glass-btn upload-trigger-btn">
-                  📤 Upload Bus Stand Photo
-                  <input type="file" id="adminBusFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
-                </label>
-              </div>
-            </div>
-            <label for="adminBusNote">Karuppukurichi Bus Stand Note</label>
-            <textarea id="adminBusNote" class="auto-grow" rows="1"></textarea>
-            <label for="adminBusMapUrl">Karuppukurichi Bus Stand Maps URL</label>
-            <input type="url" id="adminBusMapUrl" placeholder="https://www.google.com/maps/..." />
-          </div>
-
-          <!-- Poovalur Bus Stand Photo -->
-          <div class="media-editor-box">
-            <label for="adminPoovalurBusImg">Poovalur Bus Stand Photo</label>
-            <div class="media-upload-row">
-              <img id="adminPoovalurBusPreview" src="images/poovalur-bus-stand.jpg" alt="Poovalur bus stand preview" class="admin-media-preview" />
-              <div class="media-upload-fields">
-                <input type="text" id="adminPoovalurBusImg" value="images/poovalur-bus-stand.jpg" />
-                <label class="glass-btn upload-trigger-btn">
-                  📤 Upload Poovalur Bus Photo
-                  <input type="file" id="adminPoovalurBusFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
-                </label>
-              </div>
-            </div>
-            <label for="adminPoovalurBusNote">Poovalur Bus Stand Note</label>
-            <textarea id="adminPoovalurBusNote" class="auto-grow" rows="1"></textarea>
-            <label for="adminPoovalurBusMapUrl">Poovalur Bus Stand Maps URL</label>
-            <input type="url" id="adminPoovalurBusMapUrl" placeholder="https://www.google.com/maps/..." />
-          </div>
-
           <!-- Village Address Photo -->
           <div class="media-editor-box">
-            <label for="adminVillageImg">Village Address Photo</label>
+            <div class="media-box-head">
+              <label for="adminVillageImg">Village Address Photo</label>
+              <button type="button" class="delete-btn media-reset-btn" data-reset-core="villageAddress">Reset</button>
+            </div>
             <div class="media-upload-row">
               <img id="adminVillagePreview" src="images/village-address.jpg" alt="Village address preview" class="admin-media-preview" />
               <div class="media-upload-fields">
                 <input type="text" id="adminVillageImg" value="images/village-address.jpg" />
                 <label class="glass-btn upload-trigger-btn">
-                  📤 Upload Village Photo
+                  📤 Upload / Replace Photo
                   <input type="file" id="adminVillageFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
                 </label>
               </div>
@@ -190,17 +179,64 @@
 
           <!-- Post Office Photo -->
           <div class="media-editor-box">
-            <label for="adminPostImg">Post Office Photo</label>
+            <div class="media-box-head">
+              <label for="adminPostImg">Post Office Photo</label>
+              <button type="button" class="delete-btn media-reset-btn" data-reset-core="postOffice">Reset</button>
+            </div>
             <div class="media-upload-row">
               <img id="adminPostPreview" src="images/post-office.jpg" alt="Post office preview" class="admin-media-preview" />
               <div class="media-upload-fields">
                 <input type="text" id="adminPostImg" value="images/post-office.jpg" />
                 <label class="glass-btn upload-trigger-btn">
-                  📤 Upload Post Office Photo
+                  📤 Upload / Replace Photo
                   <input type="file" id="adminPostFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
                 </label>
               </div>
             </div>
+          </div>
+
+          <!-- Karuppukurichi Bus Stand Photo -->
+          <div class="media-editor-box">
+            <div class="media-box-head">
+              <label for="adminBusImg">Karuppukurichi Bus Stand Photo</label>
+              <button type="button" class="delete-btn media-reset-btn" data-reset-core="busStand">Reset</button>
+            </div>
+            <div class="media-upload-row">
+              <img id="adminBusPreview" src="images/bus-stand.png" alt="Bus stand preview" class="admin-media-preview" />
+              <div class="media-upload-fields">
+                <input type="text" id="adminBusImg" value="images/bus-stand.png" />
+                <label class="glass-btn upload-trigger-btn">
+                  📤 Upload / Replace Photo
+                  <input type="file" id="adminBusFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+                </label>
+              </div>
+            </div>
+            <label for="adminBusNote">Bus Stand Note</label>
+            <textarea id="adminBusNote" class="auto-grow" rows="1"></textarea>
+            <label for="adminBusMapUrl">Bus Stand Maps URL</label>
+            <input type="url" id="adminBusMapUrl" placeholder="https://www.google.com/maps/..." />
+          </div>
+
+          <!-- Poovalur Bus Stand Photo -->
+          <div class="media-editor-box">
+            <div class="media-box-head">
+              <label for="adminPoovalurBusImg">Poovalur Bus Stand Photo</label>
+              <button type="button" class="delete-btn media-reset-btn" data-reset-core="poovalurBusStand">Reset</button>
+            </div>
+            <div class="media-upload-row">
+              <img id="adminPoovalurBusPreview" src="images/poovalur-bus-stand.jpg" alt="Poovalur bus stand preview" class="admin-media-preview" />
+              <div class="media-upload-fields">
+                <input type="text" id="adminPoovalurBusImg" value="images/poovalur-bus-stand.jpg" />
+                <label class="glass-btn upload-trigger-btn">
+                  📤 Upload / Replace Photo
+                  <input type="file" id="adminPoovalurBusFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+                </label>
+              </div>
+            </div>
+            <label for="adminPoovalurBusNote">Poovalur Bus Stand Note</label>
+            <textarea id="adminPoovalurBusNote" class="auto-grow" rows="1"></textarea>
+            <label for="adminPoovalurBusMapUrl">Poovalur Bus Stand Maps URL</label>
+            <input type="url" id="adminPoovalurBusMapUrl" placeholder="https://www.google.com/maps/..." />
           </div>
         </div>
 
@@ -216,8 +252,8 @@
               <option value="logo">6. Website Logo</option>
             </select>
             <select id="swapPhotoB" class="glass-select" aria-label="Second photo to swap">
-              <option value="busStand">2. Karuppukurichi Bus Stand</option>
               <option value="postOffice" selected>5. Post Office Photo</option>
+              <option value="busStand">2. Karuppukurichi Bus Stand</option>
               <option value="roadBoard">1. Road Board Photo</option>
               <option value="poovalurBusStand">3. Poovalur Bus Stand</option>
               <option value="villageAddress">4. Village Address Photo</option>
@@ -235,8 +271,74 @@
       </form>
     </section>
 
+    <!-- 7. Village Images Manager (Upload / Edit / Delete Photos) -->
+    <section id="villageImagesSection" class="glass-5 panel-card panel-wide" data-admin-cat="media">
+      <div class="section-head-row">
+        <div>
+          <h2>7. Village Images Gallery (Upload / Edit / Delete Photos)</h2>
+          <p class="sub-copy">Upload photos directly from your phone/PC, replace existing photos, edit titles/captions, or delete photos cleanly.</p>
+        </div>
+      </div>
+      <div class="media-manager-split">
+        <form id="villageImageAddForm" class="stack-form media-form-panel">
+          <input type="text" id="villageImgTitleInput" placeholder="Photo Title (e.g., Village Temple)" required />
+          <div class="upload-inline-box">
+            <label class="neon-btn upload-trigger-btn">
+              📷 Upload Photo
+              <input type="file" id="villageImgFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+            </label>
+            <span id="villageImgUploadStatus" class="muted-tag">Or paste URL below</span>
+          </div>
+          <img id="villageImgPreview" class="admin-media-preview-large" alt="Village image preview" hidden />
+          <textarea id="villageImgUrlInput" class="auto-grow" rows="1" placeholder="Image Path, URL, or uploaded automatically" required></textarea>
+          <textarea id="villageImgCaptionInput" class="auto-grow" rows="1" placeholder="Short Caption (Optional)"></textarea>
+          <div class="btn-row">
+            <button type="submit" id="villageImgSubmitBtn" class="neon-btn">Add Village Image</button>
+            <button type="button" id="villageImgCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
+          </div>
+        </form>
+        <div class="media-gallery-panel">
+          <h3>Uploaded Photos</h3>
+          <div id="adminVillageImageList" class="admin-media-gallery-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Village Videos Manager (Upload / Edit / Delete Videos) -->
+    <section id="villageVideosSection" class="glass-5 panel-card panel-wide" data-admin-cat="media">
+      <div class="section-head-row">
+        <div>
+          <h2>8. Village Videos Gallery (Upload / Edit / Delete Videos)</h2>
+          <p class="sub-copy">Upload MP4/WebM/OGG videos or paste YouTube links, replace existing videos, edit titles/descriptions, or delete videos.</p>
+        </div>
+      </div>
+      <div class="media-manager-split">
+        <form id="villageVideoAddForm" class="stack-form media-form-panel">
+          <input type="text" id="villageVidTitleInput" placeholder="Video Title (e.g., Village Festival Highlights)" required />
+          <div class="upload-inline-box">
+            <label class="neon-btn upload-trigger-btn">
+              🎬 Upload Video
+              <input type="file" id="villageVidFile" accept="video/mp4,video/webm,video/ogg" hidden />
+            </label>
+            <span id="villageVidUploadStatus" class="muted-tag">Or paste YouTube / Video link below</span>
+          </div>
+          <video id="villageVidPreview" class="admin-video-preview" controls muted hidden></video>
+          <textarea id="villageVidUrlInput" class="auto-grow" rows="1" placeholder="YouTube Link, Video Path, or uploaded automatically" required></textarea>
+          <textarea id="villageVidDescInput" class="auto-grow" rows="1" placeholder="Short Description (Optional)"></textarea>
+          <div class="btn-row">
+            <button type="submit" id="villageVidSubmitBtn" class="neon-btn">Add Village Video</button>
+            <button type="button" id="villageVidCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
+          </div>
+        </form>
+        <div class="media-gallery-panel">
+          <h3>Uploaded Videos</h3>
+          <div id="adminVillageVideoList" class="admin-media-gallery-grid"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- 2. Bus Timings Editor -->
-    <section class="glass-5 panel-card panel-wide">
+    <section class="glass-5 panel-card panel-wide" data-admin-cat="transport">
       <h2>2. Bus Timings Manager</h2>
       <div class="admin-two-col">
         <div>
@@ -271,8 +373,8 @@
       </div>
     </section>
 
-    <!-- 3. Water Timings Editor -->
-    <section class="glass-5 panel-card">
+    <!-- Balanced Row: Water Supply | Emergency Helplines -->
+    <section class="glass-5 panel-card" data-admin-cat="transport">
       <h2>3. Water Supply Manager</h2>
       <form id="waterForm" class="stack-form">
         <label for="waterNoticeInput">Water Notice</label>
@@ -288,61 +390,23 @@
       </form>
     </section>
 
-    <!-- 4. Feedback Email & Single-Admin Security -->
-    <section class="glass-5 panel-card">
-      <h2>4. Feedback Email &amp; Admin Security</h2>
-      <form id="feedbackEmailForm" class="stack-form">
-        <label for="adminFeedbackEmail">Feedback Receiver Email</label>
-        <input type="email" id="adminFeedbackEmail" placeholder="yourname@example.com" required />
-        <label for="adminFeedbackLinkUrl">External Feedback / WhatsApp / Form Link (Optional)</label>
-        <input type="url" id="adminFeedbackLinkUrl" placeholder="https://wa.me/... or https://forms.gle/..." />
-        <label for="adminFeedbackLinkLabel">Feedback Link Button Text</label>
-        <input type="text" id="adminFeedbackLinkLabel" placeholder="e.g., Chat / Feedback Link" value="Open Feedback Link" />
-        <button type="submit" class="neon-btn">Save Feedback Settings</button>
+    <section class="glass-5 panel-card" data-admin-cat="transport">
+      <h2>11. Emergency Helplines (SOS)</h2>
+      <form id="sosAddForm" class="stack-form">
+        <input type="text" id="sosLabelInput" placeholder="Service Name (e.g., Ambulance)" required />
+        <input type="text" id="sosNumberInput" placeholder="Phone Number (e.g., 108)" required />
+        <div class="btn-row">
+          <button type="submit" id="sosSubmitBtn" class="neon-btn">Add Helpline</button>
+          <button type="button" id="sosCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
+        </div>
       </form>
-
-      <hr class="divider" />
-
-      <h3>Change Admin Password</h3>
-      <form id="passwordChangeForm" class="stack-form">
-        <input type="text" id="currentUsername" class="hp-field" autocomplete="username" tabindex="-1" aria-hidden="true" />
-        <input type="password" id="currentPasswordInput" autocomplete="current-password" placeholder="Current Admin Password" required />
-        <input type="password" id="newPasswordInput" minlength="8" autocomplete="new-password" placeholder="New Admin Password (min 8 chars)" required />
-        <input type="password" id="confirmNewPasswordInput" minlength="8" autocomplete="new-password" placeholder="Confirm New Password" required />
-        <button type="submit" class="glass-btn">Update Admin Password</button>
-      </form>
-
-      <hr class="divider" />
-
-      <div class="panel-head">
-        <h3>Local Feedback Copies</h3>
-        <button id="clearFeedbacksBtn" class="delete-btn" type="button">Clear</button>
-      </div>
-      <div id="adminFeedbackList" class="admin-list"></div>
+      <div id="adminSosList" class="admin-list"></div>
     </section>
 
-    <!-- 5. Direct GitHub Auto-Sync & Supabase -->
-    <section id="contentDatabaseSection" class="glass-5 panel-card panel-wide">
-      <h2>5. Direct GitHub Auto-Sync &amp; Supabase</h2>
-      <p class="sub-copy">Every update saved in the Admin Panel saves directly to Supabase and automatically commits to GitHub (<code>data/published-content.json</code> &amp; <code>data/village-data.js</code>). Live dashboards refresh automatically.</p>
-      <div class="btn-row">
-        <button id="syncGithubBtn" class="neon-btn" type="button">Sync to GitHub Now</button>
-        <button id="reloadRemoteBtn" class="glass-btn" type="button">Reload Latest Database Content</button>
-        <button id="downloadBackupBtn" class="glass-btn" type="button">Download JSON Backup</button>
-      </div>
-      <p id="databaseStatus" class="muted-tag" role="status" aria-live="polite"></p>
-      <p id="githubSyncStatus" class="muted-tag" role="status" aria-live="polite"></p>
-      <div class="panel-head">
-        <h3>Recent Administrative Changes</h3>
-      </div>
-      <div id="adminAuditList" class="admin-list"></div>
-      <p id="adminStatus" class="success-text" role="status" aria-live="polite"></p>
-    </section>
-
-    <!-- 6. Events Manager -->
-    <section class="glass-5 panel-card">
+    <!-- Balanced Row: Events | News & Alerts -->
+    <section class="glass-5 panel-card" data-admin-cat="content">
       <h2>6. Events Manager</h2>
-      <p class="sub-copy">Add, edit, or delete upcoming village events, festivals, or meetings. Leave empty to show "Coming Soon".</p>
+      <p class="sub-copy">Add, edit, or delete upcoming village events, festivals, or meetings.</p>
       <form id="eventAddForm" class="stack-form">
         <input type="text" id="eventTitleInput" placeholder="Event Title (e.g., Pongal Festival)" required />
         <input type="text" id="eventDateInput" placeholder="Date &amp; Time (e.g., 15 Jan 2027, 09:00 AM)" />
@@ -356,126 +420,9 @@
       <div id="adminEventList" class="admin-list"></div>
     </section>
 
-    <!-- 7. Village Images Manager (Direct Photo Upload) -->
-    <section id="villageImagesSection" class="glass-5 panel-card">
-      <h2>7. Village Images Manager (Direct Upload)</h2>
-      <p class="sub-copy">Upload a photo straight from your phone/PC or enter an image URL. Reflected immediately on the dashboard!</p>
-      <form id="villageImageAddForm" class="stack-form">
-        <input type="text" id="villageImgTitleInput" placeholder="Image Title (e.g., Village Temple)" required />
-        <div class="upload-inline-box">
-          <label class="glass-btn upload-trigger-btn">
-            📷 Choose &amp; Upload Photo
-            <input type="file" id="villageImgFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
-          </label>
-          <span id="villageImgUploadStatus" class="muted-tag">Or paste URL below</span>
-        </div>
-        <img id="villageImgPreview" class="admin-media-preview-large" alt="Village image preview" hidden />
-        <textarea id="villageImgUrlInput" class="auto-grow" rows="1" placeholder="Image Path, URL, or uploaded automatically" required></textarea>
-        <textarea id="villageImgCaptionInput" class="auto-grow" rows="1" placeholder="Short Caption (Optional)"></textarea>
-        <div class="btn-row">
-          <button type="submit" id="villageImgSubmitBtn" class="neon-btn">Add Village Image</button>
-          <button type="button" id="villageImgCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
-        </div>
-      </form>
-      <div id="adminVillageImageList" class="admin-list"></div>
-    </section>
-
-    <!-- 8. Village Videos Manager (Direct Video Upload) -->
-    <section id="villageVideosSection" class="glass-5 panel-card">
-      <h2>8. Village Videos Manager (Direct Upload)</h2>
-      <p class="sub-copy">Upload an MP4/WebM video from your device or paste a YouTube link. Reflected immediately on the dashboard!</p>
-      <form id="villageVideoAddForm" class="stack-form">
-        <input type="text" id="villageVidTitleInput" placeholder="Video Title (e.g., Village Festival Highlights)" required />
-        <div class="upload-inline-box">
-          <label class="glass-btn upload-trigger-btn">
-            🎬 Choose &amp; Upload Video
-            <input type="file" id="villageVidFile" accept="video/mp4,video/webm,video/ogg" hidden />
-          </label>
-          <span id="villageVidUploadStatus" class="muted-tag">Or paste YouTube / Video link below</span>
-        </div>
-        <video id="villageVidPreview" class="admin-video-preview" controls muted hidden></video>
-        <textarea id="villageVidUrlInput" class="auto-grow" rows="1" placeholder="YouTube Link, Video Path, or uploaded automatically" required></textarea>
-        <textarea id="villageVidDescInput" class="auto-grow" rows="1" placeholder="Short Description (Optional)"></textarea>
-        <div class="btn-row">
-          <button type="submit" id="villageVidSubmitBtn" class="neon-btn">Add Village Video</button>
-          <button type="button" id="villageVidCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
-        </div>
-      </form>
-      <div id="adminVillageVideoList" class="admin-list"></div>
-    </section>
-
-    <!-- 9. Village Highlights Manager -->
-    <section class="glass-5 panel-card">
-      <h2>9. Village Highlights Manager</h2>
-      <form id="highlightAddForm" class="stack-form">
-        <input type="text" id="highlightTitleInput" placeholder="Highlight Title" required />
-        <textarea id="highlightDescInput" class="auto-grow" rows="2" placeholder="Highlight Description" required></textarea>
-        <div class="btn-row">
-          <button type="submit" id="highlightSubmitBtn" class="neon-btn">Add Highlight</button>
-          <button type="button" id="highlightCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
-        </div>
-      </form>
-      <div id="adminHighlightList" class="admin-list"></div>
-    </section>
-
-    <!-- 10. Location & Post Office Editor -->
-    <section class="glass-5 panel-card">
-      <h2>10. Location &amp; Post Office</h2>
-      <form id="locationForm" class="stack-form">
-        <label for="locVillageInput">Village Name</label>
-        <input type="text" id="locVillageInput" required />
-
-        <label for="locMapUrlInput">Village Google Maps URL</label>
-        <input type="url" id="locMapUrlInput" placeholder="https://maps.app.goo.gl/..." />
-
-        <label for="locPostInput">Post</label>
-        <input type="text" id="locPostInput" required />
-
-        <label for="locTalukInput">Taluk</label>
-        <input type="text" id="locTalukInput" required />
-
-        <label for="locDistrictInput">District</label>
-        <input type="text" id="locDistrictInput" required />
-
-        <label for="locStateInput">State</label>
-        <input type="text" id="locStateInput" required />
-
-        <hr class="divider" />
-
-        <label for="postNameInput">Post Office Name</label>
-        <input type="text" id="postNameInput" required />
-
-        <label for="postServingInput">Serving Area</label>
-        <input type="text" id="postServingInput" required />
-
-        <label for="postHoursInput">Working Hours</label>
-        <input type="text" id="postHoursInput" required />
-
-        <label for="postMapUrlInput">Post Office Google Maps URL</label>
-        <input type="url" id="postMapUrlInput" placeholder="https://maps.app.goo.gl/..." />
-
-        <button type="submit" class="neon-btn">Save Location &amp; Post Office</button>
-      </form>
-    </section>
-
-    <!-- 11. Emergency Helplines (SOS) Manager -->
-    <section class="glass-5 panel-card">
-      <h2>11. Emergency Helplines (SOS)</h2>
-      <form id="sosAddForm" class="stack-form">
-        <input type="text" id="sosLabelInput" placeholder="Service Name (e.g., Ambulance)" required />
-        <input type="text" id="sosNumberInput" placeholder="Phone Number (e.g., 108)" required />
-        <div class="btn-row">
-          <button type="submit" id="sosSubmitBtn" class="neon-btn">Add Helpline</button>
-          <button type="button" id="sosCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
-        </div>
-      </form>
-      <div id="adminSosList" class="admin-list"></div>
-    </section>
-
-    <!-- 12. News & Alerts Manager -->
-    <section class="glass-5 panel-card">
+    <section class="glass-5 panel-card" data-admin-cat="content">
       <h2>12. News &amp; Alerts Manager</h2>
-      <p class="sub-copy">Add, edit, or delete village announcements, power cut alerts, or Panchayat notices. Leave empty to show "Coming Soon".</p>
+      <p class="sub-copy">Add, edit, or delete announcements, power cut alerts, or Panchayat notices.</p>
       <form id="newsAddForm" class="stack-form">
         <input type="text" id="newsTitleInput" placeholder="Title (e.g., Power Maintenance)" required />
         <input type="text" id="newsCategoryInput" placeholder="Category (Notice / Urgent / Power Cut)" value="Notice" />
@@ -489,10 +436,40 @@
       <div id="adminNewsList" class="admin-list"></div>
     </section>
 
-    <!-- 13. Shops & Services Manager -->
-    <section class="glass-5 panel-card">
+    <!-- Balanced Row: Village Highlights | Useful Links -->
+    <section class="glass-5 panel-card" data-admin-cat="content">
+      <h2>9. Village Highlights Manager</h2>
+      <p class="sub-copy">Manage the highlight cards shown on the Home dashboard.</p>
+      <form id="highlightAddForm" class="stack-form">
+        <input type="text" id="highlightTitleInput" placeholder="Highlight Title" required />
+        <textarea id="highlightDescInput" class="auto-grow" rows="2" placeholder="Highlight Description" required></textarea>
+        <div class="btn-row">
+          <button type="submit" id="highlightSubmitBtn" class="neon-btn">Add Highlight</button>
+          <button type="button" id="highlightCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
+        </div>
+      </form>
+      <div id="adminHighlightList" class="admin-list"></div>
+    </section>
+
+    <section class="glass-5 panel-card" data-admin-cat="content">
+      <h2>14. Useful Village Links Manager</h2>
+      <p class="sub-copy">Add, edit, or delete village portals, WhatsApp groups, or feedback links.</p>
+      <form id="villageLinkAddForm" class="stack-form">
+        <input type="text" id="villageLinkTitleInput" placeholder="Link Title (e.g., Village WhatsApp / TNPDS)" required />
+        <input type="url" id="villageLinkUrlInput" placeholder="https://..." required />
+        <textarea id="villageLinkDescInput" class="auto-grow" rows="1" placeholder="Short Description (Optional)"></textarea>
+        <div class="btn-row">
+          <button type="submit" id="villageLinkSubmitBtn" class="neon-btn">Add Village Link</button>
+          <button type="button" id="villageLinkCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
+        </div>
+      </form>
+      <div id="adminVillageLinkList" class="admin-list"></div>
+    </section>
+
+    <!-- Balanced Row: Shops & Services | Location & Post Office -->
+    <section class="glass-5 panel-card" data-admin-cat="content">
       <h2>13. Shops &amp; Services Manager</h2>
-      <p class="sub-copy">Add, edit, or delete local shops, schools, hospitals, or service contacts. Leave empty to show "Coming Soon".</p>
+      <p class="sub-copy">Add, edit, or delete local shops, schools, hospitals, or service contacts.</p>
       <form id="serviceAddForm" class="stack-form">
         <input type="text" id="serviceNameInput" placeholder="Shop / Service Name (e.g., Village Ration Shop)" required />
         <input type="text" id="serviceCategoryInput" placeholder="Category (Shop / Hospital / Electrician / School)" />
@@ -507,24 +484,118 @@
       <div id="adminServiceList" class="admin-list"></div>
     </section>
 
-    <!-- 14. Useful Village & Feedback Links Manager -->
-    <section class="glass-5 panel-card">
-      <h2>14. Useful Village Links Manager</h2>
-      <p class="sub-copy">Add, edit, or delete helpful village portals, WhatsApp groups, or feedback links shown on the Home page.</p>
-      <form id="villageLinkAddForm" class="stack-form">
-        <input type="text" id="villageLinkTitleInput" placeholder="Link Title (e.g., Village WhatsApp / TNPDS)" required />
-        <input type="url" id="villageLinkUrlInput" placeholder="https://..." required />
-        <textarea id="villageLinkDescInput" class="auto-grow" rows="1" placeholder="Short Description (Optional)"></textarea>
-        <div class="btn-row">
-          <button type="submit" id="villageLinkSubmitBtn" class="neon-btn">Add Village Link</button>
-          <button type="button" id="villageLinkCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
+    <section class="glass-5 panel-card" data-admin-cat="content">
+      <h2>10. Location &amp; Post Office</h2>
+      <form id="locationForm" class="stack-form">
+        <div class="admin-two-col">
+          <div class="field-group">
+            <label for="locVillageInput">Village Name</label>
+            <input type="text" id="locVillageInput" required />
+          </div>
+          <div class="field-group">
+            <label for="locPostInput">Post</label>
+            <input type="text" id="locPostInput" required />
+          </div>
+          <div class="field-group">
+            <label for="locTalukInput">Taluk</label>
+            <input type="text" id="locTalukInput" required />
+          </div>
+          <div class="field-group">
+            <label for="locDistrictInput">District</label>
+            <input type="text" id="locDistrictInput" required />
+          </div>
+          <div class="field-group field-span-wide">
+            <label for="locStateInput">State</label>
+            <input type="text" id="locStateInput" required />
+          </div>
+          <div class="field-group field-span-wide">
+            <label for="locMapUrlInput">Village Google Maps URL</label>
+            <input type="url" id="locMapUrlInput" placeholder="https://maps.app.goo.gl/..." />
+          </div>
         </div>
+        <hr class="divider" />
+        <div class="admin-two-col">
+          <div class="field-group">
+            <label for="postNameInput">Post Office Name</label>
+            <input type="text" id="postNameInput" required />
+          </div>
+          <div class="field-group">
+            <label for="postServingInput">Serving Area</label>
+            <input type="text" id="postServingInput" required />
+          </div>
+          <div class="field-group field-span-wide">
+            <label for="postHoursInput">Working Hours</label>
+            <input type="text" id="postHoursInput" required />
+          </div>
+          <div class="field-group field-span-wide">
+            <label for="postMapUrlInput">Post Office Google Maps URL</label>
+            <input type="url" id="postMapUrlInput" placeholder="https://maps.app.goo.gl/..." />
+          </div>
+        </div>
+        <button type="submit" class="neon-btn">Save Location &amp; Post Office</button>
       </form>
-      <div id="adminVillageLinkList" class="admin-list"></div>
+    </section>
+
+    <!-- 4. Feedback Email & Security (Full-Width 2-Col Split) -->
+    <section class="glass-5 panel-card panel-wide" data-admin-cat="security">
+      <h2>4. Feedback Email, Password &amp; Local Feedback Copies</h2>
+      <div class="admin-two-col">
+        <div>
+          <h3>Feedback Settings</h3>
+          <form id="feedbackEmailForm" class="stack-form">
+            <label for="adminFeedbackEmail">Feedback Receiver Email</label>
+            <input type="email" id="adminFeedbackEmail" placeholder="yourname@example.com" required />
+            <label for="adminFeedbackLinkUrl">External Feedback / WhatsApp / Form Link (Optional)</label>
+            <input type="url" id="adminFeedbackLinkUrl" placeholder="https://wa.me/... or https://forms.gle/..." />
+            <label for="adminFeedbackLinkLabel">Feedback Link Button Text</label>
+            <input type="text" id="adminFeedbackLinkLabel" placeholder="e.g., Chat / Feedback Link" value="Open Feedback Link" />
+            <button type="submit" class="neon-btn">Save Feedback Settings</button>
+          </form>
+
+          <hr class="divider" />
+
+          <h3>Change Admin Password</h3>
+          <form id="passwordChangeForm" class="stack-form">
+            <input type="text" id="currentUsername" class="hp-field" autocomplete="username" tabindex="-1" aria-hidden="true" />
+            <input type="password" id="currentPasswordInput" autocomplete="current-password" placeholder="Current Admin Password" required />
+            <input type="password" id="newPasswordInput" minlength="8" autocomplete="new-password" placeholder="New Admin Password (min 8 chars)" required />
+            <input type="password" id="confirmNewPasswordInput" minlength="8" autocomplete="new-password" placeholder="Confirm New Password" required />
+            <button type="submit" class="glass-btn">Update Admin Password</button>
+          </form>
+        </div>
+
+        <div>
+          <div class="panel-head">
+            <h3>Local Feedback Copies</h3>
+            <button id="clearFeedbacksBtn" class="delete-btn" type="button">Clear</button>
+          </div>
+          <div id="adminFeedbackList" class="admin-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Direct GitHub Auto-Sync & Supabase -->
+    <section id="contentDatabaseSection" class="glass-5 panel-card panel-wide" data-admin-cat="security">
+      <h2>5. Direct GitHub Auto-Sync &amp; Supabase</h2>
+      <p class="sub-copy">Every update saved in the Admin Studio saves directly to Supabase and automatically commits to GitHub (<code>data/published-content.json</code> &amp; <code>data/village-data.js</code>).</p>
+      <div class="btn-row">
+        <button id="syncGithubBtn" class="neon-btn" type="button">Sync to GitHub Now</button>
+        <button id="reloadRemoteBtn" class="glass-btn" type="button">Reload Latest Database Content</button>
+        <button id="downloadBackupBtn" class="glass-btn" type="button">Download JSON Backup</button>
+      </div>
+      <div class="sync-status-row">
+        <p id="databaseStatus" class="muted-tag" role="status" aria-live="polite"></p>
+        <p id="githubSyncStatus" class="muted-tag" role="status" aria-live="polite"></p>
+      </div>
+      <div class="panel-head">
+        <h3>Recent Administrative Changes</h3>
+      </div>
+      <div id="adminAuditList" class="admin-list"></div>
+      <p id="adminStatus" class="success-text" role="status" aria-live="polite"></p>
     </section>
 
     <!-- 15. Every Dashboard Word, Title, Button, Badge & Label -->
-    <section id="uiTextSection" class="glass-5 panel-card panel-wide">
+    <section id="uiTextSection" class="glass-5 panel-card panel-wide" data-admin-cat="labels">
       <h2>15. Edit Every Dashboard Word, Title, Button &amp; Label</h2>
       <p class="sub-copy">Change ANY word on the website — browser title, navigation tabs, pills ("Main Road Bus Stop"), button text ("Open Bus Stand in Maps"), table headers, placeholders, or "Coming Soon" notes. Boxes expand automatically for longer text, and every change auto-translates to all 23 languages!</p>
       <div class="ui-text-toolbar">

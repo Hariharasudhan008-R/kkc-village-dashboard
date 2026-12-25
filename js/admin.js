@@ -1,5 +1,5 @@
 (function () {
-  const IDLE_TIMEOUT_MS = 5 * 60 * 1000;
+  const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
   const LAST_ACTIVE_KEY = "kk_admin_last_active";
   let idleTimer = 0;
   let countdownInterval = 0;
@@ -42,7 +42,7 @@
     pill.hidden = false;
   }
 
-  function autoLockAdmin(reason = "Admin panel locked automatically after 5 minutes of inactivity.") {
+  function autoLockAdmin(reason = "Admin panel locked automatically after 15 minutes of inactivity.") {
     if (isLockingOut) return;
     isLockingOut = true;
     clearTimeout(idleTimer);
@@ -333,6 +333,7 @@
   }
 
   async function persistLocal(msg, showPublishReminder = true) {
+    if (typeof renderAdminStats === "function") renderAdminStats();
     const sequence = ++editSequence;
     data.lastUpdated = new Date().toISOString().slice(0, 10);
     data.savedAt = new Date().toISOString();
@@ -475,7 +476,7 @@
       if (rawLastActive && Date.now() - rawLastActive >= IDLE_TIMEOUT_MS) {
         await window.VillageContent.signOut().catch(() => {});
         showAuthGate();
-        authStatus.textContent = "Previous admin session expired after 5 minutes of inactivity.";
+        authStatus.textContent = "Previous admin session expired after 15 minutes of inactivity.";
         return;
       }
       const session = await window.VillageContent.getSession();
@@ -710,6 +711,57 @@
     }
   }
 
+  function renderAdminStats() {
+    const bar = document.getElementById("adminStatsBar");
+    if (!bar) return;
+    let fbCount = 0;
+    try {
+      const fbList = JSON.parse(localStorage.getItem("kk_feedbacks") || "[]");
+      fbCount = Array.isArray(fbList) ? fbList.length : 0;
+    } catch {}
+    const stats = [
+      ["🚌", (data.buses?.length || 0) + (data.poovalurBuses?.length || 0), "Bus Timings"],
+      ["📷", data.villageImages?.length || 0, "Gallery Photos"],
+      ["🎬", data.villageVideos?.length || 0, "Gallery Videos"],
+      ["📅", data.events?.length || 0, "Events"],
+      ["📢", data.news?.length || 0, "News & Alerts"],
+      ["🏪", data.services?.length || 0, "Shops & Services"],
+      ["🔗", data.villageLinks?.length || 0, "Useful Links"],
+      ["💬", fbCount, "Local Feedback"]
+    ];
+    bar.innerHTML = stats
+      .map(
+        ([icon, count, label]) => `
+        <div class="admin-kpi-item">
+          <span class="admin-kpi-icon" aria-hidden="true">${icon}</span>
+          <div>
+            <strong>${escapeHtml(count)}</strong>
+            <span>${escapeHtml(label)}</span>
+          </div>
+        </div>`
+      )
+      .join("");
+  }
+
+  function initAdminFilterTabs() {
+    const filterBar = document.getElementById("adminFilterBar");
+    if (!filterBar) return;
+    const tabs = Array.from(filterBar.querySelectorAll("[data-admin-filter]"));
+    const sections = Array.from(document.querySelectorAll("#adminApp section[data-admin-cat]"));
+    function applyFilter(cat) {
+      tabs.forEach((t) => t.classList.toggle("active", t.dataset.adminFilter === cat));
+      sections.forEach((sec) => {
+        sec.hidden = cat !== "all" && sec.dataset.adminCat !== cat;
+      });
+      resizeAllBoxes(document.getElementById("adminApp"));
+    }
+    filterBar.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-admin-filter]");
+      if (!btn) return;
+      applyFilter(btn.dataset.adminFilter || "all");
+    });
+  }
+
   function populateFields() {
     const logoSrc = data.images?.logo || "images/logo.png";
     document.getElementById("adminLogoImg").value = logoSrc;
@@ -778,6 +830,7 @@
     renderVillageLinkList();
     renderLocalFeedbacks();
     populateUiTextFields();
+    renderAdminStats();
     resizeAllBoxes();
   }
 
@@ -1006,26 +1059,57 @@
     const container = document.getElementById("adminVillageImageList");
     const items = data.villageImages || [];
     if (!items.length) {
-      container.innerHTML = `<p class="sub-copy">No village images added yet (Dashboard shows "Coming Soon").</p>`;
+      container.innerHTML = `<p class="sub-copy media-empty-note">No gallery photos yet — click <strong>Upload Photo</strong> to add your first village photo!</p>`;
+      renderAdminStats();
       return;
     }
     container.innerHTML = items
       .map((item, idx) => {
-        const displaySrc = /^data:image\//i.test(item.url || "") ? "Uploaded Photo" : item.url;
-        const thumbHtml = isSafeUrlOrPath(item.url) && item.url
-          ? `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.title)}" class="admin-media-preview" style="width:44px;height:44px;border-radius:8px;" />`
-          : "";
+        const isInline = /^data:image\//i.test(item.url || "");
+        const sourceLabel = isInline ? "Uploaded Photo" : item.url;
+        const previewHtml = isSafeUrlOrPath(item.url) && item.url
+          ? `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.title)}" class="media-gallery-thumb" loading="lazy" decoding="async" />`
+          : `<div class="media-gallery-placeholder">🖼️</div>`;
         return `
-        <div class="admin-row">
-          ${thumbHtml}
-          <span><strong>${escapeHtml(item.title)}</strong> • ${escapeHtml(displaySrc)}</span>
-          <div class="row-actions">
-            <button class="edit-btn" data-index="${idx}" type="button">Edit</button>
-            <button class="delete-btn" data-index="${idx}" type="button">Delete</button>
+        <article class="media-gallery-card">
+          ${previewHtml}
+          <div class="media-gallery-body">
+            <strong>${escapeHtml(item.title || "Village Photo")}</strong>
+            ${item.caption ? `<p>${escapeHtml(item.caption)}</p>` : ""}
+            <span class="ui-text-default">${escapeHtml(sourceLabel)}</span>
+            <div class="row-actions media-card-actions">
+              <label class="glass-btn mini-action-btn upload-trigger-btn">
+                📤 Replace
+                <input type="file" class="replace-img-file" data-index="${idx}" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+              </label>
+              <button class="edit-btn mini-action-btn" data-index="${idx}" type="button">✏️ Edit</button>
+              <button class="delete-btn mini-action-btn" data-index="${idx}" type="button">🗑️ Delete</button>
+            </div>
           </div>
-        </div>`;
+        </article>`;
       })
       .join("");
+
+    container.querySelectorAll(".replace-img-file").forEach((fileInput) => {
+      fileInput.addEventListener("change", async () => {
+        const idx = Number(fileInput.dataset.index);
+        const file = fileInput.files?.[0];
+        if (!file || !data.villageImages[idx]) return;
+        try {
+          const mediaUrl = await processUploadedMedia(file, {
+            folder: "gallery",
+            statusTarget: document.getElementById("villageImgUploadStatus")
+          });
+          data.villageImages[idx] = { ...data.villageImages[idx], url: mediaUrl };
+          await persistLocal("Village photo replaced & live!");
+          renderVillageImageList();
+        } catch (err) {
+          showFormError(err.message);
+        } finally {
+          fileInput.value = "";
+        }
+      });
+    });
 
     container.querySelectorAll(".edit-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1053,28 +1137,66 @@
         renderVillageImageList();
       });
     });
+    renderAdminStats();
   }
 
   function renderVillageVideoList() {
     const container = document.getElementById("adminVillageVideoList");
     const items = data.villageVideos || [];
     if (!items.length) {
-      container.innerHTML = `<p class="sub-copy">No village videos added yet (Dashboard shows "Coming Soon").</p>`;
+      container.innerHTML = `<p class="sub-copy media-empty-note">No gallery videos yet — click <strong>Upload Video</strong> or paste a YouTube link!</p>`;
+      renderAdminStats();
       return;
     }
     container.innerHTML = items
       .map((item, idx) => {
-        const displaySrc = /^data:video\//i.test(item.url || "") ? "Uploaded Video" : item.url;
+        const urlStr = String(item.url || "");
+        const isInline = /^data:video\//i.test(urlStr);
+        const isDirectVid = isInline || /\.(mp4|webm|ogg)($|\?)/i.test(urlStr);
+        const previewHtml = isDirectVid && isSafeUrlOrPath(urlStr)
+          ? `<video src="${escapeHtml(urlStr)}" class="media-gallery-thumb" controls preload="metadata" muted></video>`
+          : `<div class="media-gallery-placeholder">🎬 <span>Video Link</span></div>`;
         return `
-        <div class="admin-row">
-          <span><strong>${escapeHtml(item.title)}</strong> • ${escapeHtml(displaySrc)}</span>
-          <div class="row-actions">
-            <button class="edit-btn" data-index="${idx}" type="button">Edit</button>
-            <button class="delete-btn" data-index="${idx}" type="button">Delete</button>
+        <article class="media-gallery-card">
+          ${previewHtml}
+          <div class="media-gallery-body">
+            <strong>${escapeHtml(item.title || "Village Video")}</strong>
+            ${item.desc ? `<p>${escapeHtml(item.desc)}</p>` : ""}
+            <span class="ui-text-default">${escapeHtml(isInline ? "Uploaded Video" : urlStr)}</span>
+            <div class="row-actions media-card-actions">
+              <label class="glass-btn mini-action-btn upload-trigger-btn">
+                📤 Replace
+                <input type="file" class="replace-vid-file" data-index="${idx}" accept="video/mp4,video/webm,video/ogg" hidden />
+              </label>
+              <button class="edit-btn mini-action-btn" data-index="${idx}" type="button">✏️ Edit</button>
+              <button class="delete-btn mini-action-btn" data-index="${idx}" type="button">🗑️ Delete</button>
+            </div>
           </div>
-        </div>`;
+        </article>`;
       })
       .join("");
+
+    container.querySelectorAll(".replace-vid-file").forEach((fileInput) => {
+      fileInput.addEventListener("change", async () => {
+        const idx = Number(fileInput.dataset.index);
+        const file = fileInput.files?.[0];
+        if (!file || !data.villageVideos[idx]) return;
+        try {
+          const mediaUrl = await processUploadedMedia(file, {
+            folder: "videos",
+            isVideo: true,
+            statusTarget: document.getElementById("villageVidUploadStatus")
+          });
+          data.villageVideos[idx] = { ...data.villageVideos[idx], url: mediaUrl };
+          await persistLocal("Village video replaced & live!");
+          renderVillageVideoList();
+        } catch (err) {
+          showFormError(err.message);
+        } finally {
+          fileInput.value = "";
+        }
+      });
+    });
 
     container.querySelectorAll(".edit-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1106,6 +1228,7 @@
         renderVillageVideoList();
       });
     });
+    renderAdminStats();
   }
 
   function renderHighlightList() {
@@ -2218,6 +2341,25 @@
     );
   })();
 
+  document.querySelectorAll("[data-reset-core]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const key = btn.getAttribute("data-reset-core");
+      const slot = CORE_IMAGE_SLOT_MAP[key];
+      if (!slot) return;
+      const inputEl = document.getElementById(slot.inputId);
+      const previewEl = document.getElementById(slot.previewId);
+      if (inputEl) inputEl.value = slot.defaultPath;
+      updatePreviewElement(previewEl, slot.defaultPath, slot.defaultPath);
+      data.images = { ...(data.images || {}), [key]: slot.defaultPath };
+      if (key === "logo") {
+        const adminHeaderLogo = document.getElementById("adminBrandLogoImg");
+        if (adminHeaderLogo) adminHeaderLogo.src = slot.defaultPath;
+      }
+      await persistLocal(`${slot.label} reset to default!`);
+    });
+  });
+
+  initAdminFilterTabs();
   checkExistingSession();
   resetIdleTimer();
 })();
