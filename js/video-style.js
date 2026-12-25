@@ -1192,9 +1192,23 @@
     opRange.step = "0.05";
     opWrap.appendChild(opRange);
 
+    const topHud = document.createElement("div");
+    topHud.className = "video-player-top-hud";
+    const liveChip = document.createElement("span");
+    liveChip.className = "video-hud-chip";
+    const liveDot = document.createElement("span");
+    liveDot.className = "video-hud-dot";
+    const liveText = document.createElement("span");
+    liveText.textContent = "Live Preview";
+    liveChip.append(liveDot, liveText);
+    const indexChip = document.createElement("span");
+    indexChip.className = "video-hud-chip";
+    indexChip.textContent = "01 / 23";
+    topHud.append(liveChip, indexChip);
+
     controls.append(prevBtn, playPauseBtn, nextBtn, speedSel, opWrap);
     overlay.append(meta, controls);
-    playerShell.append(playerCanvas, playerVideo, overlay);
+    playerShell.append(playerCanvas, playerVideo, topHud, overlay);
 
     // Filter Pills
     const filterRow = document.createElement("div");
@@ -1242,10 +1256,14 @@
     let previewT = 0;
 
     function updateMeta(id) {
+      const allPlayable = getMergedPresets().filter((p) => p.id !== "none");
       const preset = getPreset(id) || getPreset("jjk-gojo");
+      const idx = Math.max(0, allPlayable.findIndex((p) => p.id === preset.id));
       badge.textContent = preset.series + (preset.videoUrl ? " • Uploaded Video" : "");
       pName.textContent = preset.name;
       pPower.textContent = preset.power;
+      indexChip.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(allPlayable.length).padStart(2, "0")}`;
+      playerShell.style.setProperty("--vp-current-accent", preset.accent || "#22f3e8");
       if (preset.videoUrl) {
         playerCanvas.hidden = true;
         playerVideo.hidden = false;
@@ -1405,7 +1423,10 @@
     doneBtn.addEventListener("click", close);
     backdrop.addEventListener("click", close);
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !modal.hidden) close();
+      if (modal.hidden) return;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowRight") stepPreset(1);
+      else if (e.key === "ArrowLeft") stepPreset(-1);
     });
 
     triggerBtn.addEventListener("click", () => {
