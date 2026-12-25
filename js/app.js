@@ -192,7 +192,7 @@
     if (layoutSelEl) layoutSelEl.hidden = ctrl.showLayoutPicker === false;
     if (styleBtnEl) styleBtnEl.hidden = ctrl.showStyleButton === false;
     if (animBtnEl) animBtnEl.hidden = ctrl.showStyleButton === false;
-    if (videoBtnEl) videoBtnEl.hidden = ctrl.showStyleButton === false;
+    if (videoBtnEl) videoBtnEl.hidden = ctrl.showStyleButton === false || ctrl.enableVideoStyle === false;
     if (clockEl) clockEl.hidden = ctrl.showLiveClock === false;
     if (shareEl) shareEl.hidden = ctrl.showShareButton === false;
     if (quickGridEl) quickGridEl.hidden = ctrl.showQuickAccess === false;

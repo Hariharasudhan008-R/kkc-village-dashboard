@@ -351,6 +351,7 @@ for (const reqId of [
   'adminOpenAnimationStudioBtn',
   'adminOpenVideoStudioBtn',
   'ctrlVideoStyle',
+  'ctrlEnableVideoStyle',
   'videoStyleManagerSection',
   'videoStyleForm',
   'vsFileInput',

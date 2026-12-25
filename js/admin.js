@@ -1007,6 +1007,7 @@
     festivalTitle: "",
     festivalMessage: "",
     enableParticles: true,
+    enableVideoStyle: true,
     showLiquidOrbs: true,
     showBgGrid: true,
     showLayoutPicker: true,
@@ -1043,7 +1044,11 @@
     if (window.VideoStyleStudio?.refresh) {
       window.VideoStyleStudio.refresh(data);
     } else if (window.VideoStyleStudio?.apply) {
-      window.VideoStyleStudio.apply({ videoStyle: c.videoStyle || "none", opacity: 0.88, speed: 1 });
+      window.VideoStyleStudio.apply({
+        videoStyle: c.enableVideoStyle === false ? "none" : (c.videoStyle || "none"),
+        opacity: 0.88,
+        speed: 1
+      });
     }
     document.body.classList.remove("hide-liquid-orbs", "hide-bg-grid");
     document.documentElement.classList.remove("font-large", "font-small");
@@ -1083,6 +1088,7 @@
     setVal("ctrlMaintenanceMsg", ctrl.maintenanceMsg || "");
     setVal("ctrlFooterText", ctrl.footerText || "");
     setChk("ctrlEnableParticles", ctrl.enableParticles);
+    setChk("ctrlEnableVideoStyle", ctrl.enableVideoStyle !== false);
     setChk("ctrlShowLiquidOrbs", ctrl.showLiquidOrbs);
     setChk("ctrlShowBgGrid", ctrl.showBgGrid);
     setChk("ctrlShowLayoutPicker", ctrl.showLayoutPicker);
@@ -2522,6 +2528,7 @@
       festivalTitle: cleanText(document.getElementById("ctrlFestivalTitle").value),
       festivalMessage: cleanText(document.getElementById("ctrlFestivalMessage").value),
       enableParticles: document.getElementById("ctrlEnableParticles").checked,
+      enableVideoStyle: document.getElementById("ctrlEnableVideoStyle").checked,
       showLiquidOrbs: document.getElementById("ctrlShowLiquidOrbs").checked,
       showBgGrid: document.getElementById("ctrlShowBgGrid").checked,
       showLayoutPicker: document.getElementById("ctrlShowLayoutPicker").checked,

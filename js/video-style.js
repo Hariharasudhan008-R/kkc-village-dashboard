@@ -1113,11 +1113,21 @@
     header.className = "style-studio-header";
     const title = document.createElement("h3");
     title.textContent = "🎬 Video Style — Live Anime Player";
+    const headerActions = document.createElement("div");
+    headerActions.style.display = "flex";
+    headerActions.style.alignItems = "center";
+    headerActions.style.gap = "8px";
+    const headerToggleBtn = document.createElement("button");
+    headerToggleBtn.type = "button";
+    headerToggleBtn.className = "video-toggle-pill is-off";
+    headerToggleBtn.textContent = "○ OFF";
+    headerToggleBtn.title = "Toggle Video Style Background On / Off";
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
     closeBtn.className = "delete-btn";
     closeBtn.textContent = "✕ Close";
-    header.append(title, closeBtn);
+    headerActions.append(headerToggleBtn, closeBtn);
+    header.append(title, headerActions);
 
     // Web-Player Preview Shell
     const playerShell = document.createElement("div");
@@ -1285,6 +1295,7 @@
       previewId = id === "none" ? "jjk-gojo" : id;
       updateMeta(previewId);
       applyVideoStyle(next);
+      if (typeof syncToggleUI === "function") syncToggleUI();
       renderGrid();
     }
 
@@ -1357,9 +1368,28 @@
       writeSaved(next);
       applyVideoStyle(next);
     });
-    offBtn.addEventListener("click", () => selectPreset("none"));
+    function syncToggleUI() {
+      const active = getPrefs().videoStyle !== "none";
+      headerToggleBtn.textContent = active ? "● ON" : "○ OFF";
+      headerToggleBtn.classList.toggle("is-on", active);
+      headerToggleBtn.classList.toggle("is-off", !active);
+      offBtn.textContent = active ? "⏹ Turn Off Video Background" : "▶ Turn On Video Background";
+    }
+
+    function toggleOnOff() {
+      const active = getPrefs().videoStyle !== "none";
+      if (active) {
+        selectPreset("none");
+      } else {
+        selectPreset(previewId && previewId !== "none" ? previewId : "jjk-gojo");
+      }
+    }
+
+    headerToggleBtn.addEventListener("click", toggleOnOff);
+    offBtn.addEventListener("click", toggleOnOff);
 
     refreshModalUIFn = () => {
+      syncToggleUI();
       if (!modal.hidden) {
         updateMeta(previewId);
         renderGrid();
@@ -1383,6 +1413,7 @@
       previewId = cur.videoStyle !== "none" ? cur.videoStyle : "jjk-gojo";
       speedSel.value = String(cur.speed);
       opRange.value = String(cur.opacity);
+      syncToggleUI();
       updateMeta(previewId);
       renderGrid();
       modal.hidden = false;
@@ -1410,6 +1441,10 @@
       if (refreshModalUIFn) refreshModalUIFn();
     },
     applyWithDefaults(adminControls) {
+      if (adminControls?.enableVideoStyle === false) {
+        applyVideoStyle({ videoStyle: "none", opacity: 0.88, speed: 1 });
+        return;
+      }
       const saved = readSaved();
       if (saved) {
         applyVideoStyle(getPrefs());
