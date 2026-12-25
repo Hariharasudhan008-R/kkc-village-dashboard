@@ -5714,6 +5714,163 @@ body.theme-classic .is-liquid-zoom {
     0 0 0 1px rgba(37, 99, 235, 0.18) !important;
 }
 
+/* Feedback Native Place & Topic Responsive 2-Column Row */
+.fb-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fb-two-col input,
+.fb-two-col select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 640px) {
+  .fb-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================================
+   DISTINCT COLOR HIERARCHY FOR TITLES, SUBTITLES & HEADINGS
+   (Applied across BOTH Public Dashboard & Admin Studio)
+   ========================================================= */
+.brand h1 {
+  background: linear-gradient(115deg, #f8fafc 10%, #67e8f9 65%, #c4b5fd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+.brand p {
+  color: #7dd3fc !important;
+}
+
+/* Per-section vibrant H2 titles & distinct subtitle colors (Public Dashboard) */
+#home h2 { color: #38bdf8 !important; }
+#home .sub-copy, #home .hero-text p { color: #cbd5e1 !important; }
+#home .section-label { color: #a5f3fc !important; }
+
+#bus h2 { color: #fbbf24 !important; }
+#bus .sub-copy, #bus .bus-hero-text p { color: #fde68a !important; }
+
+#water h2 { color: #2dd4bf !important; }
+#water .sub-copy { color: #99f6e4 !important; }
+
+#location h2 { color: #4ade80 !important; }
+#location .sub-copy { color: #bbf7d0 !important; }
+
+#feedback h2 { color: #f472b6 !important; }
+#feedback .sub-copy { color: #fbcfe8 !important; }
+
+#village-images h2 { color: #c084fc !important; }
+#village-images .sub-copy { color: #e9d5ff !important; }
+
+#village-videos h2 { color: #818cf8 !important; }
+#village-videos .sub-copy { color: #c7d2fe !important; }
+
+#events h2 { color: #fb923c !important; }
+#events .sub-copy { color: #fed7aa !important; }
+
+#village-news h2 { color: #f87171 !important; }
+#village-news .sub-copy { color: #fecaca !important; }
+
+#voice-notes h2 { color: #34d399 !important; }
+#voice-notes .sub-copy { color: #a7f3d0 !important; }
+
+#services h2 { color: #fcd34d !important; }
+#services .sub-copy { color: #fef08a !important; }
+
+/* Distinct H3 card subheadings across Public & Admin */
+.info-card h3,
+.panel-card h3 {
+  color: #bae6fd !important;
+}
+
+.cards-grid > :nth-child(3n+2) h3 {
+  color: #fde68a !important;
+}
+
+.cards-grid > :nth-child(3n+3) h3 {
+  color: #d8b4fe !important;
+}
+
+/* Distinct rotating colors for EVERY Admin Studio section title & subtitle */
+.admin-panel-body #adminApp > section:nth-of-type(6n+1) > h2 { color: #38bdf8 !important; }
+.admin-panel-body #adminApp > section:nth-of-type(6n+2) > h2 { color: #fbbf24 !important; }
+.admin-panel-body #adminApp > section:nth-of-type(6n+3) > h2 { color: #4ade80 !important; }
+.admin-panel-body #adminApp > section:nth-of-type(6n+4) > h2 { color: #f472b6 !important; }
+.admin-panel-body #adminApp > section:nth-of-type(6n+5) > h2 { color: #c084fc !important; }
+.admin-panel-body #adminApp > section:nth-of-type(6n+6) > h2 { color: #fb923c !important; }
+
+.admin-panel-body #adminApp > section:nth-of-type(6n+1) > .sub-copy { color: #bae6fd !important; }
+.admin-panel-body #adminApp > section:nth-of-type(6n+2) > .sub-copy { color: #fde68a !important; }
+.admin-panel-body #adminApp > section:nth-of-type(6n+3) > .sub-copy { color: #bbf7d0 !important; }
+.admin-panel-body #adminApp > section:nth-of-type(6n+4) > .sub-copy { color: #fbcfe8 !important; }
+.admin-panel-body #adminApp > section:nth-of-type(6n+5) > .sub-copy { color: #e9d5ff !important; }
+.admin-panel-body #adminApp > section:nth-of-type(6n+6) > .sub-copy { color: #fed7aa !important; }
+
+.admin-panel-body .field-group label {
+  color: #7dd3fc !important;
+}
+
+/* Deep accessible contrast overrides for Light & Classic themes */
+body.theme-light .brand h1,
+body.theme-classic .brand h1 {
+  background: linear-gradient(115deg, #0f172a 15%, #1d4ed8 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+body.theme-light .brand p,
+body.theme-classic .brand p {
+  color: #1d4ed8 !important;
+}
+
+body.theme-light #home h2, body.theme-classic #home h2 { color: #0284c7 !important; }
+body.theme-light #bus h2, body.theme-classic #bus h2 { color: #b45309 !important; }
+body.theme-light #water h2, body.theme-classic #water h2 { color: #0f766e !important; }
+body.theme-light #location h2, body.theme-classic #location h2 { color: #15803d !important; }
+body.theme-light #feedback h2, body.theme-classic #feedback h2 { color: #be185d !important; }
+body.theme-light #village-images h2, body.theme-classic #village-images h2 { color: #7e22ce !important; }
+body.theme-light #village-videos h2, body.theme-classic #village-videos h2 { color: #4338ca !important; }
+body.theme-light #events h2, body.theme-classic #events h2 { color: #c2410c !important; }
+body.theme-light #village-news h2, body.theme-classic #village-news h2 { color: #b91c1c !important; }
+body.theme-light #voice-notes h2, body.theme-classic #voice-notes h2 { color: #047857 !important; }
+body.theme-light #services h2, body.theme-classic #services h2 { color: #a16207 !important; }
+
+body.theme-light .admin-panel-body #adminApp > section:nth-of-type(6n+1) > h2,
+body.theme-classic .admin-panel-body #adminApp > section:nth-of-type(6n+1) > h2 { color: #0369a1 !important; }
+body.theme-light .admin-panel-body #adminApp > section:nth-of-type(6n+2) > h2,
+body.theme-classic .admin-panel-body #adminApp > section:nth-of-type(6n+2) > h2 { color: #b45309 !important; }
+body.theme-light .admin-panel-body #adminApp > section:nth-of-type(6n+3) > h2,
+body.theme-classic .admin-panel-body #adminApp > section:nth-of-type(6n+3) > h2 { color: #15803d !important; }
+body.theme-light .admin-panel-body #adminApp > section:nth-of-type(6n+4) > h2,
+body.theme-classic .admin-panel-body #adminApp > section:nth-of-type(6n+4) > h2 { color: #be185d !important; }
+body.theme-light .admin-panel-body #adminApp > section:nth-of-type(6n+5) > h2,
+body.theme-classic .admin-panel-body #adminApp > section:nth-of-type(6n+5) > h2 { color: #7e22ce !important; }
+body.theme-light .admin-panel-body #adminApp > section:nth-of-type(6n+6) > h2,
+body.theme-classic .admin-panel-body #adminApp > section:nth-of-type(6n+6) > h2 { color: #c2410c !important; }
+
+body.theme-light .sub-copy,
+body.theme-classic .sub-copy,
+body.theme-light .admin-panel-body #adminApp > section > .sub-copy,
+body.theme-classic .admin-panel-body #adminApp > section > .sub-copy {
+  color: #334155 !important;
+}
+
+body.theme-light .info-card h3,
+body.theme-classic .info-card h3,
+body.theme-light .panel-card h3,
+body.theme-classic .panel-card h3 {
+  color: #0c4a6e !important;
+}
+
 @media (max-width: 1460px) and (min-width: 1100px) {
   .admin-panel-body .topbar {
     flex-wrap: wrap;

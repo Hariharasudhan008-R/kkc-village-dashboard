@@ -1089,7 +1089,9 @@
     const defaultBtnText = submitBtn.textContent;
 
     const name = document.getElementById("fbName").value.trim().slice(0, 80);
+    const native = (document.getElementById("fbNative")?.value || "").trim().slice(0, 80);
     const phone = document.getElementById("fbPhone").value.trim().slice(0, 20);
+    const topic = (document.getElementById("fbTopic")?.value || "General Doubt").trim().slice(0, 60);
     const rating = Number(fbRatingInput?.value || 0) || "";
     const message = document.getElementById("fbMsg").value.trim().slice(0, 1000);
     const honeypot = (document.getElementById("fbWebsite")?.value || "").trim();
@@ -1118,7 +1120,7 @@
     } catch {
       list = [];
     }
-    list.push({ name, phone, rating, message, date: dateStr });
+    list.push({ name, native, phone, topic, rating, message, date: dateStr });
     if (list.length > 50) list = list.slice(-50);
     localStorage.setItem("kk_feedbacks", JSON.stringify(list));
 
@@ -1156,9 +1158,11 @@
         if (web3Key) {
           const formData = new FormData();
           formData.append("access_key", web3Key);
-          formData.append("subject", `Karuppukurichi Feedback from ${name}`);
+          formData.append("subject", `[${topic}] Karuppukurichi Feedback from ${name}${native ? ` (${native})` : ""}`);
           formData.append("from_name", "KKC Village Dashboard");
           formData.append("name", name);
+          formData.append("nativePlace", native || "Not provided");
+          formData.append("topic", topic);
           formData.append("phone", phone || "Not provided");
           formData.append("appRating", rating ? `${rating} / 5 Stars` : "Not rated");
           formData.append("submittedAt", dateStr);

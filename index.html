@@ -333,8 +333,22 @@
           Send bus timing updates, water alerts, or questions directly.
         </p>
         <form id="feedbackForm" class="stack-form">
-          <input type="text" id="fbName" maxlength="80" placeholder="Your Name" data-i18n-placeholder="fbNamePlaceholder" required />
-          <input type="tel" id="fbPhone" maxlength="20" placeholder="Phone Number (Optional)" data-i18n-placeholder="fbPhonePlaceholder" />
+          <div class="fb-two-col">
+            <input type="text" id="fbName" maxlength="80" placeholder="Your Name" data-i18n-placeholder="fbNamePlaceholder" required />
+            <input type="text" id="fbNative" maxlength="80" placeholder="Your Native Place / Village (e.g., Karuppukurichi)" required />
+          </div>
+          <div class="fb-two-col">
+            <input type="tel" id="fbPhone" maxlength="20" placeholder="Phone Number (Optional)" data-i18n-placeholder="fbPhonePlaceholder" />
+            <select id="fbTopic" class="glass-select" aria-label="Feedback Topic">
+              <option value="General Doubt">❓ General Doubt / Question</option>
+              <option value="Bus Timing Update">🚌 Bus Timing Update</option>
+              <option value="Water Supply Alert">💧 Water Supply Alert</option>
+              <option value="Post Office / Location">📮 Post Office / Location</option>
+              <option value="Village Event / Festival">📅 Village Event / Festival</option>
+              <option value="Shop / Service Listing">🏪 Shop / Service Listing</option>
+              <option value="Website Suggestion">💡 Website Bug / Suggestion</option>
+            </select>
+          </div>
           <textarea id="fbMsg" rows="4" maxlength="1000" placeholder="Type your doubt or feedback..." data-i18n-placeholder="fbMsgPlaceholder" required></textarea>
           <div class="fb-rating-box">
             <label class="fb-rating-label" data-i18n="fbRatingLabel">How would you rate this app? (Optional)</label>
