@@ -178,6 +178,7 @@
     const layoutSelEl = document.getElementById("layoutModeSelect");
     const styleBtnEl = document.getElementById("openStyleStudioBtn");
     const animBtnEl = document.getElementById("openAnimationStudioBtn");
+    const videoBtnEl = document.getElementById("openVideoStudioBtn");
     const maintEl = document.getElementById("maintenanceBanner");
     const footerEl = document.getElementById("siteFooter");
     const clockEl = document.getElementById("liveIstClock");
@@ -191,6 +192,7 @@
     if (layoutSelEl) layoutSelEl.hidden = ctrl.showLayoutPicker === false;
     if (styleBtnEl) styleBtnEl.hidden = ctrl.showStyleButton === false;
     if (animBtnEl) animBtnEl.hidden = ctrl.showStyleButton === false;
+    if (videoBtnEl) videoBtnEl.hidden = ctrl.showStyleButton === false;
     if (clockEl) clockEl.hidden = ctrl.showLiveClock === false;
     if (shareEl) shareEl.hidden = ctrl.showShareButton === false;
     if (quickGridEl) quickGridEl.hidden = ctrl.showQuickAccess === false;
@@ -209,9 +211,12 @@
       footerEl.hidden = !fText;
     }
 
-    // Apply visual style controls (delegates 12 card styles, 9 animations & anime auras to StyleStudio!)
+    // Apply visual style controls (delegates card styles, animations & anime auras to StyleStudio!)
     if (window.StyleStudio?.applyWithDefaults) {
       window.StyleStudio.applyWithDefaults(ctrl);
+    }
+    if (window.VideoStyleStudio?.applyWithDefaults) {
+      window.VideoStyleStudio.applyWithDefaults(ctrl);
     }
     document.body.classList.remove("hide-liquid-orbs", "hide-bg-grid");
     document.documentElement.classList.remove("font-large", "font-small");

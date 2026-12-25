@@ -1010,6 +1010,7 @@
     layoutMode: "horizontal",
     cardStyle: "glass",
     animeEffect: "none",
+    videoStyle: "none",
     densityMode: "comfortable",
     fontScale: "normal",
     cornerStyle: "rounded",
@@ -1034,6 +1035,9 @@
     const c = { ...DEFAULT_CONTROLS, ...(ctrl || {}) };
     if (window.StyleStudio?.apply) {
       window.StyleStudio.apply(c);
+    }
+    if (window.VideoStyleStudio?.apply) {
+      window.VideoStyleStudio.apply({ videoStyle: c.videoStyle || "none", opacity: 0.88, speed: 1 });
     }
     document.body.classList.remove("hide-liquid-orbs", "hide-bg-grid");
     document.documentElement.classList.remove("font-large", "font-small");
@@ -1064,6 +1068,7 @@
     setVal("ctrlLayoutMode", ctrl.layoutMode || "horizontal");
     setVal("ctrlCardStyle", ctrl.cardStyle || "glass");
     setVal("ctrlAnimeEffect", ctrl.animeEffect || "none");
+    setVal("ctrlVideoStyle", ctrl.videoStyle || "none");
     setVal("ctrlDensityMode", ctrl.densityMode || "comfortable");
     setVal("ctrlFontScale", ctrl.fontScale || "normal");
     setVal("ctrlCornerStyle", ctrl.cornerStyle || "rounded");
@@ -2516,6 +2521,7 @@
       layoutMode: document.getElementById("ctrlLayoutMode").value || "horizontal",
       cardStyle: document.getElementById("ctrlCardStyle").value || "glass",
       animeEffect: document.getElementById("ctrlAnimeEffect").value || "none",
+      videoStyle: document.getElementById("ctrlVideoStyle").value || "none",
       densityMode: document.getElementById("ctrlDensityMode").value || "comfortable",
       fontScale: document.getElementById("ctrlFontScale").value || "normal",
       cornerStyle: document.getElementById("ctrlCornerStyle").value || "rounded",

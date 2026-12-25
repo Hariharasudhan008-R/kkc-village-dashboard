@@ -640,8 +640,8 @@
     grid.className = "style-studio-rows";
 
     const cur = getEffectivePrefs();
-    const cardCtrl = buildSelectGroup("Card Visual Style (13 Styles)", CARD_STYLES, cur.cardStyle, (v) => updatePref("cardStyle", v));
-    const motionCtrl = buildSelectGroup("Animation Effect (10 Presets)", MOTION_MODES.map(([id, label]) => [id, label]), cur.motionMode, (v) => updatePref("motionMode", v));
+    const cardCtrl = buildSelectGroup("Card Visual Style (17 Styles)", CARD_STYLES, cur.cardStyle, (v) => updatePref("cardStyle", v));
+    const motionCtrl = buildSelectGroup("Animation Effect (14 Presets)", MOTION_MODES.map(([id, label]) => [id, label]), cur.motionMode, (v) => updatePref("motionMode", v));
     const animeCtrl = buildSelectGroup("Anime Aura Particles", ANIME_EFFECTS.map(([id, label]) => [id, label]), cur.animeEffect, (v) => updatePref("animeEffect", v));
     const cornerCtrl = buildSelectGroup("Corner Style", CORNER_STYLES, cur.cornerStyle, (v) => updatePref("cornerStyle", v));
     const densityCtrl = buildSelectGroup("Spacing Density", DENSITY_MODES, cur.densityMode, (v) => updatePref("densityMode", v));

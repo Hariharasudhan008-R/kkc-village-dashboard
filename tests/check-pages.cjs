@@ -3,7 +3,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
 async function run() {
-for (const file of ['js/admin.js', 'js/app.js', 'js/content-api.js', 'js/i18n.js', 'js/auto-translate.js', 'js/style-studio.js', 'js/media-lightbox.js', 'js/festival-effects.js', 'data/village-data.js', 'api/config.js', 'api/sync-github.js', 'api/feedback.js', 'api/translate.js', 'scripts/sync-published-content.cjs']) {
+for (const file of ['js/admin.js', 'js/app.js', 'js/content-api.js', 'js/i18n.js', 'js/auto-translate.js', 'js/style-studio.js', 'js/video-style.js', 'js/media-lightbox.js', 'js/festival-effects.js', 'data/village-data.js', 'api/config.js', 'api/sync-github.js', 'api/feedback.js', 'api/translate.js', 'scripts/sync-published-content.cjs']) {
   new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file });
 }
 
@@ -349,6 +349,8 @@ for (const reqId of [
   'ctrlShowStyleButton',
   'adminOpenStyleStudioBtn',
   'adminOpenAnimationStudioBtn',
+  'adminOpenVideoStudioBtn',
+  'ctrlVideoStyle',
   'voiceNotesSection',
   'voiceRecordBtn',
   'voiceFileInput',
@@ -362,6 +364,12 @@ assert.ok(adminHtml.includes('value="holi"'), 'admin.html missing Holi festival 
 assert.ok(adminHtml.includes('value="effect-3"'), 'admin.html missing 3rd festival effect option');
 assert.ok(adminHtml.includes('value="classic"'), 'admin.html missing Classic option');
 assert.ok(indexHtml.includes('value="classic"'), 'index.html missing Classic theme option');
+assert.ok(indexHtml.includes('id="openVideoStudioBtn"'), 'index.html missing openVideoStudioBtn');
+assert.ok(adminHtml.includes('value="jjk-gojo"'), 'admin.html missing Gojo video style');
+assert.ok(adminHtml.includes('value="jjk-fushiguro"'), 'admin.html missing Fushiguro video style');
+assert.ok(adminHtml.includes('value="naruto-itachi"'), 'admin.html missing Itachi video style');
+assert.ok(adminHtml.includes('value="sl-sungjinwoo"'), 'admin.html missing Sung Jin-Woo video style');
+assert.ok(adminHtml.includes('value="vid-aurora"'), 'admin.html missing Aurora video style');
 
 const adminJs = fs.readFileSync('js/admin.js', 'utf8');
 assert.ok(adminJs.includes('IDLE_TIMEOUT_MS = 15 * 60 * 1000'), 'js/admin.js must enforce 15-minute auto-lock');

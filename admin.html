@@ -49,6 +49,7 @@
       </select>
       <button type="button" id="adminOpenStyleStudioBtn" class="glass-btn" aria-label="Open Admin Style Studio">🎨 Style</button>
       <button type="button" id="adminOpenAnimationStudioBtn" class="glass-btn" aria-label="Open Admin Animation Studio">✨ Animation</button>
+      <button type="button" id="adminOpenVideoStudioBtn" class="glass-btn" aria-label="Open Admin Video Style Studio">🎬 Video Style</button>
       <span id="sessionTimeoutPill" class="live-clock-pill" hidden>🔒 Auto-lock: 15:00</span>
       <button id="lockAdminBtn" class="glass-btn" type="button" hidden>Lock Admin</button>
       <a href="index.html" class="neon-btn">Open Dashboard ↗</a>
@@ -762,7 +763,7 @@
             </select>
           </div>
           <div class="field-group">
-            <label for="ctrlCardStyle">Card Visual Style (12 Styles + Anime)</label>
+            <label for="ctrlCardStyle">Card Visual Style (17 Styles)</label>
             <select id="ctrlCardStyle" class="glass-select">
               <option value="glass">💧 Liquid Glass (Default)</option>
               <option value="classic">🏛️ Classic (Normal Clean Card)</option>
@@ -821,7 +822,7 @@
             </select>
           </div>
           <div class="field-group">
-            <label for="ctrlMotionMode">Animation &amp; Transition Speed (9 Presets)</label>
+            <label for="ctrlMotionMode">Animation &amp; Transition Speed (14 Presets)</label>
             <select id="ctrlMotionMode" class="glass-select">
               <option value="smooth">Smooth 60fps (Default)</option>
               <option value="classic">🏛️ Classic (Normal Clean Transition)</option>
@@ -837,6 +838,45 @@
               <option value="sukuna-cleave">Sukuna Dismantle &amp; Cleave Slash</option>
               <option value="gojo-infinity">Gojo Unlimited Void Expansion</option>
               <option value="off">Minimal / No Motion</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="ctrlVideoStyle">Live Anime Video Style Background (23 Loops)</label>
+            <select id="ctrlVideoStyle" class="glass-select">
+              <option value="none">Off (Normal Background)</option>
+              <optgroup label="Jujutsu Kaisen">
+                <option value="jjk-gojo">Gojo Satoru — Unlimited Void &amp; Hollow Purple</option>
+                <option value="jjk-fushiguro">Fushiguro — Ten Shadows &amp; Ink Wave</option>
+                <option value="jjk-sukuna">Ryomen Sukuna — Malevolent Shrine Slashes</option>
+                <option value="jjk-geto">Suguru Geto — Cursed Spirit Orbs</option>
+                <option value="jjk-itadori">Yuji Itadori — Black Flash Lightning</option>
+              </optgroup>
+              <optgroup label="Naruto">
+                <option value="naruto-uzumaki">Naruto Uzumaki — Kurama &amp; Rasengan</option>
+                <option value="naruto-kakashi">Kakashi Hatake — Chidori Lightning</option>
+                <option value="naruto-itachi">Itachi Uchiha — Blood Moon &amp; Crows</option>
+                <option value="naruto-madara">Madara Uchiha — Susanoo &amp; Meteors</option>
+                <option value="naruto-obito">Obito Uchiha — Kamui Vortex</option>
+              </optgroup>
+              <optgroup label="Death Note &amp; Solo Leveling">
+                <option value="dn-light">Light Yagami — Death Note Pages &amp; Clock</option>
+                <option value="dn-kira-ryuk">Kira &amp; Ryuk — Shinigami Eyes &amp; Feathers</option>
+                <option value="sl-sungjinwoo">Sung Jin-Woo — Shadow Monarch (ARISE)</option>
+              </optgroup>
+              <optgroup label="Top 5 Anime Characters">
+                <option value="top-levi">Levi Ackerman — ODM Gear &amp; Emerald Flare</option>
+                <option value="top-tanjiro">Tanjiro Kamado — Fire &amp; Water Breathing</option>
+                <option value="top-goku">Goku — Ultra Instinct God Aura</option>
+                <option value="top-luffy">Luffy — Gear 5 Clouds &amp; Lightning</option>
+                <option value="top-ichigo">Ichigo Kurosaki — Getsuga Tensho</option>
+              </optgroup>
+              <optgroup label="5 Cinematic Video Loops">
+                <option value="vid-aurora">Aurora Borealis Silk Wave</option>
+                <option value="vid-cyber-rain">Cyberpunk Neon Rain</option>
+                <option value="vid-nebula-warp">Cosmic Nebula Warp Drive</option>
+                <option value="vid-sakura">Sakura Moonlight Breeze</option>
+                <option value="vid-phoenix-fire">Golden Ember Phoenix Loop</option>
+              </optgroup>
             </select>
           </div>
           <div class="field-group">
@@ -918,6 +958,7 @@
   <script src="js/content-api.js"></script>
   <script src="js/admin.js"></script>
   <script src="js/style-studio.js"></script>
+  <script src="js/video-style.js"></script>
   <script src="js/media-lightbox.js"></script>
 </body>
 </html>

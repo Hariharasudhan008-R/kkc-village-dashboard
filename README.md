@@ -1,8 +1,8 @@
-# Karuppukurichi Village Dashboard `v2.5.0`
+# Karuppukurichi Village Dashboard `v2.6.0`
 
 A fast, mobile-first digital community portal for **Karuppukurichi** village (Poovalur Post, Avudaiyarkovil Taluk, Pudukkottai District, Tamil Nadu). Visitors can access daily village information without logging in, while authorized admins manage every word, photo, video, voice note, effect, and setting live through a Supabase-authenticated **Admin Studio**.
 
-- **Version:** `v2.5.0` (December 2026)
+- **Version:** `v2.6.0` (December 2026)
 - **Live Website:** [kkc-village-dashboard-loard.vercel.app](https://kkc-village-dashboard-loard.vercel.app)
 - **Direct Feedback Form:** [kkc-village-dashboard-loard.vercel.app/#feedback](https://kkc-village-dashboard-loard.vercel.app/#feedback)
 - **Admin Studio:** [kkc-village-dashboard-loard.vercel.app/admin.html](https://kkc-village-dashboard-loard.vercel.app/admin.html)
@@ -25,6 +25,13 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
   - **17 Card Visual Styles:** Liquid Glass, **Classic (Normal Clean Card)**, **Lumina Glass** (custom color glow + quick swatches), Elevated Solid, Minimal Neon Outline, Soft Pill Depth, Cyber Hologram Grid, Frosted Aurora, Liquid Mirror Chrome, Neo-Brutalist Bold, **Jujutsu Kaisen (Cursed Energy)**, **Naruto (Chakra & Rasengan)**, **Death Note (Shinigami Noir)**, **Classroom of the Elite (Cold Elite Glass)**, **Solo Leveling (Shadow Monarch)**, **Sukuna (Malevolent Shrine)**, and **Gojo (Unlimited Void)**.
   - **14 Animation Presets:** Smooth 60fps, **Classic (Normal Clean)**, Snappy Fast, Elastic Bounce, Cyber Pulse / Glitch, Cinematic Slow Glide, **JJK Domain Expansion**, **Naruto Chakra Surge**, **Death Note Ink Reveal**, **COTE Tactical Slide**, **Solo Leveling "ARISE" Shadow Rise**, **Sukuna Dismantle & Cleave**, **Gojo Unlimited Void**, and Minimal / No Motion.
   - **7 Signature Anime Aura Particle Effects + 1-Click Combos:** Classic (Clean & Normal), Jujutsu Kaisen (Domain rings + cursed energy sparks), Naruto (Rasengan vortex + Nine-Tails embers), Death Note (crimson & dark feathers), Classroom of the Elite (cold silver dust & tactical glint), **Solo Leveling (Shadow Monarch mist & System blue aura)**, **Sukuna (Dismantle & Cleave diagonal crimson slash arcs)**, and **Gojo (Blue + Red orbiting orbs merging into Hollow Purple)**.
+- **🎬 Video Style — Live Anime Character Web-Player (23 Live Looping Backgrounds):**
+  - Built-in interactive Web-Player modal (`Play/Pause`, `Prev/Next`, `0.5x–2x` speed, background opacity slider, category filter pills) that displays looping live GPU-Canvas backgrounds behind the Liquid Glass dashboard.
+  - **Jujutsu Kaisen (5):** Gojo Satoru, Fushiguro (Ten Shadows), Ryomen Sukuna, Suguru Geto, Yuji Itadori (Black Flash).
+  - **Naruto (5):** Naruto Uzumaki, Kakashi Hatake, Itachi Uchiha, Madara Uchiha, Obito Uchiha.
+  - **Death Note & Solo Leveling (3):** Light Yagami, Kira & Ryuk, Sung Jin-Woo (Shadow Monarch — ARISE).
+  - **Top 5 Bonus Anime Characters:** Levi Ackerman (Attack on Titan), Tanjiro Kamado (Demon Slayer), Goku (Ultra Instinct), Luffy (Gear 5), Ichigo Kurosaki (Bleach — Bankai).
+  - **5 Original Cinematic Video Loops:** Aurora Borealis Wave, Cyberpunk Neon Rain, Cosmic Nebula Warp, Sakura Moonlight Breeze, Golden Ember Phoenix.
 - **25+ All-India Festivals & 3 Selectable Effects per Festival:** Supports Automatic IST Schedule (Winter, Christmas, New Year, Pongal, Mattu Pongal, Uzhavar Thirunal, Republic Day) PLUS Admin-selectable Indian festivals & events (**Diwali, Holi, Thaipusam, Maha Shivaratri, Tamil Puthandu / Ugadi / Vishu, Sri Rama Navami, Eid, Buddha Purnima, Aadi Perukku, Independence Day, Raksha Bandhan, Krishna Janmashtami, Vinayagar / Ganesh Chaturthi, Onam, Navratri / Ayudha Pooja / Dussehra, Karthigai Deepam, Guru Nanak Jayanti, Village Thiruvizha**) — **each with 3 selectable visual effects**: `Effect 1 (Classic Festive Drift)`, `Effect 2 (Grand Celebration Burst Fireworks)`, and `Effect 3 (Royal Temple Lanterns & Prism Glow)`, plus custom festival wish messages!
 - **Media Gallery & Lightbox Zoom:** Village images, YouTube/local videos, events, news & alerts, shops & services, and useful village links with pinch/wheel zoom lightbox.
 - **Direct Feedback & 1–5 Star Rating:** Sends visitor feedback and app rating straight to the admin email via Web3Forms (no email app redirect).
@@ -116,7 +123,8 @@ Validates JavaScript syntax, HTML element ID references, `vercel.json` security 
 │   ├── festival-effects.js           # Automatic & Admin-controlled seasonal effects
 │   ├── i18n.js                       # 23 Indian languages dictionary & switcher
 │   ├── media-lightbox.js             # Global image & video zoom lightbox
-│   └── style-studio.js               # Style Studio, Animation Studio & Anime aura engine
+│   ├── style-studio.js               # Style Studio, Animation Studio & Anime aura engine
+│   └── video-style.js                # 23 live anime character & cinematic video loop player
 ├── scripts/
 │   └── sync-published-content.cjs    # Sync script for GitHub Actions
 ├── supabase/migrations/              # Schema, seed, allowlist, RLS & media bucket SQL
