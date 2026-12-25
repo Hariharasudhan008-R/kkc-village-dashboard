@@ -3083,10 +3083,15 @@
     }
   });
 
-  // Disable copy, cut, right-click, drag, and text selection in the Admin Panel
-  // (Paste remains allowed inside inputs so the admin can paste map/video URLs.)
+  // Disable copy, cut, non-editable right-click, drag, and text selection in the Admin Panel
+  // (Paste via Ctrl+V / Cmd+V / right-click / long-press remains enabled inside every input/textarea.)
   (function initAdminCopyProtect() {
+    const isEditable = (el) => {
+      const tag = el?.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || Boolean(el?.isContentEditable);
+    };
     const blockEvent = (e) => {
+      if (e.type === "contextmenu" && isEditable(e.target)) return;
       e.preventDefault();
       return false;
     };

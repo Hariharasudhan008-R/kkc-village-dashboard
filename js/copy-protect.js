@@ -1,8 +1,8 @@
 /* =========================================================
    🛡️ GLOBAL COPY-PASTE PROTECTION + SCROLL PROGRESS & BACK-TO-TOP
    Loaded on BOTH Public Dashboard (index.html) & Admin Studio (admin.html).
-   - Blocks Copy / Cut / Drag / Ctrl+C,X,U,S,P (Paste enabled in Admin Studio!)
-   - Public Dashboard keeps full Copy/Cut/Paste/Right-Click protection
+   - Blocks Copy / Cut / Drag / Ctrl+C,X,U,S,P on both pages
+   - Allows Paste (Ctrl+V / Cmd+V / right-click / long-press) in every input box on BOTH Public Dashboard & Admin Studio
    - Smooth 60fps top scroll progress bar
    - Floating Liquid Glass Back-to-Top button
    ========================================================= */
@@ -22,14 +22,13 @@
 
   document.body.classList.add("no-copy-global");
 
-  ["copy", "cut", "paste", "contextmenu", "dragstart"].forEach((evt) => {
+  ["copy", "cut", "contextmenu", "dragstart"].forEach((evt) => {
     document.addEventListener(
       evt,
       (e) => {
         if (!isProtectionActive()) return;
-        // Admin Studio: allow Paste everywhere and right-click menu on inputs/textareas
-        if (isAdmin && evt === "paste") return;
-        if (isAdmin && evt === "contextmenu" && isEditable(e.target)) return;
+        // Allow right-click menu (Paste) on every input/textarea/editable field on both Dashboard & Admin
+        if (evt === "contextmenu" && isEditable(e.target)) return;
         e.preventDefault();
         return false;
       },
@@ -55,9 +54,8 @@
       const mod = e.ctrlKey || e.metaKey;
       if (!mod) return;
       const key = String(e.key || "").toLowerCase();
-      // Admin Studio: allow Ctrl+V / Cmd+V paste while keeping copy/cut blocked
-      if (key === "v" && isAdmin) return;
-      if (key === "c" || key === "x" || key === "v" || key === "u" || key === "s" || key === "p") {
+      // Copy/Cut/Source/Save/Print blocked; Ctrl+V / Cmd+V Paste remains enabled everywhere
+      if (key === "c" || key === "x" || key === "u" || key === "s" || key === "p") {
         e.preventDefault();
         return false;
       }

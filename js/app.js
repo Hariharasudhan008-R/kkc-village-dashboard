@@ -1445,16 +1445,22 @@
     });
   })();
 
-  // Prevent copy, cut, paste, right-click, drag, and text selection on the public dashboard (Admin toggleable)
+  // Prevent copy, cut, drag, non-editable right-click, and text selection on the public dashboard
+  // (Paste via Ctrl+V / Cmd+V / right-click / long-press remains enabled inside every input/textarea.)
   (function initCopyProtect() {
     const isEnabled = () => getActiveData().controls?.enableCopyProtect !== false;
+    const isEditable = (el) => {
+      const tag = el?.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || Boolean(el?.isContentEditable);
+    };
     const blockEvent = (e) => {
       if (!isEnabled()) return;
+      if (e.type === "contextmenu" && isEditable(e.target)) return;
       e.preventDefault();
       return false;
     };
 
-    ["copy", "cut", "paste", "contextmenu", "dragstart"].forEach((evt) => {
+    ["copy", "cut", "contextmenu", "dragstart"].forEach((evt) => {
       document.addEventListener(evt, blockEvent, true);
     });
 
@@ -1462,8 +1468,7 @@
       "selectstart",
       (e) => {
         if (!isEnabled()) return;
-        const tag = e.target?.tagName;
-        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        if (isEditable(e.target)) return;
         e.preventDefault();
       },
       true
@@ -1476,13 +1481,12 @@
         const mod = e.ctrlKey || e.metaKey;
         if (!mod) return;
         const key = String(e.key || "").toLowerCase();
-        if (key === "c" || key === "x" || key === "v" || key === "u" || key === "s" || key === "p") {
+        if (key === "c" || key === "x" || key === "u" || key === "s" || key === "p") {
           e.preventDefault();
           return false;
         }
         if (key === "a") {
-          const tag = e.target?.tagName;
-          if (tag !== "INPUT" && tag !== "TEXTAREA") {
+          if (!isEditable(e.target)) {
             e.preventDefault();
             return false;
           }

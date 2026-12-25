@@ -2060,10 +2060,13 @@ body.no-copy-panel * {
 
 body.public-dashboard input,
 body.public-dashboard textarea,
+body.public-dashboard [contenteditable="true"],
 body.no-copy-panel input,
-body.no-copy-panel textarea {
+body.no-copy-panel textarea,
+body.no-copy-panel [contenteditable="true"] {
   -webkit-user-select: text;
   user-select: text;
+  -webkit-touch-callout: default;
 }
 
 body.public-dashboard img,
@@ -6192,10 +6195,12 @@ body.no-copy-global * {
 }
 
 body.no-copy-global input,
-body.no-copy-global textarea {
+body.no-copy-global textarea,
+body.no-copy-global [contenteditable="true"] {
   -webkit-user-select: text;
   -moz-user-select: text;
   user-select: text;
+  -webkit-touch-callout: default;
 }
 
 #scrollProgressBar {
