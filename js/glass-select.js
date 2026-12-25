@@ -123,6 +123,17 @@
     menu.setAttribute("role", "listbox");
     menu.setAttribute("aria-label", select.getAttribute("aria-label") || "Options");
 
+    // Sleek drag handle so user can drag & place the popup anywhere
+    const dragHandle = document.createElement("div");
+    dragHandle.className = "lg-drag-handle";
+    dragHandle.title = "Drag to move";
+    dragHandle.setAttribute("aria-hidden", "true");
+    const grip = document.createElement("span");
+    grip.className = "lg-drag-grip";
+    dragHandle.appendChild(grip);
+    menu.appendChild(dragHandle);
+    makeDraggable(menu, dragHandle);
+
     // Pick a subtle unique popup shape variant based on select id
     const idStr = select.id || "";
     if (/theme/i.test(idStr)) menu.classList.add("shape-prism");
@@ -222,9 +233,61 @@
     });
   }
 
+  function makeDraggable(panel, handle) {
+    if (!panel || !handle || handle.dataset.dragBound === "1") return;
+    handle.dataset.dragBound = "1";
+    handle.classList.add("is-drag-handle");
+
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let origX = 0;
+    let origY = 0;
+
+    handle.addEventListener("pointerdown", (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      if (e.target.closest("button, input, select, textarea, a")) return;
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      origX = Number(panel.dataset.dragX || 0);
+      origY = Number(panel.dataset.dragY || 0);
+      panel.classList.add("is-dragging");
+      handle.setPointerCapture?.(e.pointerId);
+      e.preventDefault();
+    });
+
+    handle.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      const nextX = origX + dx;
+      const nextY = origY + dy;
+      panel.dataset.dragX = String(nextX);
+      panel.dataset.dragY = String(nextY);
+      panel.style.transform = `translate3d(${nextX}px, ${nextY}px, 0) scale(1.01)`;
+    });
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      panel.classList.remove("is-dragging");
+      const curX = Number(panel.dataset.dragX || 0);
+      const curY = Number(panel.dataset.dragY || 0);
+      panel.style.transform = `translate3d(${curX}px, ${curY}px, 0) scale(1)`;
+    };
+
+    handle.addEventListener("pointerup", endDrag);
+    handle.addEventListener("pointercancel", endDrag);
+  }
+
   function scanAll(root = document) {
     if (!root || !root.querySelectorAll) return;
     root.querySelectorAll("select.glass-select, select.studio-select").forEach(enhanceSelect);
+    root.querySelectorAll(".style-studio-card").forEach((card) => {
+      const hdr = card.querySelector(".style-studio-header");
+      if (hdr) makeDraggable(card, hdr);
+    });
   }
 
   document.addEventListener("click", (e) => {
@@ -268,6 +331,10 @@
       m.addedNodes.forEach((node) => {
         if (node.nodeType === 1) {
           if (node.matches?.("select.glass-select, select.studio-select")) enhanceSelect(node);
+          if (node.matches?.(".style-studio-card")) {
+            const hdr = node.querySelector(".style-studio-header");
+            if (hdr) makeDraggable(node, hdr);
+          }
           scanAll(node);
         }
       });
