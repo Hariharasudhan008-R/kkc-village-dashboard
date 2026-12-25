@@ -196,6 +196,47 @@
     };
   }
 
+  async function listTotpFactors(session) {
+    if (!session?.access_token) return [];
+    const user = await request("/auth/v1/user", {}, session.access_token);
+    const factors = Array.isArray(user?.factors) ? user.factors : [];
+    return factors.filter((f) => f && f.factor_type === "totp");
+  }
+
+  async function enrollTotpFactor(session, friendlyName = "Karuppukurichi Admin") {
+    if (!session?.access_token) throw new Error("Admin session required.");
+    return request("/auth/v1/factors", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ factor_type: "totp", friendly_name: friendlyName })
+    }, session.access_token);
+  }
+
+  async function verifyTotpFactor(session, factorId, code) {
+    if (!session?.access_token) throw new Error("Admin session required.");
+    const challenge = await request(`/auth/v1/factors/${encodeURIComponent(factorId)}/challenge`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}"
+    }, session.access_token);
+    const verified = await request(`/auth/v1/factors/${encodeURIComponent(factorId)}/verify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ challenge_id: challenge.id, code: String(code || "").trim() })
+    }, session.access_token);
+    if (verified && verified.access_token && verified.refresh_token) {
+      return storeSession(verified);
+    }
+    return session;
+  }
+
+  async function unenrollTotpFactor(session, factorId) {
+    if (!session?.access_token) throw new Error("Admin session required.");
+    return request(`/auth/v1/factors/${encodeURIComponent(factorId)}`, {
+      method: "DELETE"
+    }, session.access_token);
+  }
+
   window.VillageContent = {
     getConfig,
     getSession,
@@ -207,6 +248,10 @@
     changePassword,
     getAudit,
     syncToGitHub,
-    uploadMedia
+    uploadMedia,
+    listTotpFactors,
+    enrollTotpFactor,
+    verifyTotpFactor,
+    unenrollTotpFactor
   };
 })();

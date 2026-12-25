@@ -77,14 +77,14 @@
           <span class="auth-trust-chip">🛡️ Cooldown Shield</span>
         </div>
 
-        <form id="adminLoginForm" class="stack-form auth-form">
-          <input type="text" id="loginUsername" class="hp-field" autocomplete="username" tabindex="-1" aria-hidden="true" />
+        <form id="adminLoginForm" class="stack-form auth-form" method="post" action="admin.html">
+          <input type="text" id="loginUsername" name="company_website" class="hp-field" autocomplete="off" tabindex="-1" aria-hidden="true" />
 
           <div class="auth-field-block">
             <label for="loginEmail">Admin Email</label>
             <div class="auth-input-wrap">
               <span class="auth-input-icon" aria-hidden="true">✉️</span>
-              <input type="email" id="loginEmail" autocomplete="email" placeholder="Enter admin email" required />
+              <input type="email" id="loginEmail" name="email" autocomplete="username" placeholder="Enter admin email" required />
             </div>
           </div>
 
@@ -92,7 +92,7 @@
             <label for="loginPassword">Admin Password</label>
             <div class="auth-input-wrap has-toggle">
               <span class="auth-input-icon" aria-hidden="true">🔑</span>
-              <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter admin password" required />
+              <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="Enter admin password" required />
               <button type="button" id="toggleLoginPasswordBtn" class="auth-pwd-toggle" aria-label="Show password" aria-pressed="false">Show</button>
             </div>
             <p id="capsLockHint" class="auth-caps-warning" hidden>⚠️ Caps Lock is ON</p>
@@ -106,6 +106,27 @@
           <a href="index.html" class="auth-back-link">← Back to Public Dashboard</a>
           <span class="auth-readonly-note">No public sign-up</span>
         </div>
+      </div>
+
+      <div id="mfaVerifyView" hidden>
+        <div class="auth-hero-row">
+          <div class="auth-shield-orb" aria-hidden="true">📲</div>
+          <div class="auth-hero-meta">
+            <span class="neon-pill auth-secure-pill">2-Step Verification • Google Authenticator</span>
+            <h2>Enter 6-Digit Code</h2>
+          </div>
+        </div>
+        <p class="sub-copy auth-intro-copy">
+          Open the <strong>Google Authenticator</strong> app on your phone and enter the current 6-digit code to unlock Admin Studio.
+        </p>
+        <form id="mfaVerifyForm" class="stack-form auth-form">
+          <div class="auth-field-block">
+            <label for="mfaCodeInput">Authenticator Code</label>
+            <input type="text" id="mfaCodeInput" class="mfa-code-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required />
+          </div>
+          <button type="submit" id="mfaVerifySubmitBtn" class="neon-btn auth-submit-btn">Verify &amp; Unlock →</button>
+          <button type="button" id="mfaBackToLoginBtn" class="glass-btn">← Use Different Account</button>
+        </form>
       </div>
 
       <details id="setupView" class="setup-help" hidden>
@@ -1042,6 +1063,40 @@
       <hr class="divider" />
       <h3>Saved &amp; Built-in Video Styles (Click Edit to customize or attach a video)</h3>
       <div id="adminVideoStyleList" class="admin-media-gallery"></div>
+    </section>
+
+    <!-- 18. Google Authenticator (TOTP 2FA Security) -->
+    <section id="googleAuthSection" class="glass-5 panel-card panel-wide" data-admin-cat="security">
+      <h2>18. Google Authenticator (2-Step Verification / 2FA)</h2>
+      <p class="sub-copy">Protect your Admin Studio with a 6-digit rotating code from the <strong>Google Authenticator</strong> app (powered by Supabase MFA / TOTP). Once enabled, both your password and your phone's code are required to unlock Admin Studio.</p>
+      <div class="mfa-settings-row">
+        <span id="mfaStatusBadge" class="neon-pill">Checking 2FA status…</span>
+        <div class="btn-row">
+          <button type="button" id="mfaEnableBtn" class="neon-btn">📲 Enable Google Authenticator</button>
+          <button type="button" id="mfaDisableBtn" class="delete-btn" hidden>Disable 2FA</button>
+        </div>
+      </div>
+      <div id="mfaEnrollBox" class="mfa-enroll-box" hidden>
+        <div class="mfa-qr-wrap">
+          <img id="mfaQrImg" alt="Scan this QR code with Google Authenticator" />
+        </div>
+        <div class="mfa-enroll-steps">
+          <p class="sub-copy"><strong>Step 1:</strong> Open <strong>Google Authenticator</strong> → tap <strong>+</strong> → <strong>Scan a QR code</strong> (or enter the key below).</p>
+          <div class="mfa-secret-row">
+            <code id="mfaSecretCode" class="mfa-secret-chip"></code>
+            <button type="button" id="mfaCopySecretBtn" class="glass-btn">Copy Key</button>
+          </div>
+          <form id="mfaConfirmForm" class="stack-form">
+            <label for="mfaConfirmCodeInput"><strong>Step 2:</strong> Enter the 6-digit code shown in Google Authenticator</label>
+            <div class="btn-row">
+              <input type="text" id="mfaConfirmCodeInput" class="mfa-code-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required />
+              <button type="submit" class="neon-btn">Activate 2FA</button>
+              <button type="button" id="mfaCancelEnrollBtn" class="glass-btn">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      <p id="mfaSettingsStatus" class="sub-copy"></p>
     </section>
   </main>
 

@@ -5472,6 +5472,82 @@ body.theme-classic .lg-option-liquid-pill {
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
 }
 
+/* Google Authenticator (TOTP 2FA) Styles */
+.mfa-code-input {
+  width: 100%;
+  max-width: 220px;
+  height: 48px;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1.45rem !important;
+  font-weight: 800;
+  letter-spacing: 0.32em;
+  border-radius: 14px !important;
+}
+
+.mfa-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.mfa-enroll-box {
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(2, 6, 23, 0.52);
+  border: 1px solid rgba(165, 243, 252, 0.24);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.mfa-qr-wrap {
+  padding: 10px;
+  border-radius: 16px;
+  background: #ffffff;
+  width: 184px;
+  height: 184px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.mfa-qr-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.mfa-enroll-steps {
+  flex: 1 1 260px;
+  display: grid;
+  gap: 12px;
+}
+
+.mfa-secret-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mfa-secret-chip {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #a5f3fc;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  word-break: break-all;
+}
+
 @media (max-width: 1460px) and (min-width: 1100px) {
   .admin-panel-body .topbar {
     flex-wrap: wrap;

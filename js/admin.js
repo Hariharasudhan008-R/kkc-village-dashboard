@@ -480,6 +480,7 @@
     adminApp.hidden = false;
     lockAdminBtn.hidden = false;
     populateFields();
+    syncMfaSettingsUI();
     if (publishBanner) publishBanner.hidden = true;
     resetIdleTimer();
     clearInterval(countdownInterval);
@@ -652,17 +653,45 @@
         return;
       }
       clearLoginFailState();
-      adminSession = session;
+      // Ask Chrome / Google Password Manager to save credentials on this device
+      try {
+        if (window.PasswordCredential && navigator.credentials?.store) {
+          const cred = new window.PasswordCredential({ id: email, password: pwd, name: email });
+          await navigator.credentials.store(cred).catch(() => {});
+        }
+      } catch {}
+
       if (pwdInput) pwdInput.type = "password";
       const toggleBtn = document.getElementById("toggleLoginPasswordBtn");
       if (toggleBtn) {
         toggleBtn.textContent = "Show";
         toggleBtn.setAttribute("aria-pressed", "false");
       }
+
+      // Check if Google Authenticator (TOTP MFA) is enabled on this Supabase account
+      let verifiedFactors = [];
+      try {
+        const factors = await window.VillageContent.listTotpFactors(session);
+        verifiedFactors = factors.filter((f) => f.status === "verified");
+      } catch {}
+
+      if (verifiedFactors.length > 0) {
+        pendingMfaSession = session;
+        pendingMfaFactorId = verifiedFactors[0].id;
+        document.getElementById("loginView").hidden = true;
+        const mfaView = document.getElementById("mfaVerifyView");
+        if (mfaView) mfaView.hidden = false;
+        authStatus.textContent = "";
+        document.getElementById("mfaCodeInput")?.focus();
+        return;
+      }
+
+      adminSession = session;
       authStatus.textContent = "";
       e.target.reset();
       await loadRemoteContent(session);
       unlockAdminWorkspace();
+      syncMfaSettingsUI();
     } catch (error) {
       const prev = readLoginFailState();
       const nextCount = prev.count + 1;
@@ -3581,6 +3610,190 @@
     if (cancelBtn) cancelBtn.addEventListener("click", resetVideoStyleForm);
   }
 
+  // =========================================================
+  // 18. GOOGLE AUTHENTICATOR (REAL SUPABASE TOTP 2FA / MFA)
+  // =========================================================
+  let pendingMfaSession = null;
+  let pendingMfaFactorId = "";
+  let enrollingFactorId = "";
+  let activeVerifiedFactorId = "";
+
+  async function syncMfaSettingsUI() {
+    const badge = document.getElementById("mfaStatusBadge");
+    const enableBtn = document.getElementById("mfaEnableBtn");
+    const disableBtn = document.getElementById("mfaDisableBtn");
+    const enrollBox = document.getElementById("mfaEnrollBox");
+    const statusEl = document.getElementById("mfaSettingsStatus");
+    if (!badge || !adminSession) return;
+    try {
+      const factors = await window.VillageContent.listTotpFactors(adminSession);
+      const verified = factors.find((f) => f.status === "verified");
+      if (verified) {
+        activeVerifiedFactorId = verified.id;
+        badge.textContent = "🟢 2FA Active (Google Authenticator Enabled)";
+        if (enableBtn) enableBtn.hidden = true;
+        if (disableBtn) disableBtn.hidden = false;
+        if (enrollBox) enrollBox.hidden = true;
+      } else {
+        activeVerifiedFactorId = "";
+        badge.textContent = "⚪ 2FA Not Enabled Yet";
+        if (enableBtn) enableBtn.hidden = false;
+        if (disableBtn) disableBtn.hidden = true;
+      }
+    } catch (err) {
+      badge.textContent = "2FA status unavailable";
+      if (statusEl) statusEl.textContent = err.message;
+    }
+  }
+
+  function initGoogleAuthenticator2FA() {
+    const verifyForm = document.getElementById("mfaVerifyForm");
+    const backBtn = document.getElementById("mfaBackToLoginBtn");
+    const enableBtn = document.getElementById("mfaEnableBtn");
+    const disableBtn = document.getElementById("mfaDisableBtn");
+    const confirmForm = document.getElementById("mfaConfirmForm");
+    const cancelEnrollBtn = document.getElementById("mfaCancelEnrollBtn");
+    const copySecretBtn = document.getElementById("mfaCopySecretBtn");
+
+    if (verifyForm) {
+      verifyForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const code = (document.getElementById("mfaCodeInput")?.value || "").replace(/\D/g, "");
+        if (code.length !== 6) {
+          authStatus.textContent = "Please enter the 6-digit code from Google Authenticator.";
+          return;
+        }
+        const submitBtn = document.getElementById("mfaVerifySubmitBtn");
+        if (submitBtn) submitBtn.disabled = true;
+        authStatus.textContent = "Verifying code…";
+        try {
+          const verifiedSession = await window.VillageContent.verifyTotpFactor(pendingMfaSession, pendingMfaFactorId, code);
+          adminSession = verifiedSession;
+          pendingMfaSession = null;
+          pendingMfaFactorId = "";
+          document.getElementById("mfaVerifyView").hidden = true;
+          document.getElementById("mfaCodeInput").value = "";
+          authStatus.textContent = "";
+          await loadRemoteContent(adminSession);
+          unlockAdminWorkspace();
+          syncMfaSettingsUI();
+        } catch (err) {
+          authStatus.textContent = `Invalid code: ${err.message}`;
+          document.getElementById("mfaCodeInput").value = "";
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    }
+
+    if (backBtn) {
+      backBtn.addEventListener("click", async () => {
+        pendingMfaSession = null;
+        pendingMfaFactorId = "";
+        await window.VillageContent.signOut().catch(() => {});
+        document.getElementById("mfaVerifyView").hidden = true;
+        document.getElementById("loginView").hidden = false;
+        authStatus.textContent = "";
+      });
+    }
+
+    if (enableBtn) {
+      enableBtn.addEventListener("click", async () => {
+        const statusEl = document.getElementById("mfaSettingsStatus");
+        if (!adminSession) return;
+        enableBtn.disabled = true;
+        if (statusEl) statusEl.textContent = "Generating Google Authenticator QR code…";
+        try {
+          // Remove any stale unverified factors first
+          const existing = await window.VillageContent.listTotpFactors(adminSession);
+          for (const f of existing) {
+            if (f.status !== "verified") {
+              await window.VillageContent.unenrollTotpFactor(adminSession, f.id).catch(() => {});
+            }
+          }
+          const enrolled = await window.VillageContent.enrollTotpFactor(adminSession, "Karuppukurichi Admin Studio");
+          enrollingFactorId = enrolled.id;
+          const qrImg = document.getElementById("mfaQrImg");
+          const secretEl = document.getElementById("mfaSecretCode");
+          if (qrImg && enrolled.totp?.qr_code) {
+            qrImg.src = enrolled.totp.qr_code.startsWith("data:")
+              ? enrolled.totp.qr_code
+              : `data:image/svg+xml;utf-8,${encodeURIComponent(enrolled.totp.qr_code)}`;
+          }
+          if (secretEl) secretEl.textContent = enrolled.totp?.secret || "";
+          document.getElementById("mfaEnrollBox").hidden = false;
+          if (statusEl) statusEl.textContent = "Scan the QR code in Google Authenticator, then enter the 6-digit code.";
+        } catch (err) {
+          if (statusEl) statusEl.textContent = `Could not start 2FA setup: ${err.message}`;
+        } finally {
+          enableBtn.disabled = false;
+        }
+      });
+    }
+
+    if (copySecretBtn) {
+      copySecretBtn.addEventListener("click", () => {
+        const secret = document.getElementById("mfaSecretCode")?.textContent || "";
+        if (!secret) return;
+        navigator.clipboard?.writeText(secret).then(() => {
+          copySecretBtn.textContent = "Copied ✓";
+          setTimeout(() => { copySecretBtn.textContent = "Copy Key"; }, 1800);
+        }).catch(() => {});
+      });
+    }
+
+    if (confirmForm) {
+      confirmForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const statusEl = document.getElementById("mfaSettingsStatus");
+        const code = (document.getElementById("mfaConfirmCodeInput")?.value || "").replace(/\D/g, "");
+        if (code.length !== 6 || !enrollingFactorId) {
+          if (statusEl) statusEl.textContent = "Enter the 6-digit code shown in Google Authenticator.";
+          return;
+        }
+        try {
+          adminSession = await window.VillageContent.verifyTotpFactor(adminSession, enrollingFactorId, code);
+          enrollingFactorId = "";
+          document.getElementById("mfaConfirmCodeInput").value = "";
+          document.getElementById("mfaEnrollBox").hidden = true;
+          if (statusEl) statusEl.textContent = "Google Authenticator 2FA is now ACTIVE! Both password and phone code will be required next login.";
+          await syncMfaSettingsUI();
+        } catch (err) {
+          if (statusEl) statusEl.textContent = `Verification failed: ${err.message}`;
+        }
+      });
+    }
+
+    if (cancelEnrollBtn) {
+      cancelEnrollBtn.addEventListener("click", async () => {
+        if (enrollingFactorId && adminSession) {
+          await window.VillageContent.unenrollTotpFactor(adminSession, enrollingFactorId).catch(() => {});
+          enrollingFactorId = "";
+        }
+        document.getElementById("mfaEnrollBox").hidden = true;
+        const statusEl = document.getElementById("mfaSettingsStatus");
+        if (statusEl) statusEl.textContent = "";
+      });
+    }
+
+    if (disableBtn) {
+      disableBtn.addEventListener("click", async () => {
+        const statusEl = document.getElementById("mfaSettingsStatus");
+        if (!activeVerifiedFactorId || !adminSession) return;
+        if (!confirm("Disable Google Authenticator 2FA for Admin Studio?")) return;
+        try {
+          await window.VillageContent.unenrollTotpFactor(adminSession, activeVerifiedFactorId);
+          activeVerifiedFactorId = "";
+          if (statusEl) statusEl.textContent = "Google Authenticator 2FA disabled.";
+          await syncMfaSettingsUI();
+        } catch (err) {
+          if (statusEl) statusEl.textContent = `Could not disable 2FA: ${err.message}`;
+        }
+      });
+    }
+  }
+
+  initGoogleAuthenticator2FA();
   initVideoStyleManager();
   initVoiceNoteControls();
   initAdminThemeSelector();
