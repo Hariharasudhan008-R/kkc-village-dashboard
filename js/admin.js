@@ -140,6 +140,10 @@
             ...(base.postOffice || {}),
             ...(parsed.postOffice || {})
           },
+          talukOffice: {
+            ...(base.talukOffice || {}),
+            ...(parsed.talukOffice && typeof parsed.talukOffice === "object" ? parsed.talukOffice : {})
+          },
           buses: Array.isArray(parsed.buses) ? parsed.buses : base.buses || [],
           poovalurBuses: Array.isArray(parsed.poovalurBuses) ? parsed.poovalurBuses : base.poovalurBuses || [],
           highlights: Array.isArray(parsed.highlights) ? parsed.highlights : base.highlights || [],
@@ -269,6 +273,10 @@
       },
       location: { ...(base.location || {}), ...(parsed.location || {}) },
       postOffice: { ...(base.postOffice || {}), ...(parsed.postOffice || {}) },
+      talukOffice: {
+        ...(base.talukOffice || {}),
+        ...(parsed.talukOffice && typeof parsed.talukOffice === "object" ? parsed.talukOffice : {})
+      },
       buses: Array.isArray(parsed.buses) ? parsed.buses : base.buses || [],
       poovalurBuses: Array.isArray(parsed.poovalurBuses) ? parsed.poovalurBuses : base.poovalurBuses || [],
       highlights: Array.isArray(parsed.highlights) ? parsed.highlights : base.highlights || [],
@@ -1542,6 +1550,22 @@
     document.getElementById("postHoursInput").value = data.postOffice?.hours || "";
     document.getElementById("postMapUrlInput").value = data.postOffice?.locationUrl || "";
 
+    const taluk = data.talukOffice || {};
+    const elTalukName = document.getElementById("talukNameInput");
+    if (elTalukName) elTalukName.value = taluk.name || "Avudaiyarkovil Taluk / VAO";
+    const elTalukRole = document.getElementById("talukRoleInput");
+    if (elTalukRole) elTalukRole.value = taluk.role || "Revenue & Village Officer";
+    const elTalukAddr = document.getElementById("talukAddressInput");
+    if (elTalukAddr) elTalukAddr.value = taluk.address || "Avudaiyarkovil, Pudukkottai District, Tamil Nadu";
+    const elTalukHours = document.getElementById("talukHoursInput");
+    if (elTalukHours) elTalukHours.value = taluk.hours || "Mon–Fri • 10:00 AM – 5:00 PM";
+    const elTalukPhone = document.getElementById("talukPhoneInput");
+    if (elTalukPhone) elTalukPhone.value = taluk.phone || "";
+    const elTalukMap = document.getElementById("talukMapUrlInput");
+    if (elTalukMap) elTalukMap.value = taluk.locationUrl || "";
+    const elTalukImg = document.getElementById("talukImageInput");
+    if (elTalukImg) elTalukImg.value = taluk.image || "images/taluk-office.jpg";
+
     renderBusList();
     renderPoovalurBusList();
     renderEventList();
@@ -2619,11 +2643,36 @@
 
   document.getElementById("highlightCancelEditBtn").addEventListener("click", resetHighlightForm);
 
+  const talukPhotoFileInput = document.getElementById("talukPhotoFileInput");
+  if (talukPhotoFileInput) {
+    talukPhotoFileInput.addEventListener("change", async () => {
+      const file = talukPhotoFileInput.files?.[0];
+      const status = document.getElementById("talukPhotoStatus");
+      if (!file) return;
+      if (status) status.textContent = "Reading image…";
+      try {
+        const reader = new FileReader();
+        const dataUrl = await new Promise((resolve, reject) => {
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error("Could not read file"));
+          reader.readAsDataURL(file);
+        });
+        const imgInput = document.getElementById("talukImageInput");
+        if (imgInput) imgInput.value = String(dataUrl);
+        if (status) status.textContent = "Photo ready! Click 'Save Location, Post & Taluk Office' below.";
+      } catch (err) {
+        if (status) status.textContent = `Upload failed: ${err.message}`;
+      }
+    });
+  }
+
   document.getElementById("locationForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const locMapUrl = document.getElementById("locMapUrlInput").value.trim();
     const postMapUrl = document.getElementById("postMapUrlInput").value.trim();
-    if (![locMapUrl, postMapUrl].every(isSafeUrlOrPath)) {
+    const talukMapUrl = (document.getElementById("talukMapUrlInput")?.value || "").trim();
+    const talukImgUrl = (document.getElementById("talukImageInput")?.value || "images/taluk-office.jpg").trim();
+    if (![locMapUrl, postMapUrl, talukMapUrl].every(isSafeUrlOrPath)) {
       showFormError("Invalid map URL. Use https:// links only.");
       return;
     }
@@ -2641,7 +2690,16 @@
       hours: document.getElementById("postHoursInput").value.trim(),
       locationUrl: postMapUrl
     };
-    persistLocal("Location & Post Office details saved!");
+    data.talukOffice = {
+      name: (document.getElementById("talukNameInput")?.value || "Avudaiyarkovil Taluk / VAO").trim(),
+      role: (document.getElementById("talukRoleInput")?.value || "Revenue & Village Officer").trim(),
+      address: (document.getElementById("talukAddressInput")?.value || "").trim(),
+      hours: (document.getElementById("talukHoursInput")?.value || "").trim(),
+      phone: (document.getElementById("talukPhoneInput")?.value || "").trim(),
+      locationUrl: talukMapUrl,
+      image: talukImgUrl || "images/taluk-office.jpg"
+    };
+    persistLocal("Location, Post & Taluk Office details saved!");
   });
 
   let editingNewsIndex = null;

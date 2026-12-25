@@ -192,6 +192,15 @@
       }
     ],
     "appVersion": "2.8.0",
+    "talukOffice": {
+      "name": "Avudaiyarkovil Taluk / VAO",
+      "role": "Revenue & Village Officer",
+      "address": "Avudaiyarkovil, Pudukkottai District, Tamil Nadu",
+      "hours": "Mon–Fri • 10:00 AM – 5:00 PM",
+      "phone": "",
+      "locationUrl": "",
+      "image": "images/taluk-office.jpg"
+    },
     "highlights": [
       {
         "desc": "Green highway board marks the entrance to Karuppukurichi along the main road.",

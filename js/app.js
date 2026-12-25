@@ -576,6 +576,32 @@
       }
     `;
 
+    // Taluk Office / VAO (Location & Post section)
+    const taluk = data.talukOffice && typeof data.talukOffice === "object" ? data.talukOffice : {};
+    const talukTitleEl = document.getElementById("talukOfficeCardTitle");
+    const talukTagEl = document.getElementById("talukOfficePhotoTag");
+    const talukImgEl = document.getElementById("talukOfficeImg");
+    const talukDetailsEl = document.getElementById("talukOfficeDetails");
+    if (talukTitleEl) talukTitleEl.textContent = taluk.name || "Avudaiyarkovil Taluk / VAO";
+    if (talukTagEl) talukTagEl.textContent = taluk.role || "Revenue & Village Officer";
+    const talukSrc = safeMediaSrc(taluk.image || "images/taluk-office.jpg");
+    if (talukImgEl && talukSrc) talukImgEl.src = talukSrc;
+    if (talukDetailsEl) {
+      const talukMapUrl = safeHttpUrl(taluk.locationUrl, "");
+      const talukTel = String(taluk.phone || "").replace(/[^+\d]/g, "");
+      talukDetailsEl.innerHTML = `
+        <p><strong>${escapeHtml(t("labelOffice"))}:</strong> ${escapeHtml(taluk.name || "Avudaiyarkovil Taluk / VAO")}</p>
+        ${taluk.address ? `<p><strong>Address:</strong> ${escapeHtml(taluk.address)}</p>` : ""}
+        ${taluk.hours ? `<p><strong>${escapeHtml(t("labelHours"))}:</strong> ${escapeHtml(taluk.hours)}</p>` : ""}
+        ${talukTel ? `<p><strong>Phone:</strong> <a href="tel:${escapeHtml(talukTel)}">${escapeHtml(taluk.phone)}</a></p>` : ""}
+        ${
+          talukMapUrl
+            ? `<a href="${escapeHtml(talukMapUrl)}" target="_blank" rel="noopener noreferrer" class="neon-btn post-map-btn">Open Taluk Office in Maps</a>`
+            : ""
+        }
+      `;
+    }
+
     // SOS
     const sosList = Array.isArray(data.sos) ? data.sos : [];
     document.getElementById("sosList").innerHTML = sosList
