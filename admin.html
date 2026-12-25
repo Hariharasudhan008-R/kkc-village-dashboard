@@ -43,6 +43,7 @@
         <option value="horizontal">↔ Horizontal</option>
         <option value="vertical">↕ Vertical</option>
       </select>
+      <button type="button" id="adminOpenStyleStudioBtn" class="glass-btn" aria-label="Open Admin Style Studio">🎨 Style</button>
       <span id="sessionTimeoutPill" class="live-clock-pill" hidden>🔒 Auto-lock: 15:00</span>
       <button id="lockAdminBtn" class="glass-btn" type="button" hidden>Lock Admin</button>
       <a href="index.html" class="neon-btn">Open Dashboard ↗</a>
@@ -680,12 +681,29 @@
             </select>
           </div>
           <div class="field-group">
-            <label for="ctrlCardStyle">Card Visual Style</label>
+            <label for="ctrlCardStyle">Card Visual Style (12 Styles + Anime)</label>
             <select id="ctrlCardStyle" class="glass-select">
-              <option value="glass">Liquid Glass (Default)</option>
-              <option value="solid">Elevated Solid</option>
-              <option value="outline">Minimal Neon Outline</option>
-              <option value="soft">Soft Pill Depth</option>
+              <option value="glass">💧 Liquid Glass (Default)</option>
+              <option value="lumina-glass">✨ Lumina Glass (Custom Color)</option>
+              <option value="solid">🧱 Elevated Solid</option>
+              <option value="outline">⚡ Minimal Neon Outline</option>
+              <option value="soft">☁️ Soft Pill Depth</option>
+              <option value="cyber-grid">🔷 Cyber Hologram Grid</option>
+              <option value="frosted-aurora">🌌 Frosted Aurora</option>
+              <option value="mirror-chrome">🪩 Liquid Mirror Chrome</option>
+              <option value="brutalist">⬛ Neo-Brutalist Bold</option>
+              <option value="jjk-cursed">🔮 Jujutsu Kaisen (Cursed Energy)</option>
+              <option value="naruto-chakra">🌀 Naruto (Chakra &amp; Rasengan)</option>
+              <option value="deathnote-shinigami">📓 Death Note (Shinigami Noir)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="ctrlAnimeEffect">Anime Aura Particle Effect</label>
+            <select id="ctrlAnimeEffect" class="glass-select">
+              <option value="none">None (Off)</option>
+              <option value="jjk-cursed">🔮 Jujutsu Kaisen — Cursed Energy Sparks</option>
+              <option value="naruto-chakra">🌀 Naruto — Chakra &amp; Nine-Tails Embers</option>
+              <option value="deathnote-feathers">📓 Death Note — Crimson Mist &amp; Feathers</option>
             </select>
           </div>
           <div class="field-group">
@@ -713,10 +731,16 @@
             </select>
           </div>
           <div class="field-group">
-            <label for="ctrlMotionMode">Animation &amp; Transition Speed</label>
+            <label for="ctrlMotionMode">Animation &amp; Transition Speed (9 Presets)</label>
             <select id="ctrlMotionMode" class="glass-select">
               <option value="smooth">Smooth 60fps (Default)</option>
               <option value="snappy">Snappy Fast</option>
+              <option value="elastic-bounce">Elastic Bounce</option>
+              <option value="glitch-cyber">Cyber Pulse / Glitch</option>
+              <option value="cinematic-fade">Cinematic Slow Glide</option>
+              <option value="jjk-domain">JJK Domain Expansion Pulse</option>
+              <option value="naruto-rasengan">Naruto Chakra Surge Glow</option>
+              <option value="deathnote-ink">Death Note Ink Reveal</option>
               <option value="off">Minimal / No Motion</option>
             </select>
           </div>
@@ -744,6 +768,7 @@
           <label class="control-check-card"><input type="checkbox" id="ctrlShowLiquidOrbs" checked /><span>🌈 Show Background Liquid Orbs</span></label>
           <label class="control-check-card"><input type="checkbox" id="ctrlShowBgGrid" checked /><span>🔲 Show Subtle Background Grid</span></label>
           <label class="control-check-card"><input type="checkbox" id="ctrlShowLayoutPicker" checked /><span>↔ Show Horizontal / Vertical Switcher</span></label>
+          <label class="control-check-card"><input type="checkbox" id="ctrlShowStyleButton" checked /><span>🎨 Show Visitor Style Studio Button</span></label>
           <label class="control-check-card"><input type="checkbox" id="ctrlShowThemePicker" checked /><span>🎨 Show Theme Picker to Visitors</span></label>
           <label class="control-check-card"><input type="checkbox" id="ctrlShowLanguagePicker" checked /><span>🌐 Show Language Switcher</span></label>
           <label class="control-check-card"><input type="checkbox" id="ctrlShowLiveClock" checked /><span>🕒 Show Live IST Clock</span></label>
@@ -796,6 +821,7 @@
   <script src="js/i18n.js"></script>
   <script src="js/content-api.js"></script>
   <script src="js/admin.js"></script>
+  <script src="js/style-studio.js"></script>
   <script src="js/media-lightbox.js"></script>
 </body>
 </html>

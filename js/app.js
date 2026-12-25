@@ -172,6 +172,7 @@
     const langSelEl = document.getElementById("languageSelect");
     const themeSelEl = document.getElementById("themeModeSelect");
     const layoutSelEl = document.getElementById("layoutModeSelect");
+    const styleBtnEl = document.getElementById("openStyleStudioBtn");
     const maintEl = document.getElementById("maintenanceBanner");
     const footerEl = document.getElementById("siteFooter");
     const clockEl = document.getElementById("liveIstClock");
@@ -183,6 +184,7 @@
     if (langSelEl) langSelEl.hidden = ctrl.showLanguagePicker === false;
     if (themeSelEl) themeSelEl.hidden = ctrl.showThemePicker === false;
     if (layoutSelEl) layoutSelEl.hidden = ctrl.showLayoutPicker === false;
+    if (styleBtnEl) styleBtnEl.hidden = ctrl.showStyleButton === false;
     if (clockEl) clockEl.hidden = ctrl.showLiveClock === false;
     if (shareEl) shareEl.hidden = ctrl.showShareButton === false;
     if (quickGridEl) quickGridEl.hidden = ctrl.showQuickAccess === false;
@@ -201,21 +203,15 @@
       footerEl.hidden = !fText;
     }
 
-    // Apply visual style controls (card style, density, corners, font size, motion, orbs, grid, accent)
-    document.body.classList.remove("card-solid", "card-outline", "card-soft", "density-compact", "density-spacious", "corner-sharp", "corner-pill", "motion-snappy", "motion-off", "hide-liquid-orbs", "hide-bg-grid");
+    // Apply visual style controls (delegates 12 card styles, 9 animations & anime auras to StyleStudio!)
+    if (window.StyleStudio?.applyWithDefaults) {
+      window.StyleStudio.applyWithDefaults(ctrl);
+    }
+    document.body.classList.remove("hide-liquid-orbs", "hide-bg-grid");
     document.documentElement.classList.remove("font-large", "font-small");
-    if (ctrl.cardStyle && ctrl.cardStyle !== "glass") document.body.classList.add(`card-${ctrl.cardStyle}`);
-    if (ctrl.densityMode && ctrl.densityMode !== "comfortable") document.body.classList.add(`density-${ctrl.densityMode}`);
-    if (ctrl.cornerStyle && ctrl.cornerStyle !== "rounded") document.body.classList.add(`corner-${ctrl.cornerStyle}`);
-    if (ctrl.motionMode && ctrl.motionMode !== "smooth") document.body.classList.add(`motion-${ctrl.motionMode}`);
     if (ctrl.fontScale === "large" || ctrl.fontScale === "small") document.documentElement.classList.add(`font-${ctrl.fontScale}`);
     if (ctrl.showLiquidOrbs === false) document.body.classList.add("hide-liquid-orbs");
     if (ctrl.showBgGrid === false) document.body.classList.add("hide-bg-grid");
-    if (ctrl.accentColor && /^#[0-9a-f]{6}$/i.test(ctrl.accentColor)) {
-      document.documentElement.style.setProperty("--neon-cyan", ctrl.accentColor);
-    } else {
-      document.documentElement.style.removeProperty("--neon-cyan");
-    }
 
     // Sync visitor layout mode (visitor choice wins if saved; otherwise admin default)
     let activeLayout = ctrl.layoutMode === "vertical" ? "vertical" : "horizontal";

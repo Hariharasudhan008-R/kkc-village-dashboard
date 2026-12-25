@@ -994,8 +994,10 @@
     showLiquidOrbs: true,
     showBgGrid: true,
     showLayoutPicker: true,
+    showStyleButton: true,
     layoutMode: "horizontal",
     cardStyle: "glass",
+    animeEffect: "none",
     densityMode: "comfortable",
     fontScale: "normal",
     cornerStyle: "rounded",
@@ -1018,20 +1020,14 @@
 
   function applyAdminVisualStyles(ctrl) {
     const c = { ...DEFAULT_CONTROLS, ...(ctrl || {}) };
-    document.body.classList.remove("card-solid", "card-outline", "card-soft", "density-compact", "density-spacious", "corner-sharp", "corner-pill", "motion-snappy", "motion-off", "hide-liquid-orbs", "hide-bg-grid");
+    if (window.StyleStudio?.apply) {
+      window.StyleStudio.apply(c);
+    }
+    document.body.classList.remove("hide-liquid-orbs", "hide-bg-grid");
     document.documentElement.classList.remove("font-large", "font-small");
-    if (c.cardStyle && c.cardStyle !== "glass") document.body.classList.add(`card-${c.cardStyle}`);
-    if (c.densityMode && c.densityMode !== "comfortable") document.body.classList.add(`density-${c.densityMode}`);
-    if (c.cornerStyle && c.cornerStyle !== "rounded") document.body.classList.add(`corner-${c.cornerStyle}`);
-    if (c.motionMode && c.motionMode !== "smooth") document.body.classList.add(`motion-${c.motionMode}`);
     if (c.fontScale === "large" || c.fontScale === "small") document.documentElement.classList.add(`font-${c.fontScale}`);
     if (c.showLiquidOrbs === false) document.body.classList.add("hide-liquid-orbs");
     if (c.showBgGrid === false) document.body.classList.add("hide-bg-grid");
-    if (c.accentColor && /^#[0-9a-f]{6}$/i.test(c.accentColor)) {
-      document.documentElement.style.setProperty("--neon-cyan", c.accentColor);
-    } else {
-      document.documentElement.style.removeProperty("--neon-cyan");
-    }
   }
 
   function populateDashboardControls() {
@@ -1054,6 +1050,7 @@
     setVal("ctrlDefaultLang", ctrl.defaultLang || "en");
     setVal("ctrlLayoutMode", ctrl.layoutMode || "horizontal");
     setVal("ctrlCardStyle", ctrl.cardStyle || "glass");
+    setVal("ctrlAnimeEffect", ctrl.animeEffect || "none");
     setVal("ctrlDensityMode", ctrl.densityMode || "comfortable");
     setVal("ctrlFontScale", ctrl.fontScale || "normal");
     setVal("ctrlCornerStyle", ctrl.cornerStyle || "rounded");
@@ -1065,6 +1062,7 @@
     setChk("ctrlShowLiquidOrbs", ctrl.showLiquidOrbs);
     setChk("ctrlShowBgGrid", ctrl.showBgGrid);
     setChk("ctrlShowLayoutPicker", ctrl.showLayoutPicker);
+    setChk("ctrlShowStyleButton", ctrl.showStyleButton);
     setChk("ctrlShowThemePicker", ctrl.showThemePicker);
     setChk("ctrlShowLanguagePicker", ctrl.showLanguagePicker);
     setChk("ctrlShowLiveClock", ctrl.showLiveClock);
@@ -2499,8 +2497,10 @@
       showLiquidOrbs: document.getElementById("ctrlShowLiquidOrbs").checked,
       showBgGrid: document.getElementById("ctrlShowBgGrid").checked,
       showLayoutPicker: document.getElementById("ctrlShowLayoutPicker").checked,
+      showStyleButton: document.getElementById("ctrlShowStyleButton").checked,
       layoutMode: document.getElementById("ctrlLayoutMode").value || "horizontal",
       cardStyle: document.getElementById("ctrlCardStyle").value || "glass",
+      animeEffect: document.getElementById("ctrlAnimeEffect").value || "none",
       densityMode: document.getElementById("ctrlDensityMode").value || "comfortable",
       fontScale: document.getElementById("ctrlFontScale").value || "normal",
       cornerStyle: document.getElementById("ctrlCornerStyle").value || "rounded",

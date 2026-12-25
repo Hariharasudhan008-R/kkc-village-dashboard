@@ -3,7 +3,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
 async function run() {
-for (const file of ['js/admin.js', 'js/app.js', 'js/content-api.js', 'js/i18n.js', 'js/auto-translate.js', 'js/media-lightbox.js', 'js/festival-effects.js', 'data/village-data.js', 'api/config.js', 'api/sync-github.js', 'api/feedback.js', 'api/translate.js', 'scripts/sync-published-content.cjs']) {
+for (const file of ['js/admin.js', 'js/app.js', 'js/content-api.js', 'js/i18n.js', 'js/auto-translate.js', 'js/style-studio.js', 'js/media-lightbox.js', 'js/festival-effects.js', 'data/village-data.js', 'api/config.js', 'api/sync-github.js', 'api/feedback.js', 'api/translate.js', 'scripts/sync-published-content.cjs']) {
   new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file });
 }
 
@@ -299,6 +299,7 @@ try {
 const indexHtml = fs.readFileSync('index.html', 'utf8');
 assert.ok(indexHtml.includes('id="brandLogoImg"'), 'index.html missing brandLogoImg');
 assert.ok(indexHtml.includes('id="layoutModeSelect"'), 'index.html missing layoutModeSelect');
+assert.ok(indexHtml.includes('id="openStyleStudioBtn"'), 'index.html missing openStyleStudioBtn');
 assert.ok(indexHtml.includes('id="siteFooter"'), 'index.html missing siteFooter');
 assert.ok(indexHtml.includes("media-src 'self' https: data: blob:;"), 'index.html missing data/blob media-src CSP');
 
@@ -335,7 +336,10 @@ for (const reqId of [
   'ctrlFontScale',
   'ctrlCornerStyle',
   'ctrlMotionMode',
-  'ctrlAccentColor'
+  'ctrlAccentColor',
+  'ctrlAnimeEffect',
+  'ctrlShowStyleButton',
+  'adminOpenStyleStudioBtn'
 ]) {
   assert.ok(adminHtml.includes(`id="${reqId}"`), `admin.html missing ${reqId}`);
 }
