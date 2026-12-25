@@ -1368,7 +1368,10 @@
       "sunset",
       "gold",
       "ocean",
-      "cosmic"
+      "cosmic",
+      "solo-leveling",
+      "sukuna-shrine",
+      "gojo-void"
     ];
     const THEME_CLASSES = ALLOWED_THEMES.filter((t) => t !== "default").map((t) => `theme-${t}`);
     const themeSelect = document.getElementById("themeModeSelect");

@@ -3335,6 +3335,121 @@ body.motion-cote-chess .admin-panel-reveal {
   100% { opacity: 1; transform: translate3d(0, 0, 0) scaleX(1); }
 }
 
+/* =========================================================
+   SOLO LEVELING, SUKUNA & GOJO SATORU THEMES & ANIMATIONS
+   ========================================================= */
+/* 1. Solo Leveling (Shadow Monarch + System Blue) */
+body.theme-solo-leveling,
+body.card-solo-monarch {
+  --neon-cyan: #a855f7;
+  --neon-pink: #38bdf8;
+  --glass-rim: rgba(139, 92, 246, 0.52);
+  background:
+    radial-gradient(circle at 20% 15%, rgba(124, 58, 237, 0.34), transparent 46%),
+    radial-gradient(circle at 82% 85%, rgba(56, 189, 248, 0.24), transparent 46%),
+    linear-gradient(160deg, #070314 0%, #03010a 100%) !important;
+}
+
+body.theme-solo-leveling .glass-5,
+body.card-solo-monarch .glass-5 {
+  background: linear-gradient(148deg, rgba(124, 58, 237, 0.22), rgba(8, 6, 22, 0.88) 58%, rgba(56, 189, 248, 0.16)) !important;
+  border: 1.5px solid rgba(139, 92, 246, 0.68) !important;
+  box-shadow:
+    inset 0 0 18px rgba(56, 189, 248, 0.2),
+    0 0 26px rgba(124, 58, 237, 0.35),
+    0 14px 34px rgba(0, 0, 0, 0.7) !important;
+}
+
+body.theme-solo-leveling .neon-btn {
+  background: linear-gradient(135deg, #a855f7, #38bdf8);
+  color: #fff;
+}
+
+body.motion-solo-arise .page-section.active,
+body.motion-solo-arise .admin-panel-reveal {
+  animation: animSoloArise 0.62s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+@keyframes animSoloArise {
+  0% { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.96); filter: brightness(0.6); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: brightness(1); }
+}
+
+/* 2. Sukuna (Malevolent Shrine / Dismantle & Cleave) */
+body.theme-sukuna-shrine,
+body.card-sukuna-shrine {
+  --neon-cyan: #ef4444;
+  --neon-pink: #fb7185;
+  --glass-rim: rgba(220, 38, 38, 0.56);
+  background:
+    radial-gradient(circle at 18% 12%, rgba(220, 38, 38, 0.34), transparent 46%),
+    radial-gradient(circle at 84% 84%, rgba(127, 29, 29, 0.3), transparent 46%),
+    linear-gradient(160deg, #170308 0%, #050103 100%) !important;
+}
+
+body.theme-sukuna-shrine .glass-5,
+body.card-sukuna-shrine .glass-5 {
+  background: linear-gradient(148deg, rgba(185, 28, 28, 0.24), rgba(14, 5, 8, 0.9) 60%, rgba(244, 63, 94, 0.14)) !important;
+  border: 1.5px solid rgba(239, 68, 68, 0.72) !important;
+  box-shadow:
+    inset 0 0 16px rgba(239, 68, 68, 0.22),
+    0 0 24px rgba(220, 38, 38, 0.34),
+    0 14px 34px rgba(0, 0, 0, 0.75) !important;
+}
+
+body.theme-sukuna-shrine .neon-btn {
+  background: linear-gradient(135deg, #ef4444, #991b1b);
+  color: #fff;
+}
+
+body.motion-sukuna-cleave .page-section.active,
+body.motion-sukuna-cleave .admin-panel-reveal {
+  animation: animSukunaCleave 0.34s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+
+@keyframes animSukunaCleave {
+  0% { opacity: 0; transform: translate3d(24px, -14px, 0) skewX(-4deg); }
+  60% { opacity: 1; transform: translate3d(-4px, 2px, 0) skewX(1deg); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) skewX(0); }
+}
+
+/* 3. Gojo Satoru (Limitless / Unlimited Void / Hollow Purple) */
+body.theme-gojo-void,
+body.card-gojo-void {
+  --neon-cyan: #38bdf8;
+  --neon-pink: #c084fc;
+  --glass-rim: rgba(56, 189, 248, 0.56);
+  background:
+    radial-gradient(circle at 22% 16%, rgba(56, 189, 248, 0.32), transparent 46%),
+    radial-gradient(circle at 80% 82%, rgba(168, 85, 247, 0.32), transparent 46%),
+    linear-gradient(160deg, #050b24 0%, #020410 100%) !important;
+}
+
+body.theme-gojo-void .glass-5,
+body.card-gojo-void .glass-5 {
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.2), rgba(7, 12, 34, 0.84) 52%, rgba(168, 85, 247, 0.24)) !important;
+  border: 1.5px solid rgba(125, 211, 252, 0.68) !important;
+  box-shadow:
+    inset 0 0 18px rgba(192, 132, 252, 0.24),
+    0 0 28px rgba(56, 189, 248, 0.3),
+    0 14px 34px rgba(0, 0, 0, 0.68) !important;
+}
+
+body.theme-gojo-void .neon-btn {
+  background: linear-gradient(135deg, #38bdf8, #a855f7);
+  color: #fff;
+}
+
+body.motion-gojo-infinity .page-section.active,
+body.motion-gojo-infinity .admin-panel-reveal {
+  animation: animGojoVoid 0.5s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+@keyframes animGojoVoid {
+  0% { opacity: 0; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
 .style-studio-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

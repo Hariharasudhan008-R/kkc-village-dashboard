@@ -304,6 +304,9 @@ assert.ok(indexHtml.includes('id="layoutModeSelect"'), 'index.html missing layou
 assert.ok(indexHtml.includes('id="openStyleStudioBtn"'), 'index.html missing openStyleStudioBtn');
 assert.ok(indexHtml.includes('id="openAnimationStudioBtn"'), 'index.html missing openAnimationStudioBtn');
 assert.ok(indexHtml.includes('id="voiceNotesPanel"'), 'index.html missing voiceNotesPanel');
+assert.ok(indexHtml.includes('value="solo-leveling"'), 'index.html missing Solo Leveling theme');
+assert.ok(indexHtml.includes('value="sukuna-shrine"'), 'index.html missing Sukuna theme');
+assert.ok(indexHtml.includes('value="gojo-void"'), 'index.html missing Gojo theme');
 assert.ok(indexHtml.includes('id="siteFooter"'), 'index.html missing siteFooter');
 assert.ok(indexHtml.includes("media-src 'self' https: data: blob:;"), 'index.html missing data/blob media-src CSP');
 

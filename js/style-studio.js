@@ -19,7 +19,10 @@
     ["jjk-cursed", "🔮 Jujutsu Kaisen (Cursed Energy)"],
     ["naruto-chakra", "🌀 Naruto (Chakra & Rasengan)"],
     ["deathnote-shinigami", "📓 Death Note (Shinigami Noir)"],
-    ["cote-elite", "♟️ Classroom of the Elite (Cold Glass)"]
+    ["cote-elite", "♟️ Classroom of the Elite (Cold Glass)"],
+    ["solo-monarch", "🗡️ Solo Leveling (Shadow Monarch)"],
+    ["sukuna-shrine", "🔥 Sukuna (Malevolent Shrine)"],
+    ["gojo-void", "♾️ Gojo (Unlimited Void)"]
   ];
 
   const MOTION_MODES = [
@@ -32,6 +35,9 @@
     ["naruto-rasengan", "🌀 Naruto Chakra Surge", "Blazing orange & blue chakra pulse"],
     ["deathnote-ink", "📓 Death Note Ink Reveal", "Dark obsidian crimson ink fade"],
     ["cote-chess", "♟️ COTE Tactical Slide", "Cold razor-sharp elite slide"],
+    ["solo-arise", "🗡️ Solo Leveling ARISE", "Shadow Monarch upward emerge"],
+    ["sukuna-cleave", "🔥 Sukuna Dismantle & Cleave", "Sharp diagonal shrine slash"],
+    ["gojo-infinity", "♾️ Gojo Unlimited Void", "Limitless cosmic spatial pulse"],
     ["off", "Minimal / No Motion", "Turn off movement effects"]
   ];
 
@@ -40,10 +46,37 @@
     ["jjk-cursed", "🔮 Jujutsu Kaisen", "Domain rings + rising purple/cyan sparks"],
     ["naruto-chakra", "🌀 Naruto", "Swirling Rasengan vortex + orange embers"],
     ["deathnote-feathers", "📓 Death Note", "Drifting dark & crimson feathers"],
-    ["cote-ice", "♟️ Classroom of the Elite", "Cold silver dust & subtle tactical glint"]
+    ["cote-ice", "♟️ Classroom of the Elite", "Cold silver dust & subtle tactical glint"],
+    ["solo-shadows", "🗡️ Solo Leveling (ARISE)", "Shadow Monarch wisps & System blue aura"],
+    ["sukuna-slashes", "🔥 Sukuna (Malevolent Shrine)", "Dismantle & Cleave crimson slash arcs"],
+    ["gojo-limitless", "♾️ Gojo (Limitless Void)", "Blue + Red Hollow Purple orbiting energy"]
   ];
 
   const ANIME_COMBOS = [
+    {
+      label: "🗡️ Solo Leveling — ARISE",
+      desc: "Shadow Monarch obsidian + ARISE rise + shadow wisps",
+      cardStyle: "solo-monarch",
+      motionMode: "solo-arise",
+      animeEffect: "solo-shadows",
+      accentColor: "#7c3aed"
+    },
+    {
+      label: "🔥 Sukuna — Malevolent Shrine",
+      desc: "Crimson void + Cleave slash + Dismantle arcs",
+      cardStyle: "sukuna-shrine",
+      motionMode: "sukuna-cleave",
+      animeEffect: "sukuna-slashes",
+      accentColor: "#dc2626"
+    },
+    {
+      label: "♾️ Gojo — Unlimited Void",
+      desc: "Limitless prism + Void expansion + Hollow Purple",
+      cardStyle: "gojo-void",
+      motionMode: "gojo-infinity",
+      animeEffect: "gojo-limitless",
+      accentColor: "#38bdf8"
+    },
     {
       label: "🔮 Jujutsu Kaisen",
       desc: "Cursed Energy cards + Domain pulse + violet sparks",
@@ -244,6 +277,45 @@
           color: colors[Math.floor(Math.random() * colors.length)]
         };
       }
+      if (mode === "solo-shadows") {
+        const colors = ["#7c3aed", "#a855f7", "#38bdf8", "#4c1d95"];
+        return {
+          x: Math.random() * w,
+          y: randomY ? Math.random() * h : h + 16,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: -(0.85 + Math.random() * 1.45),
+          r: 2.5 + Math.random() * 4.8,
+          alpha: 0.38 + Math.random() * 0.52,
+          phase: Math.random() * Math.PI * 2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        };
+      }
+      if (mode === "sukuna-slashes") {
+        const colors = ["#dc2626", "#ef4444", "#fb7185", "#991b1b"];
+        return {
+          x: Math.random() * w,
+          y: randomY ? Math.random() * h : h + 14,
+          vx: (Math.random() - 0.5) * 1.2,
+          vy: -(0.7 + Math.random() * 1.3),
+          r: 1.8 + Math.random() * 3.0,
+          alpha: 0.4 + Math.random() * 0.5,
+          phase: Math.random() * Math.PI * 2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        };
+      }
+      if (mode === "gojo-limitless") {
+        const colors = ["#38bdf8", "#a855f7", "#e0f2fe", "#c084fc"];
+        return {
+          x: Math.random() * w,
+          y: randomY ? Math.random() * h : Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.32,
+          vy: (Math.random() - 0.5) * 0.32,
+          r: 1.5 + Math.random() * 2.8,
+          alpha: 0.4 + Math.random() * 0.5,
+          phase: Math.random() * Math.PI * 2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        };
+      }
       // deathnote-feathers
       const colors = ["#dc2626", "#1f2937", "#991b1b", "#4b5563"];
       return {
@@ -303,6 +375,75 @@
         grad.addColorStop(1, "transparent");
         ctx.fillStyle = grad;
         ctx.fillRect(0, scanY - 18, width, 36);
+        ctx.restore();
+      } else if (effectId === "solo-shadows") {
+        // Shadow Monarch ground mist + System blue aura rings
+        ctx.save();
+        const mist = ctx.createLinearGradient(0, height * 0.72, 0, height);
+        mist.addColorStop(0, "transparent");
+        mist.addColorStop(1, "rgba(124, 58, 237, 0.22)");
+        ctx.fillStyle = mist;
+        ctx.fillRect(0, height * 0.72, width, height * 0.28);
+        const pulse = (ringPhase * 0.65) % 1;
+        ctx.globalAlpha = (1 - pulse) * 0.22;
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(width * 0.5, height * 0.85, 50 + pulse * width * 0.45, Math.PI, 0);
+        ctx.stroke();
+        ctx.restore();
+      } else if (effectId === "sukuna-slashes") {
+        // Malevolent Shrine: periodic Dismantle/Cleave crimson slash arcs
+        const slashBeat = (ringPhase * 1.4) % 1;
+        if (slashBeat < 0.32) {
+          const sx = ((Math.sin(Math.floor(ringPhase * 1.4) * 19.3) + 1) * 0.5) * width;
+          const sy = ((Math.cos(Math.floor(ringPhase * 1.4) * 7.7) + 1) * 0.5) * height;
+          const angle = Math.floor(ringPhase * 1.4) % 2 === 0 ? -0.52 : 0.48;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(angle);
+          ctx.globalAlpha = (1 - slashBeat / 0.32) * 0.68;
+          ctx.strokeStyle = "#ef4444";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(-160, 0);
+          ctx.lineTo(160, 0);
+          ctx.stroke();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(-110, 0);
+          ctx.lineTo(110, 0);
+          ctx.stroke();
+          ctx.restore();
+        }
+      } else if (effectId === "gojo-limitless") {
+        // Gojo: Blue + Red orbiting orbs merging into Hollow Purple aura
+        const cx = width * 0.84;
+        const cy = height * 0.22;
+        const orbitR = 26;
+        const bx = cx + Math.cos(ringPhase * 2.4) * orbitR;
+        const by = cy + Math.sin(ringPhase * 2.4) * orbitR;
+        const rx = cx - Math.cos(ringPhase * 2.4) * orbitR;
+        const ry = cy - Math.sin(ringPhase * 2.4) * orbitR;
+        ctx.save();
+        ctx.globalAlpha = 0.28;
+        const purple = ctx.createRadialGradient(cx, cy, 4, cx, cy, 62);
+        purple.addColorStop(0, "#a855f7");
+        purple.addColorStop(1, "transparent");
+        ctx.fillStyle = purple;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 62, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.62;
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(bx, by, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(rx, ry, 7, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
     }
