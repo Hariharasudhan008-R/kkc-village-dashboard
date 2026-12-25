@@ -40,6 +40,8 @@
   let isPointerDown = false;
   let longPressTimer = null;
   let activeZoomCard = null;
+  let lastGlowCard = null;
+  let lastRect = null;
 
   function clearZoom() {
     if (longPressTimer) {
@@ -64,15 +66,19 @@
   function applyGlow(clientX, clientY, target) {
     const card = target && target.closest ? target.closest(ALL_SELECTOR) : null;
     if (!card) return;
-    const rect = card.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
-    card.style.setProperty("--mx", `${x}px`);
-    card.style.setProperty("--my", `${y}px`);
-    if (!card.classList.contains("fx-glow-card")) {
-      card.classList.add("fx-glow-card");
+    if (card !== lastGlowCard || !lastRect) {
+      lastGlowCard = card;
+      lastRect = card.getBoundingClientRect();
+      if (!card.classList.contains("fx-glow-card")) {
+        card.classList.add("fx-glow-card");
+      }
     }
+    card.style.setProperty("--mx", `${(clientX - lastRect.left).toFixed(0)}px`);
+    card.style.setProperty("--my", `${(clientY - lastRect.top).toFixed(0)}px`);
   }
+
+  window.addEventListener("scroll", () => { lastRect = null; }, { passive: true });
+  window.addEventListener("resize", () => { lastRect = null; }, { passive: true });
 
   function scheduleGlow(e) {
     pendingEvent = e;
@@ -86,7 +92,8 @@
       if (isPointerDown) {
         const hit = document.elementFromPoint(ev.clientX, ev.clientY);
         const popTarget = hit && hit.closest ? hit.closest(GLOW_SELECTOR) : null;
-        if (popTarget) {
+        if (popTarget && popTarget !== activeZoomCard) {
+          lastRect = null;
           applyGlow(ev.clientX, ev.clientY, popTarget);
           setZoomCard(popTarget);
         }

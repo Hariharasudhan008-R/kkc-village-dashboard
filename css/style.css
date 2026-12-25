@@ -5871,6 +5871,96 @@ body.theme-classic .panel-card h3 {
   color: #0c4a6e !important;
 }
 
+/* =========================================================
+   ⚡ 60FPS SILKY-SMOOTH LIQUID GLASS PERFORMANCE OVERHAUL
+   - Eliminates lag from dynamic backdrop-filter re-blurring
+   - Removes static will-change bloat across 40+ cards
+   - Pure GPU transform + opacity spring pop on hover/tap/drag
+   ========================================================= */
+.glass-5 {
+  backdrop-filter: blur(10px) saturate(135%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%);
+  transition: border-color 0.18s ease, box-shadow 0.2s ease;
+}
+
+.quick-action-card,
+.info-card,
+.glass-mini,
+.admin-kpi-item,
+.voice-note-card,
+.media-gallery-card,
+.control-check-card,
+.sos-list li,
+.auth-trust-chip {
+  position: relative;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.2s ease !important;
+  will-change: auto !important;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.quick-action-card:hover,
+.info-card:hover,
+.glass-mini:hover,
+.admin-kpi-item:hover,
+.voice-note-card:hover,
+.media-gallery-card:hover,
+.control-check-card:hover,
+.sos-list li:hover,
+.auth-trust-chip:hover {
+  z-index: 8;
+  will-change: transform;
+  transform: translate3d(0, -5px, 0) scale(1.045) !important;
+  backdrop-filter: blur(10px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(135%) !important;
+  border-color: rgba(186, 230, 253, 0.6) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    0 14px 28px rgba(2, 6, 23, 0.46),
+    0 0 18px rgba(56, 189, 248, 0.18) !important;
+}
+
+.is-liquid-zoom,
+.fx-glow-card.is-liquid-zoom {
+  z-index: 16 !important;
+  will-change: transform;
+  transform: translate3d(0, -6px, 0) scale(1.07) !important;
+  backdrop-filter: blur(10px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(135%) !important;
+  border-color: rgba(255, 255, 255, 0.78) !important;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.55),
+    0 20px 40px rgba(0, 0, 0, 0.58),
+    0 0 24px rgba(34, 243, 232, 0.26) !important;
+}
+
+/* Lighter, GPU-cheap spotlight overlay (no heavy blur repaint!) */
+.fx-glow-card {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease !important;
+}
+
+.fx-glow-card::after {
+  background: radial-gradient(
+    200px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(165, 243, 252, 0.14),
+    transparent 65%
+  ) !important;
+  transition: opacity 0.16s ease !important;
+}
+
+/* Reduce GPU cost of background ambient orbs */
+.liquid-bg .orb {
+  will-change: transform;
+  filter: blur(42px);
+}
+
+/* Fast crisp containment so card pop never triggers full-page layout thrash */
+.cards-grid > .info-card,
+.panel-card {
+  contain: layout style;
+}
+
 @media (max-width: 1460px) and (min-width: 1100px) {
   .admin-panel-body .topbar {
     flex-wrap: wrap;
