@@ -46,13 +46,24 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
   - Upload/Replace/Reset **Website Logo**, Road Board, Karuppukurichi & Poovalur Bus Stand photos, Village Address, and **Post Office** photo, plus 1-click **Exchange / Swap Any Two Photos**.
   - **Village Images Gallery** & **Village Videos Gallery** cards with direct Upload, Replace, Edit, and Delete.
   - **Admin-Only Voice Notes Manager:** Live microphone recording (`MediaRecorder` with timer & preview — `microphone=(self)` restricted strictly to `/admin.html`) or audio file upload (`MP3/WAV/M4A/OGG/WebM/AAC`), with Replace, Edit, and Delete.
-- **Full Edit Support Across All 17 Sections:** Edit + Cancel Edit on Bus Timings, Events, Images, Videos, Voice Notes, Highlights, SOS Helplines, News & Alerts, Shops & Services, Useful Links, and Location/Post Office.
+- **Full Edit Support Across All 18 Sections:** Edit + Cancel Edit on Bus Timings, Events, Images, Videos, Voice Notes, Highlights, SOS Helplines, News & Alerts, Shops & Services, Useful Links, and Location/Post Office.
 - **Section 15 — Edit Every Dashboard Word (86 Labels):** Searchable editor for every heading, pill (`Main Road Bus Stop`), photo tag, button (`Open Bus Stand in Maps`), Bus Stand card text, table column, placeholder, and Coming Soon note.
 - **Section 16 — Effects, Theme, Layout, Shared Style Presets & Feature Controls:** Control seasonal festival mode/title/message, particles, default theme (14 themes incl. Classic), default language, Horizontal/Vertical layout, 17 card styles, 14 animations, **Admin-only Hover/Drag Pop Mode**, **Motion Performance Mode (`balanced` / `vivid` / `eco`)**, 7 anime auras, live ticker text, Next Bus card toggle, custom Lumina color, density, corner radius, text size, maintenance banner, footer text, background orbs/grid toggles, copy protection, tab visibility, plus **Shared Multi-Preset Style Manager** (Save, Preview, Cancel Preview, Apply/Restore, Rename, Delete & legacy `localStorage` import).
 - **Section 17 — Live Video Style Manager:** Upload custom looping MP4/WebM/OGG videos, add new styles, or edit/customize any of the 23 built-in anime/cinematic video styles and push them live to the public dashboard.
 - **Section 18 — Google Authenticator (Real Supabase TOTP 2FA):** Scan QR code, verify 6-digit rotating code, enforce inline 2FA + offline Canvas CAPTCHA + Caps Lock warning + password Show/Hide + 60s brute-force cooldown + Google Password Manager auto-save on login!
 - **Admin Productivity Tools:** Quick section search (`#adminSectionSearch`), live **Unsaved Changes indicator** (`#adminUnsavedBadge`), and `beforeunload` warning preventing accidental loss of unsaved edits.
 - **Live Sync & GitHub Automation:** Real-time cross-tab refresh (`BroadcastChannel`), 30-second public dashboard auto-refresh, JSON backup download, and automated GitHub snapshot sync (`data/published-content.json` & `data/village-data.js`).
+
+---
+
+## What's New in `v2.7.0`
+
+- **Header Dropdown Truncation Fix (`1280×800`):** Full selected text visible for `English`, `Default Theme`, and `Horizontal` across `1024px`, `1280×800`, `1366px`, `1440px`, `1920px`, and mobile (`390×844`) with graceful wrapping.
+- **1-Hour Admin Inactivity Auto-Lock:** Increased session auto-lock timer from 15 minutes to `60:00` with live countdown pill and updated Admin Vault badge.
+- **Shared Multi-Preset Style Manager:** Save, preview, cancel preview, apply/restore, rename, and delete shared theme/style/animation presets (with legacy `localStorage` preset import).
+- **Unsaved-Edit Guard & Tamil Layout Fixes:** Added `beforeunload` warning for unsaved edits, shortened Tamil `Native Place` placeholder, and stacked narrow feedback inputs cleanly at `≤ 920px`.
+- **80+ Separate All-India Festivals & 23 Live Video Style Loops:** Every regional festival listed individually with 3 selectable visual effects each, plus live anime/cinematic Web-Player backgrounds.
+- **Google Authenticator TOTP 2FA & SEO Readiness:** Inline 2FA + offline Canvas CAPTCHA + cooldown shield, Google Search Console verification, `robots.txt`, `sitemap.xml`, and `X-Robots-Tag: index, follow`.
 
 ---
 
