@@ -319,7 +319,11 @@ for (const reqId of [
   'adminBusTitle',
   'adminBusMapBtnLabel',
   'adminPoovalurBusTag',
-  'adminPoovalurBusTitle'
+  'adminPoovalurBusTitle',
+  'dashboardControlsSection',
+  'ctrlFestivalMode',
+  'ctrlDefaultTheme',
+  'ctrlResetBtn'
 ]) {
   assert.ok(adminHtml.includes(`id="${reqId}"`), `admin.html missing ${reqId}`);
 }

@@ -151,6 +151,10 @@
             ...(base.uiText || {}),
             ...(parsed.uiText && typeof parsed.uiText === "object" ? parsed.uiText : {})
           },
+          controls: {
+            ...(base.controls || {}),
+            ...(parsed.controls && typeof parsed.controls === "object" ? parsed.controls : {})
+          },
           adminConfig: {
             feedbackEmail: parsed.adminConfig?.feedbackEmail || base.adminConfig.feedbackEmail || "",
             feedbackLinkUrl: parsed.adminConfig?.feedbackLinkUrl || base.adminConfig.feedbackLinkUrl || "",
@@ -243,6 +247,10 @@
       uiText: {
         ...(base.uiText || {}),
         ...(parsed.uiText && typeof parsed.uiText === "object" ? parsed.uiText : {})
+      },
+      controls: {
+        ...(base.controls || {}),
+        ...(parsed.controls && typeof parsed.controls === "object" ? parsed.controls : {})
       },
       adminConfig: {
         feedbackEmail: parsed.adminConfig?.feedbackEmail ?? base.adminConfig?.feedbackEmail ?? "",
@@ -768,6 +776,57 @@
     });
   }
 
+  const DEFAULT_CONTROLS = {
+    festivalMode: "auto",
+    festivalTitle: "",
+    festivalMessage: "",
+    enableParticles: true,
+    defaultTheme: "default",
+    defaultLang: "en",
+    showThemePicker: true,
+    showLanguagePicker: true,
+    showLiveClock: true,
+    showShareButton: true,
+    showQuickAccess: true,
+    showFeedbackRating: true,
+    showDirectFeedbackLink: true,
+    enableCopyProtect: true,
+    hiddenSections: []
+  };
+
+  function populateDashboardControls() {
+    const langSel = document.getElementById("ctrlDefaultLang");
+    if (langSel && !langSel.options.length && Array.isArray(window.INDIAN_LANGUAGES)) {
+      window.INDIAN_LANGUAGES.forEach((l) => {
+        const opt = document.createElement("option");
+        opt.value = l.code;
+        opt.textContent = l.label;
+        langSel.appendChild(opt);
+      });
+    }
+    const ctrl = { ...DEFAULT_CONTROLS, ...(data.controls && typeof data.controls === "object" ? data.controls : {}) };
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = v !== false; };
+    setVal("ctrlFestivalMode", ctrl.festivalMode || "auto");
+    setVal("ctrlDefaultTheme", ctrl.defaultTheme || "default");
+    setVal("ctrlFestivalTitle", ctrl.festivalTitle || "");
+    setVal("ctrlFestivalMessage", ctrl.festivalMessage || "");
+    setVal("ctrlDefaultLang", ctrl.defaultLang || "en");
+    setChk("ctrlEnableParticles", ctrl.enableParticles);
+    setChk("ctrlShowThemePicker", ctrl.showThemePicker);
+    setChk("ctrlShowLanguagePicker", ctrl.showLanguagePicker);
+    setChk("ctrlShowLiveClock", ctrl.showLiveClock);
+    setChk("ctrlShowShareButton", ctrl.showShareButton);
+    setChk("ctrlShowQuickAccess", ctrl.showQuickAccess);
+    setChk("ctrlShowFeedbackRating", ctrl.showFeedbackRating);
+    setChk("ctrlShowDirectFeedbackLink", ctrl.showDirectFeedbackLink);
+    setChk("ctrlEnableCopyProtect", ctrl.enableCopyProtect);
+    const hiddenSet = new Set(Array.isArray(ctrl.hiddenSections) ? ctrl.hiddenSections : []);
+    document.querySelectorAll(".ctrl-section-toggle").forEach((chk) => {
+      chk.checked = !hiddenSet.has(chk.value);
+    });
+  }
+
   function populateFields() {
     const logoSrc = data.images?.logo || "images/logo.png";
     document.getElementById("adminLogoImg").value = logoSrc;
@@ -842,6 +901,7 @@
     renderVillageLinkList();
     renderLocalFeedbacks();
     populateUiTextFields();
+    populateDashboardControls();
     renderAdminStats();
     resizeAllBoxes();
   }
@@ -2138,6 +2198,38 @@
     data.uiText = {};
     populateUiTextFields();
     persistLocal("All words & labels reset to defaults!");
+  });
+
+  document.getElementById("dashboardControlsForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const hiddenSections = [];
+    document.querySelectorAll(".ctrl-section-toggle").forEach((chk) => {
+      if (!chk.checked) hiddenSections.push(chk.value);
+    });
+    data.controls = {
+      festivalMode: document.getElementById("ctrlFestivalMode").value || "auto",
+      festivalTitle: cleanText(document.getElementById("ctrlFestivalTitle").value),
+      festivalMessage: cleanText(document.getElementById("ctrlFestivalMessage").value),
+      enableParticles: document.getElementById("ctrlEnableParticles").checked,
+      defaultTheme: document.getElementById("ctrlDefaultTheme").value || "default",
+      defaultLang: document.getElementById("ctrlDefaultLang").value || "en",
+      showThemePicker: document.getElementById("ctrlShowThemePicker").checked,
+      showLanguagePicker: document.getElementById("ctrlShowLanguagePicker").checked,
+      showLiveClock: document.getElementById("ctrlShowLiveClock").checked,
+      showShareButton: document.getElementById("ctrlShowShareButton").checked,
+      showQuickAccess: document.getElementById("ctrlShowQuickAccess").checked,
+      showFeedbackRating: document.getElementById("ctrlShowFeedbackRating").checked,
+      showDirectFeedbackLink: document.getElementById("ctrlShowDirectFeedbackLink").checked,
+      enableCopyProtect: document.getElementById("ctrlEnableCopyProtect").checked,
+      hiddenSections
+    };
+    persistLocal("Dashboard effects, theme & controls saved live!");
+  });
+
+  document.getElementById("ctrlResetBtn").addEventListener("click", () => {
+    data.controls = { ...DEFAULT_CONTROLS };
+    populateDashboardControls();
+    persistLocal("Dashboard controls reset to defaults!");
   });
 
   document.getElementById("newsAddForm").addEventListener("submit", (e) => {

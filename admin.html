@@ -76,6 +76,7 @@
           <a href="#villageImagesSection" class="glass-btn">📷 Photos</a>
           <a href="#villageVideosSection" class="glass-btn">🎬 Videos</a>
           <a href="#uiTextSection" class="glass-btn">✏️ All Labels</a>
+          <a href="#dashboardControlsSection" class="glass-btn">🎛️ Effects &amp; Controls</a>
           <a href="#contentDatabaseSection" class="glass-btn">🔄 Sync</a>
         </div>
       </div>
@@ -89,7 +90,8 @@
       <button type="button" class="admin-filter-tab" data-admin-filter="transport">Bus &amp; Water</button>
       <button type="button" class="admin-filter-tab" data-admin-filter="content">Village Updates</button>
       <button type="button" class="admin-filter-tab" data-admin-filter="security">Security &amp; Sync</button>
-      <button type="button" class="admin-filter-tab" data-admin-filter="labels">All Labels (80)</button>
+      <button type="button" class="admin-filter-tab" data-admin-filter="controls">Effects &amp; Controls</button>
+      <button type="button" class="admin-filter-tab" data-admin-filter="labels">All Labels (86)</button>
     </nav>
 
     <div id="publishReminderBanner" class="notice-banner panel-wide" hidden>
@@ -604,6 +606,90 @@
       </div>
       <div id="adminAuditList" class="admin-list"></div>
       <p id="adminStatus" class="success-text" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- 16. Dashboard Effects, Theme & Feature Controls -->
+    <section id="dashboardControlsSection" class="glass-5 panel-card panel-wide" data-admin-cat="controls">
+      <h2>16. Dashboard Effects, Theme &amp; Feature Controls</h2>
+      <p class="sub-copy">Control every dashboard feature, seasonal effect, default color theme, default language, copy protection, and tab visibility directly from here. Changes apply live for all visitors!</p>
+      <form id="dashboardControlsForm" class="stack-form">
+        <div class="admin-two-col">
+          <div class="field-group">
+            <label for="ctrlFestivalMode">Seasonal / Festival Effect Mode</label>
+            <select id="ctrlFestivalMode" class="glass-select">
+              <option value="auto">Automatic (IST Calendar Schedule)</option>
+              <option value="off">Off (Normal Dashboard)</option>
+              <option value="winter">Winter Snowfall</option>
+              <option value="christmas">Happy Christmas (Santa &amp; Snow)</option>
+              <option value="newyear">Happy New Year (Fireworks)</option>
+              <option value="pongal">Happy Pongal (Marigold Petals)</option>
+              <option value="mattu-pongal">Happy Mattu Pongal</option>
+              <option value="uzhavar-thirunal">Happy Uzhavar Day</option>
+              <option value="republic-day">Happy Republic Day (Tricolor)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="ctrlDefaultTheme">Default Website Color Theme</label>
+            <select id="ctrlDefaultTheme" class="glass-select">
+              <option value="default">Default (Aurora Prism)</option>
+              <option value="dark">Dark Theme</option>
+              <option value="light">Light Theme</option>
+              <option value="neon">Neon Theme</option>
+              <option value="liquid-glass">Liquid Glass</option>
+              <option value="emerald">Emerald Village</option>
+              <option value="sunset">Royal Sunset</option>
+              <option value="gold">Heritage Gold</option>
+              <option value="ocean">Deep Ocean</option>
+              <option value="cosmic">Cosmic Rose</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="ctrlFestivalTitle">Custom Festival Banner Title (Optional)</label>
+            <input type="text" id="ctrlFestivalTitle" placeholder="Leave blank for automatic festival wish" />
+          </div>
+          <div class="field-group">
+            <label for="ctrlFestivalMessage">Custom Festival Banner Message (Optional)</label>
+            <textarea id="ctrlFestivalMessage" class="auto-grow" rows="1" placeholder="Leave blank for automatic message"></textarea>
+          </div>
+          <div class="field-group">
+            <label for="ctrlDefaultLang">Default Language for New Visitors</label>
+            <select id="ctrlDefaultLang" class="glass-select"></select>
+          </div>
+        </div>
+
+        <hr class="divider" />
+        <h3>Dashboard Features On / Off</h3>
+        <div class="controls-toggle-grid">
+          <label class="control-check-card"><input type="checkbox" id="ctrlEnableParticles" checked /><span>❄️ Festival Snow / Fireworks Particles</span></label>
+          <label class="control-check-card"><input type="checkbox" id="ctrlShowThemePicker" checked /><span>🎨 Show Theme Picker to Visitors</span></label>
+          <label class="control-check-card"><input type="checkbox" id="ctrlShowLanguagePicker" checked /><span>🌐 Show Language Switcher</span></label>
+          <label class="control-check-card"><input type="checkbox" id="ctrlShowLiveClock" checked /><span>🕒 Show Live IST Clock</span></label>
+          <label class="control-check-card"><input type="checkbox" id="ctrlShowShareButton" checked /><span>📤 Show Share Dashboard Button</span></label>
+          <label class="control-check-card"><input type="checkbox" id="ctrlShowQuickAccess" checked /><span>⚡ Show Quick Village Access Grid</span></label>
+          <label class="control-check-card"><input type="checkbox" id="ctrlShowFeedbackRating" checked /><span>⭐ Show 1–5 Star App Rating</span></label>
+          <label class="control-check-card"><input type="checkbox" id="ctrlShowDirectFeedbackLink" checked /><span>🔗 Show Direct Feedback Link</span></label>
+          <label class="control-check-card"><input type="checkbox" id="ctrlEnableCopyProtect" checked /><span>🛡️ Enable Copy/Right-Click Protection</span></label>
+        </div>
+
+        <hr class="divider" />
+        <h3>Show / Hide Navigation Tabs on Dashboard</h3>
+        <div class="controls-toggle-grid">
+          <label class="control-check-card"><input type="checkbox" class="ctrl-section-toggle" value="bus" checked /><span>🚌 Bus Timings</span></label>
+          <label class="control-check-card"><input type="checkbox" class="ctrl-section-toggle" value="water" checked /><span>💧 Water Supply</span></label>
+          <label class="control-check-card"><input type="checkbox" class="ctrl-section-toggle" value="location" checked /><span>📍 Location &amp; Post</span></label>
+          <label class="control-check-card"><input type="checkbox" class="ctrl-section-toggle" value="feedback" checked /><span>💬 Doubts &amp; Feedback</span></label>
+          <label class="control-check-card"><input type="checkbox" class="ctrl-section-toggle" value="village-images" checked /><span>🖼️ Village Images</span></label>
+          <label class="control-check-card"><input type="checkbox" class="ctrl-section-toggle" value="village-videos" checked /><span>🎬 Village Videos</span></label>
+          <label class="control-check-card"><input type="checkbox" class="ctrl-section-toggle" value="events" checked /><span>📅 Events</span></label>
+          <label class="control-check-card"><input type="checkbox" class="ctrl-section-toggle" value="village-news" checked /><span>📢 News &amp; Alerts</span></label>
+          <label class="control-check-card"><input type="checkbox" class="ctrl-section-toggle" value="services" checked /><span>🏪 Shops &amp; Services</span></label>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="neon-btn">Save Effects &amp; Controls</button>
+          <button type="button" id="ctrlResetBtn" class="glass-btn">Reset Controls to Defaults</button>
+        </div>
+      </form>
     </section>
 
     <!-- 15. Every Dashboard Word, Title, Button, Badge & Label -->

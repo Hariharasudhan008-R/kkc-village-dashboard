@@ -945,6 +945,39 @@ input:focus, textarea:focus, .glass-select:focus {
   margin: 12px 0;
 }
 
+.controls-toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.control-check-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(165, 243, 252, 0.22);
+  color: #e2e8f0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.control-check-card:hover {
+  border-color: rgba(34, 243, 232, 0.5);
+  background: rgba(34, 243, 232, 0.08);
+}
+
+.control-check-card input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--neon-cyan);
+  flex-shrink: 0;
+}
+
 @media (max-width: 1080px) {
   .core-photos-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

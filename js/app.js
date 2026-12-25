@@ -139,6 +139,10 @@
             ...(base.uiText || {}),
             ...(parsed.uiText && typeof parsed.uiText === "object" ? parsed.uiText : {})
           },
+          controls: {
+            ...(base.controls || {}),
+            ...(parsed.controls && typeof parsed.controls === "object" ? parsed.controls : {})
+          },
           adminConfig: {
             feedbackEmail: parsed.adminConfig?.feedbackEmail || base.adminConfig?.feedbackEmail || ""
           }
@@ -161,6 +165,39 @@
 
   function renderDashboard() {
     const data = getActiveData();
+    const ctrl = data.controls && typeof data.controls === "object" ? data.controls : {};
+    const hiddenSet = new Set(Array.isArray(ctrl.hiddenSections) ? ctrl.hiddenSections : []);
+
+    // Apply admin visibility controls across header, quick actions, feedback & nav tabs
+    const langSelEl = document.getElementById("languageSelect");
+    const themeSelEl = document.getElementById("themeModeSelect");
+    const clockEl = document.getElementById("liveIstClock");
+    const shareEl = document.getElementById("shareDashboardBtn");
+    const quickGridEl = document.getElementById("quickActionsGrid");
+    const quickLabelEl = document.querySelector('[data-i18n="quickAccessTitle"]');
+    const fbRatingBoxEl = document.querySelector(".fb-rating-box");
+    const directFbLinkEl = document.getElementById("directFeedbackPageLink");
+    if (langSelEl) langSelEl.hidden = ctrl.showLanguagePicker === false;
+    if (themeSelEl) themeSelEl.hidden = ctrl.showThemePicker === false;
+    if (clockEl) clockEl.hidden = ctrl.showLiveClock === false;
+    if (shareEl) shareEl.hidden = ctrl.showShareButton === false;
+    if (quickGridEl) quickGridEl.hidden = ctrl.showQuickAccess === false;
+    if (quickLabelEl) quickLabelEl.hidden = ctrl.showQuickAccess === false;
+    if (fbRatingBoxEl) fbRatingBoxEl.hidden = ctrl.showFeedbackRating === false;
+    if (directFbLinkEl) directFbLinkEl.hidden = ctrl.showDirectFeedbackLink === false;
+
+    document.querySelectorAll(".nav-tab[data-section]").forEach((tab) => {
+      const sec = tab.dataset.section;
+      if (sec === "home") {
+        tab.hidden = false;
+        return;
+      }
+      tab.hidden = hiddenSet.has(sec);
+    });
+    document.querySelectorAll("[data-jump-section]").forEach((btn) => {
+      btn.hidden = hiddenSet.has(btn.getAttribute("data-jump-section"));
+    });
+
     const rawT = window.t || ((k) => k);
     const uiText = data.uiText && typeof data.uiText === "object" ? data.uiText : {};
     const t = (key) => {
@@ -1079,6 +1116,10 @@
         ...(previous.uiText || {}),
         ...(row.content.uiText && typeof row.content.uiText === "object" ? row.content.uiText : {})
       },
+      controls: {
+        ...(previous.controls || {}),
+        ...(row.content.controls && typeof row.content.controls === "object" ? row.content.controls : {})
+      },
       adminConfig: {
         feedbackEmail: row.content.adminConfig?.feedbackEmail ?? previous.adminConfig?.feedbackEmail ?? "",
         feedbackLinkUrl: row.content.adminConfig?.feedbackLinkUrl ?? previous.adminConfig?.feedbackLinkUrl ?? "",
@@ -1086,6 +1127,19 @@
       }
     };
     if (JSON.stringify(window.VILLAGE_DATA) !== JSON.stringify(previous)) {
+      if (typeof window.applyFestivalEffects === "function") {
+        window.applyFestivalEffects(window.VILLAGE_DATA.controls);
+      }
+      // If admin changed default theme and visitor hasn't picked a custom theme, apply it live
+      try {
+        if (!localStorage.getItem("kk_color_mode") && window.VILLAGE_DATA.controls?.defaultTheme) {
+          const ts = document.getElementById("themeModeSelect");
+          if (ts) {
+            ts.value = window.VILLAGE_DATA.controls.defaultTheme;
+            ts.dispatchEvent(new Event("change"));
+          }
+        }
+      } catch {}
       if (window.applyLanguage) window.applyLanguage(langSelect.value);
       else renderDashboard();
     }
@@ -1214,11 +1268,12 @@
       themeSelect.value = validMode;
     }
 
-    let savedMode = "default";
+    let savedMode = window.VILLAGE_DATA?.controls?.defaultTheme || "default";
     try {
-      const stored = localStorage.getItem(THEME_KEY) || "default";
-      if (ALLOWED_THEMES.includes(stored)) savedMode = stored;
+      const stored = localStorage.getItem(THEME_KEY);
+      if (stored && ALLOWED_THEMES.includes(stored)) savedMode = stored;
     } catch {}
+    if (!ALLOWED_THEMES.includes(savedMode)) savedMode = "default";
     applyColorTheme(savedMode);
 
     themeSelect.addEventListener("change", (e) => {
@@ -1230,9 +1285,11 @@
     });
   })();
 
-  // Prevent copy, cut, paste, right-click, drag, and text selection on the public dashboard
+  // Prevent copy, cut, paste, right-click, drag, and text selection on the public dashboard (Admin toggleable)
   (function initCopyProtect() {
+    const isEnabled = () => getActiveData().controls?.enableCopyProtect !== false;
     const blockEvent = (e) => {
+      if (!isEnabled()) return;
       e.preventDefault();
       return false;
     };
@@ -1244,6 +1301,7 @@
     document.addEventListener(
       "selectstart",
       (e) => {
+        if (!isEnabled()) return;
         const tag = e.target?.tagName;
         if (tag === "INPUT" || tag === "TEXTAREA") return;
         e.preventDefault();
@@ -1254,6 +1312,7 @@
     document.addEventListener(
       "keydown",
       (e) => {
+        if (!isEnabled()) return;
         const mod = e.ctrlKey || e.metaKey;
         if (!mod) return;
         const key = String(e.key || "").toLowerCase();

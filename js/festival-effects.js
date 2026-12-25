@@ -73,14 +73,32 @@
 
   const params = new URLSearchParams(window.location.search || "");
   const previewId = params.get("festival");
-  const istNow = getIstMonthDay();
-  const active = ALL_FESTIVAL_IDS.includes(previewId)
-    ? { id: previewId, year: istNow.year }
-    : getActiveFestival(new Date());
+  let activeCleanup = null;
 
-  if (!active) return;
+  function applyFestivalEffects(controls) {
+    if (typeof activeCleanup === "function") {
+      activeCleanup();
+      activeCleanup = null;
+    }
 
-  const CATALOG = {
+    const ctrl = controls && typeof controls === "object" ? controls : {};
+    const mode = String(ctrl.festivalMode || "auto").trim().toLowerCase();
+    const istNow = getIstMonthDay();
+
+    let active = null;
+    if (ALL_FESTIVAL_IDS.includes(previewId)) {
+      active = { id: previewId, year: istNow.year };
+    } else if (mode === "off") {
+      active = null;
+    } else if (ALL_FESTIVAL_IDS.includes(mode)) {
+      active = { id: mode, year: istNow.year };
+    } else {
+      active = getActiveFestival(new Date());
+    }
+
+    if (!active) return;
+
+    const CATALOG = {
     winter: {
       className: "festival-winter",
       iconLeft: "❄️",
@@ -142,7 +160,24 @@
   const cfg = CATALOG[active.id];
   if (!cfg) return;
 
+  const customTitle = typeof ctrl.festivalTitle === "string" ? ctrl.festivalTitle.trim() : "";
+  const customMessage = typeof ctrl.festivalMessage === "string" ? ctrl.festivalMessage.trim() : "";
+  const finalTitle = customTitle || cfg.badge;
+  const finalMessage = customMessage || cfg.message;
+  const createdNodes = [];
+  let rafId = 0;
+  let onResize = null;
+  let onVis = null;
+
   document.body.classList.add("has-festival", cfg.className);
+
+  activeCleanup = () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    if (onResize) window.removeEventListener("resize", onResize);
+    if (onVis) document.removeEventListener("visibilitychange", onVis);
+    createdNodes.forEach((n) => n.remove());
+    document.body.classList.remove("has-festival", ...ALL_FESTIVAL_IDS.map((id) => `festival-${id}`));
+  };
 
   // 1. Top Decorative Lights / Thoranam Strip
   if (cfg.lightsCount > 0) {
@@ -156,13 +191,14 @@
       strip.appendChild(bulb);
     }
     document.body.prepend(strip);
+    createdNodes.push(strip);
   }
 
   // 2. Smooth Festive Wish Banner
   const banner = document.createElement("div");
   banner.className = `glass-5 festival-banner festival-banner-${active.id}`;
   banner.setAttribute("role", "region");
-  banner.setAttribute("aria-label", cfg.badge);
+  banner.setAttribute("aria-label", finalTitle);
   banner.innerHTML = `
     <span class="festival-icon" aria-hidden="true">${cfg.iconLeft}</span>
     <div class="festival-banner-copy">
@@ -171,8 +207,8 @@
     </div>
     <span class="festival-icon" aria-hidden="true">${cfg.iconRight}</span>
   `;
-  banner.querySelector(".festival-badge-title").textContent = cfg.badge;
-  banner.querySelector(".festival-badge-msg").textContent = cfg.message;
+  banner.querySelector(".festival-badge-title").textContent = finalTitle;
+  banner.querySelector(".festival-badge-msg").textContent = finalMessage;
 
   const navBar = document.querySelector(".nav-bar");
   if (navBar && navBar.parentNode) {
@@ -180,6 +216,7 @@
   } else {
     document.body.prepend(banner);
   }
+  createdNodes.push(banner);
 
   if (typeof window.autoTranslateDynamicContent === "function") {
     const activeLang = window.getCurrentLang ? window.getCurrentLang() : "en";
@@ -190,12 +227,13 @@
 
   // 3. Silky-Smooth Delta-Timed Canvas Engine (60Hz / 120Hz consistent)
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduceMotion) return;
+  if (reduceMotion || ctrl.enableParticles === false) return;
 
   const canvas = document.createElement("canvas");
   canvas.className = "festival-canvas";
   canvas.setAttribute("aria-hidden", "true");
   document.body.appendChild(canvas);
+  createdNodes.push(canvas);
 
   const ctx = canvas.getContext("2d", { alpha: true });
   if (!ctx) return;
@@ -212,7 +250,8 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   resize();
-  window.addEventListener("resize", resize, { passive: true });
+  onResize = resize;
+  window.addEventListener("resize", onResize, { passive: true });
 
   const particles = [];
   const secondary = [];
@@ -427,7 +466,6 @@
     }
   }
 
-  let rafId = 0;
   let lastTime = performance.now();
 
   function tick(now) {
@@ -585,7 +623,7 @@
     rafId = requestAnimationFrame(tick);
   }
 
-  document.addEventListener("visibilitychange", () => {
+  onVis = () => {
     if (document.hidden) {
       if (rafId) {
         cancelAnimationFrame(rafId);
@@ -595,12 +633,14 @@
       lastTime = performance.now();
       rafId = requestAnimationFrame(tick);
     }
-  });
+  };
+  document.addEventListener("visibilitychange", onVis);
 
   if (!document.hidden) {
     rafId = requestAnimationFrame(tick);
   }
-  window.addEventListener("beforeunload", () => {
-    if (rafId) cancelAnimationFrame(rafId);
-  }, { once: true });
+  }
+
+  window.applyFestivalEffects = applyFestivalEffects;
+  applyFestivalEffects(window.VILLAGE_DATA?.controls);
 })();
