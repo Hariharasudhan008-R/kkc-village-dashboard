@@ -5557,8 +5557,17 @@ body.theme-classic .lg-option-liquid-pill {
 
 .auth-totp-inline {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  letter-spacing: 0.22em;
   font-weight: 700;
+}
+
+.auth-totp-inline:not(:placeholder-shown) {
+  letter-spacing: 0.22em;
+}
+
+.auth-totp-inline::placeholder {
+  font-family: inherit;
+  font-weight: 500;
+  letter-spacing: normal;
 }
 
 .auth-captcha-row {
@@ -6363,6 +6372,27 @@ body.motion-intensity-vivid .glass-5:hover {
 
   .ticker-track {
     animation: none !important;
+  }
+}
+
+/* QA Polish: Keep SOS numbers single-line & wrap Video Style filter chips cleanly on tablet */
+.sos-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sos-list a {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 960px) {
+  .video-filter-row {
+    flex-wrap: wrap !important;
+    border-radius: 16px !important;
+    justify-content: center;
   }
 }
 

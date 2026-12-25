@@ -1306,7 +1306,7 @@
         // Ignore fallback fetch error
       }
       if (!isLocalPreviewHost()) {
-        console.error("Could not refresh published content from Supabase:", error);
+        console.warn("Published content refresh skipped (using cached/bundled data):", error?.message || error);
       } else {
         renderDashboard();
       }
