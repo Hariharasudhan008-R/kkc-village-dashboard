@@ -4800,6 +4800,85 @@ body.video-style-active.theme-classic .glass-5 {
   box-sizing: border-box;
 }
 
+/* =========================================================
+   CLEAN UNIFORM POLISH FOR VIDEO STYLE & STUDIO MODALS
+   - Removes ugly white scrollbars (keeps smooth wheel/touch scroll)
+   - Uniform cohesive color across modal, corners & all cards
+   - Ultra-smooth GPU-composited transitions
+   ========================================================= */
+.style-studio-card,
+.video-preset-grid {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.style-studio-card::-webkit-scrollbar,
+.video-preset-grid::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.video-studio-card {
+  background: rgba(10, 16, 30, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78) !important;
+  border-radius: 22px !important;
+  animation: videoModalEnter 0.32s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+
+.video-player-shell {
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52) !important;
+  border-radius: 16px !important;
+}
+
+.video-filter-row {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.video-filter-pill.is-active {
+  color: #0b1120 !important;
+  background: #f1f5f9 !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 2px 12px rgba(255, 255, 255, 0.18) !important;
+}
+
+.video-preset-card {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 14px !important;
+  padding: 13px 15px !important;
+  box-shadow: none !important;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), background 0.24s ease, border-color 0.24s ease !important;
+}
+
+.video-preset-card::before {
+  display: none !important;
+}
+
+.video-preset-card:hover {
+  transform: translate3d(0, -2px, 0) !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(255, 255, 255, 0.32) !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+.video-preset-card.is-active {
+  background: rgba(255, 255, 255, 0.13) !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38) !important;
+}
+
+.video-preset-series {
+  color: #94a3b8 !important;
+}
+
+.video-preset-card.is-active .video-preset-series {
+  color: #e2e8f0 !important;
+}
+
 @media (max-width: 1460px) and (min-width: 1100px) {
   .admin-panel-body .topbar {
     flex-wrap: wrap;
