@@ -1111,9 +1111,31 @@
 
         <div class="btn-row">
           <button type="submit" class="neon-btn">Save Effects &amp; Controls</button>
-          <button type="button" id="ctrlSavePresetBtn" class="glass-btn">💾 Save Style Preset</button>
-          <button type="button" id="ctrlRestorePresetBtn" class="glass-btn">↺ Restore Saved Preset</button>
+          <button type="button" id="ctrlRestorePresetBtn" class="glass-btn">↺ Restore Latest Preset</button>
           <button type="button" id="ctrlResetBtn" class="glass-btn">Reset Controls to Defaults</button>
+        </div>
+
+        <hr class="divider" />
+        <div id="stylePresetsManager" class="style-presets-manager">
+          <div class="style-presets-head">
+            <div>
+              <h3>Saved Style Presets (Shared via Supabase)</h3>
+              <p class="sub-copy">Save, preview, rename, restore, or delete complete theme + animation + typography + background presets. Legacy local presets can be imported with one click.</p>
+            </div>
+            <button type="button" id="ctrlImportLegacyPresetBtn" class="glass-btn" hidden>📥 Import Local Preset</button>
+          </div>
+          <div class="preset-save-row">
+            <input type="text" id="ctrlPresetNameInput" maxlength="60" placeholder="Preset name (e.g., Classic Clean, Gojo Void, Pongal Gold)..." aria-label="Style preset name" />
+            <button type="button" id="ctrlSavePresetBtn" class="neon-btn">💾 Save Style Preset</button>
+          </div>
+          <div id="presetPreviewBanner" class="notice-banner preset-preview-banner" hidden>
+            <span><strong>Preview Mode:</strong> <span id="presetPreviewName"></span></span>
+            <div class="btn-row">
+              <button type="button" id="presetConfirmApplyBtn" class="neon-btn mini-action-btn">✓ Apply Preset</button>
+              <button type="button" id="presetCancelPreviewBtn" class="glass-btn mini-action-btn">Cancel Preview</button>
+            </div>
+          </div>
+          <div id="stylePresetList" class="style-preset-grid"></div>
         </div>
       </form>
     </section>

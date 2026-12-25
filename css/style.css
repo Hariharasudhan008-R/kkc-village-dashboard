@@ -5736,9 +5736,17 @@ body.theme-classic .is-liquid-zoom {
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
+  font-size: 0.94rem;
+  line-height: 1.4;
 }
 
-@media (max-width: 640px) {
+.fb-two-col input::placeholder {
+  font-size: 0.88rem;
+  text-overflow: ellipsis;
+}
+
+/* Stack feedback 2-col cleanly on tablets (incl. 862px) so Tamil placeholders never clip */
+@media (max-width: 920px) {
   .fb-two-col {
     grid-template-columns: 1fr;
   }
@@ -6394,6 +6402,98 @@ body.motion-intensity-vivid .glass-5:hover {
     border-radius: 16px !important;
     justify-content: center;
   }
+}
+
+/* Shared Multi-Preset Style Manager (Admin Section 16) */
+.style-presets-manager {
+  display: grid;
+  gap: 14px;
+}
+
+.style-presets-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.preset-save-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.preset-save-row input {
+  flex: 1 1 240px;
+  min-width: 0;
+  height: 44px;
+}
+
+.preset-preview-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.style-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.style-preset-card {
+  padding: 14px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(165, 243, 252, 0.2);
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.style-preset-card.is-previewing {
+  border-color: #fbbf24;
+  background: rgba(251, 191, 36, 0.1);
+}
+
+.style-preset-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.preset-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.preset-meta {
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.preset-empty-note {
+  grid-column: 1 / -1;
+}
+
+body.theme-light .style-preset-card,
+body.theme-classic .style-preset-card {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+body.theme-light .preset-meta,
+body.theme-classic .preset-meta {
+  color: #475569;
 }
 
 @media (max-width: 1460px) and (min-width: 1100px) {

@@ -150,6 +150,7 @@
           voiceNotes: Array.isArray(parsed.voiceNotes) ? parsed.voiceNotes : base.voiceNotes || [],
           customVideoStyles: Array.isArray(parsed.customVideoStyles) ? parsed.customVideoStyles : base.customVideoStyles || [],
           videoStyleOverrides: parsed.videoStyleOverrides && typeof parsed.videoStyleOverrides === "object" ? parsed.videoStyleOverrides : base.videoStyleOverrides || {},
+          stylePresets: Array.isArray(parsed.stylePresets) ? parsed.stylePresets : base.stylePresets || [],
           news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
           services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
           villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
@@ -204,13 +205,22 @@
     }
   }
 
+  let hasUnsavedChanges = false;
+
   function setUnsavedState(isDirty) {
+    hasUnsavedChanges = Boolean(isDirty);
     const badge = document.getElementById("adminUnsavedBadge");
     if (!badge) return;
-    badge.classList.toggle("is-dirty", Boolean(isDirty));
-    badge.classList.toggle("is-clean", !isDirty);
-    badge.textContent = isDirty ? "● Unsaved Changes" : "✓ All Changes Synced";
+    badge.classList.toggle("is-dirty", hasUnsavedChanges);
+    badge.classList.toggle("is-clean", !hasUnsavedChanges);
+    badge.textContent = hasUnsavedChanges ? "● Unsaved Changes" : "✓ All Changes Synced";
   }
+
+  window.addEventListener("beforeunload", (e) => {
+    if (!hasUnsavedChanges || !adminSession) return;
+    e.preventDefault();
+    e.returnValue = "You have unsaved changes in Admin Studio. Are you sure you want to leave?";
+  });
 
   function showFormError(message) {
     if (statusEl) {
@@ -258,6 +268,7 @@
       voiceNotes: Array.isArray(parsed.voiceNotes) ? parsed.voiceNotes : base.voiceNotes || [],
       customVideoStyles: Array.isArray(parsed.customVideoStyles) ? parsed.customVideoStyles : base.customVideoStyles || [],
       videoStyleOverrides: parsed.videoStyleOverrides && typeof parsed.videoStyleOverrides === "object" ? parsed.videoStyleOverrides : base.videoStyleOverrides || {},
+      stylePresets: Array.isArray(parsed.stylePresets) ? parsed.stylePresets : base.stylePresets || [],
       news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
       services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
       villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
@@ -1522,6 +1533,7 @@
     renderLocalFeedbacks();
     populateUiTextFields();
     populateDashboardControls();
+    if (typeof window.__renderStylePresets === "function") window.__renderStylePresets();
     syncVideoStyleSelectOptions();
     renderVideoStyleManager();
     renderAdminStats();
@@ -4007,50 +4019,231 @@
     }
 
     const PRESET_KEY = "kk_saved_style_preset_v1";
+    const presetNameInput = document.getElementById("ctrlPresetNameInput");
     const savePresetBtn = document.getElementById("ctrlSavePresetBtn");
     const restorePresetBtn = document.getElementById("ctrlRestorePresetBtn");
-    if (savePresetBtn) {
-      savePresetBtn.addEventListener("click", () => {
-        const snapshot = {
-          defaultTheme: document.getElementById("ctrlDefaultTheme")?.value || "default",
-          layoutMode: document.getElementById("ctrlLayoutMode")?.value || "horizontal",
-          cardStyle: document.getElementById("ctrlCardStyle")?.value || "glass",
-          motionMode: document.getElementById("ctrlMotionMode")?.value || "smooth",
-          hoverPopMode: document.getElementById("ctrlHoverPopMode")?.value || "smooth",
-          motionIntensity: document.getElementById("ctrlMotionIntensity")?.value || "balanced",
-          animeEffect: document.getElementById("ctrlAnimeEffect")?.value || "none",
-          videoStyle: document.getElementById("ctrlVideoStyle")?.value || "none",
-          densityMode: document.getElementById("ctrlDensityMode")?.value || "comfortable",
-          fontScale: document.getElementById("ctrlFontScale")?.value || "normal",
-          cornerStyle: document.getElementById("ctrlCornerStyle")?.value || "rounded",
-          accentColor: document.getElementById("ctrlAccentColor")?.value || ""
-        };
-        try {
-          localStorage.setItem(PRESET_KEY, JSON.stringify(snapshot));
-          updatePublishSummary("💾 Style preset saved! Click 'Restore Saved Preset' anytime to re-apply.");
-        } catch {
-          showFormError("Could not save style preset in browser storage.");
-        }
-      });
+    const importLegacyBtn = document.getElementById("ctrlImportLegacyPresetBtn");
+    const presetListEl = document.getElementById("stylePresetList");
+    const previewBanner = document.getElementById("presetPreviewBanner");
+    const previewNameEl = document.getElementById("presetPreviewName");
+    const confirmApplyBtn = document.getElementById("presetConfirmApplyBtn");
+    const cancelPreviewBtn = document.getElementById("presetCancelPreviewBtn");
+
+    let previewBackupControls = null;
+    let previewingPresetId = "";
+
+    function captureCurrentStyleSnapshot() {
+      return {
+        defaultTheme: document.getElementById("ctrlDefaultTheme")?.value || "default",
+        layoutMode: document.getElementById("ctrlLayoutMode")?.value || "horizontal",
+        cardStyle: document.getElementById("ctrlCardStyle")?.value || "glass",
+        motionMode: document.getElementById("ctrlMotionMode")?.value || "smooth",
+        hoverPopMode: document.getElementById("ctrlHoverPopMode")?.value || "smooth",
+        motionIntensity: document.getElementById("ctrlMotionIntensity")?.value || "balanced",
+        animeEffect: document.getElementById("ctrlAnimeEffect")?.value || "none",
+        videoStyle: document.getElementById("ctrlVideoStyle")?.value || "none",
+        festivalMode: document.getElementById("ctrlFestivalMode")?.value || "auto",
+        festivalEffectStyle: document.getElementById("ctrlFestivalEffectStyle")?.value || "effect-1",
+        densityMode: document.getElementById("ctrlDensityMode")?.value || "comfortable",
+        fontScale: document.getElementById("ctrlFontScale")?.value || "normal",
+        cornerStyle: document.getElementById("ctrlCornerStyle")?.value || "rounded",
+        accentColor: document.getElementById("ctrlAccentColor")?.value || "",
+        enableParticles: Boolean(document.getElementById("ctrlEnableParticles")?.checked),
+        enableVideoStyle: Boolean(document.getElementById("ctrlEnableVideoStyle")?.checked),
+        showLiquidOrbs: Boolean(document.getElementById("ctrlShowLiquidOrbs")?.checked),
+        showBgGrid: Boolean(document.getElementById("ctrlShowBgGrid")?.checked)
+      };
     }
-    if (restorePresetBtn) {
-      restorePresetBtn.addEventListener("click", () => {
-        try {
-          const raw = localStorage.getItem(PRESET_KEY);
-          if (!raw) {
-            updatePublishSummary("No saved style preset found yet. Save one first!", true);
-            return;
-          }
-          const snap = JSON.parse(raw);
-          data.controls = { ...DEFAULT_CONTROLS, ...(data.controls || {}), ...snap };
+
+    function readLegacyPreset() {
+      try {
+        const raw = localStorage.getItem(PRESET_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function endPresetPreview(restorePrevious) {
+      if (restorePrevious && previewBackupControls) {
+        data.controls = { ...previewBackupControls };
+        populateDashboardControls();
+      }
+      previewBackupControls = null;
+      previewingPresetId = "";
+      if (previewBanner) previewBanner.hidden = true;
+    }
+
+    function startPresetPreview(preset) {
+      if (!preset || !preset.settings) return;
+      if (!previewBackupControls) {
+        previewBackupControls = { ...DEFAULT_CONTROLS, ...(data.controls || {}) };
+      }
+      previewingPresetId = preset.id;
+      data.controls = { ...DEFAULT_CONTROLS, ...(data.controls || {}), ...preset.settings };
+      populateDashboardControls();
+      if (previewNameEl) previewNameEl.textContent = `${preset.name} (not saved yet)`;
+      if (previewBanner) previewBanner.hidden = false;
+      updatePublishSummary(`👁 Previewing preset "${preset.name}". Click 'Apply Preset' or 'Cancel Preview'.`);
+    }
+
+    function renderStylePresets() {
+      if (importLegacyBtn) {
+        importLegacyBtn.hidden = !readLegacyPreset();
+      }
+      if (!presetListEl) return;
+      const presets = Array.isArray(data.stylePresets) ? data.stylePresets : [];
+      if (!presets.length) {
+        presetListEl.innerHTML = `<p class="sub-copy preset-empty-note">No saved presets yet. Enter a name above and click <strong>Save Style Preset</strong>.</p>`;
+        return;
+      }
+      presetListEl.innerHTML = presets
+        .map((p, idx) => {
+          const s = p.settings || {};
+          const swatch = /^#[0-9a-f]{6}$/i.test(s.accentColor || "") ? s.accentColor : "#38bdf8";
+          const isPrev = previewingPresetId === p.id;
+          return `
+            <article class="style-preset-card${isPrev ? " is-previewing" : ""}">
+              <div class="style-preset-top">
+                <span class="preset-swatch" style="background:${escapeHtml(swatch)};"></span>
+                <strong>${escapeHtml(p.name || `Preset ${idx + 1}`)}</strong>
+              </div>
+              <p class="preset-meta">${escapeHtml(s.defaultTheme || "default")} • ${escapeHtml(s.cardStyle || "glass")} • ${escapeHtml(s.motionMode || "smooth")} • ${escapeHtml(s.fontScale || "normal")}</p>
+              <p class="preset-meta">Video: ${escapeHtml(s.videoStyle || "none")} • Intensity: ${escapeHtml(s.motionIntensity || "balanced")}</p>
+              <div class="btn-row">
+                <button type="button" class="glass-btn mini-action-btn preset-preview-btn" data-idx="${idx}">👁 Preview</button>
+                <button type="button" class="neon-btn mini-action-btn preset-apply-btn" data-idx="${idx}">✓ Apply</button>
+                <button type="button" class="edit-btn mini-action-btn preset-rename-btn" data-idx="${idx}">✏️ Rename</button>
+                <button type="button" class="delete-btn mini-action-btn preset-del-btn" data-idx="${idx}">🗑️ Delete</button>
+              </div>
+            </article>`;
+        })
+        .join("");
+
+      presetListEl.querySelectorAll(".preset-preview-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = (data.stylePresets || [])[Number(btn.dataset.idx)];
+          if (p) { startPresetPreview(p); renderStylePresets(); }
+        });
+      });
+
+      presetListEl.querySelectorAll(".preset-apply-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const p = (data.stylePresets || [])[Number(btn.dataset.idx)];
+          if (!p?.settings) return;
+          endPresetPreview(false);
+          data.controls = { ...DEFAULT_CONTROLS, ...(data.controls || {}), ...p.settings };
           populateDashboardControls();
           setUnsavedState(true);
-          updatePublishSummary("↺ Saved style preset restored! Click 'Save Effects & Controls' to publish live.");
-        } catch {
-          showFormError("Could not restore saved style preset.");
-        }
+          renderStylePresets();
+          await persistLocal(`Style preset "${p.name}" applied & published live!`);
+        });
+      });
+
+      presetListEl.querySelectorAll(".preset-rename-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const idx = Number(btn.dataset.idx);
+          const p = (data.stylePresets || [])[idx];
+          if (!p) return;
+          const nextName = window.prompt("Rename style preset:", p.name || "");
+          if (!nextName || !nextName.trim()) return;
+          data.stylePresets[idx] = { ...p, name: cleanText(nextName).slice(0, 60) };
+          renderStylePresets();
+          await persistLocal(`Preset renamed to "${data.stylePresets[idx].name}".`);
+        });
+      });
+
+      presetListEl.querySelectorAll(".preset-del-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const idx = Number(btn.dataset.idx);
+          const p = (data.stylePresets || [])[idx];
+          if (!p) return;
+          if (!window.confirm(`Delete style preset "${p.name}"?`)) return;
+          if (previewingPresetId === p.id) endPresetPreview(true);
+          data.stylePresets.splice(idx, 1);
+          renderStylePresets();
+          await persistLocal(`Preset "${p.name}" deleted.`);
+        });
       });
     }
+
+    if (savePresetBtn) {
+      savePresetBtn.addEventListener("click", async () => {
+        const name = cleanText(presetNameInput?.value || "") || `Preset ${(data.stylePresets?.length || 0) + 1}`;
+        const snapshot = captureCurrentStyleSnapshot();
+        const entry = {
+          id: `preset-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name: name.slice(0, 60),
+          createdAt: new Date().toISOString(),
+          settings: snapshot
+        };
+        data.stylePresets = Array.isArray(data.stylePresets) ? data.stylePresets : [];
+        data.stylePresets.unshift(entry);
+        try { localStorage.setItem(PRESET_KEY, JSON.stringify(snapshot)); } catch {}
+        if (presetNameInput) presetNameInput.value = "";
+        renderStylePresets();
+        await persistLocal(`Style preset "${entry.name}" saved!`);
+      });
+    }
+
+    if (restorePresetBtn) {
+      restorePresetBtn.addEventListener("click", () => {
+        const shared = Array.isArray(data.stylePresets) && data.stylePresets[0];
+        const legacy = readLegacyPreset();
+        const snap = shared ? shared.settings : legacy;
+        const label = shared ? shared.name : "Local Saved Preset";
+        if (!snap) {
+          updatePublishSummary("No saved style preset found yet. Save one first!", true);
+          return;
+        }
+        startPresetPreview({ id: shared?.id || "legacy", name: label, settings: snap });
+        renderStylePresets();
+      });
+    }
+
+    if (importLegacyBtn) {
+      importLegacyBtn.addEventListener("click", async () => {
+        const legacy = readLegacyPreset();
+        if (!legacy) {
+          importLegacyBtn.hidden = true;
+          return;
+        }
+        data.stylePresets = Array.isArray(data.stylePresets) ? data.stylePresets : [];
+        data.stylePresets.unshift({
+          id: `preset-migrated-${Date.now()}`,
+          name: "Imported Local Preset",
+          createdAt: new Date().toISOString(),
+          settings: legacy
+        });
+        try { localStorage.removeItem(PRESET_KEY); } catch {}
+        renderStylePresets();
+        await persistLocal("Legacy local style preset migrated to shared presets!");
+      });
+    }
+
+    if (confirmApplyBtn) {
+      confirmApplyBtn.addEventListener("click", async () => {
+        const name = previewNameEl?.textContent?.replace(" (not saved yet)", "") || "Preset";
+        endPresetPreview(false);
+        setUnsavedState(true);
+        renderStylePresets();
+        await persistLocal(`Applied preset "${name}" live!`);
+      });
+    }
+
+    if (cancelPreviewBtn) {
+      cancelPreviewBtn.addEventListener("click", () => {
+        endPresetPreview(true);
+        renderStylePresets();
+        updatePublishSummary("Preset preview cancelled. Previous style restored.");
+      });
+    }
+
+    // Re-render presets whenever Admin unlocks or data reloads
+    window.__renderStylePresets = renderStylePresets;
+    renderStylePresets();
   })();
 
   initGoogleAuthenticator2FA();
