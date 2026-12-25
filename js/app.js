@@ -728,17 +728,30 @@
   const navPill = document.getElementById("navLiquidPill");
   const navTabs = Array.from(document.querySelectorAll(".nav-tab"));
 
-  // Pure GPU transform glide (uses scaleX instead of width to eliminate layout lag)
-  function moveLiquidPillTo(x, width) {
+  function isVerticalNav() {
+    return document.body.classList.contains("layout-vertical") && window.innerWidth >= 960;
+  }
+
+  // Pure GPU transform glide (supports BOTH Horizontal scaleX and Vertical scaleY!)
+  function moveLiquidPillTo(pos, size) {
     if (!navPill) return;
-    const scaleX = Math.max(width, 20) / 100;
-    navPill.style.transform = `translate3d(${x}px, 0, 0) scaleX(${scaleX})`;
+    if (isVerticalNav()) {
+      const scaleY = Math.max(size, 20) / 40;
+      navPill.style.transform = `translate3d(0, ${pos}px, 0) scaleY(${scaleY})`;
+    } else {
+      const scaleX = Math.max(size, 20) / 100;
+      navPill.style.transform = `translate3d(${pos}px, 0, 0) scaleX(${scaleX})`;
+    }
     navPill.classList.add("ready");
   }
 
   function moveLiquidPill(tab) {
     if (!navPill || !tab) return;
-    moveLiquidPillTo(tab.offsetLeft, tab.offsetWidth);
+    if (isVerticalNav()) {
+      moveLiquidPillTo(tab.offsetTop, tab.offsetHeight);
+    } else {
+      moveLiquidPillTo(tab.offsetLeft, tab.offsetWidth);
+    }
   }
 
   function activateSection(tab, event, scrollTab = true) {
@@ -787,40 +800,53 @@
     });
   });
 
-  // Drag the transparent liquid glass pill smoothly across tabs (mouse + touch)
+  // Drag the transparent liquid glass pill smoothly across tabs (mouse + touch, Horizontal & Vertical)
   if (navBar && navPill) {
     let isPointerDown = false;
     let isDraggingPill = false;
-    let startX = 0;
+    let startPos = 0;
     let dragRaf = 0;
     let lastClientX = 0;
+    let lastClientY = 0;
 
-    function getNearestTabByX(clientX) {
+    function getNearestTabByPointer(clientX, clientY) {
       const navRect = navBar.getBoundingClientRect();
-      const pointerContentX = clientX - navRect.left + navBar.scrollLeft;
+      const vertical = isVerticalNav();
+      const pointerContent = vertical
+        ? clientY - navRect.top + navBar.scrollTop
+        : clientX - navRect.left + navBar.scrollLeft;
       let nearest = navTabs[0];
       let bestDist = Infinity;
       for (const tab of navTabs) {
-        const center = tab.offsetLeft + tab.offsetWidth / 2;
-        const dist = Math.abs(pointerContentX - center);
+        if (tab.hidden) continue;
+        const center = vertical
+          ? tab.offsetTop + tab.offsetHeight / 2
+          : tab.offsetLeft + tab.offsetWidth / 2;
+        const dist = Math.abs(pointerContent - center);
         if (dist < bestDist) {
           bestDist = dist;
           nearest = tab;
         }
       }
-      return { nearest, pointerContentX };
+      return { nearest, pointerContent, vertical };
     }
 
     function updateDragPill() {
       dragRaf = 0;
       if (!isDraggingPill) return;
-      const { nearest, pointerContentX } = getNearestTabByX(lastClientX);
+      const { nearest, pointerContent, vertical } = getNearestTabByPointer(lastClientX, lastClientY);
       if (!nearest) return;
-      const pillWidth = nearest.offsetWidth;
-      const minX = 8;
-      const maxX = Math.max(minX, navBar.scrollWidth - pillWidth - 8);
-      const clampedX = Math.min(maxX, Math.max(minX, pointerContentX - pillWidth / 2));
-      moveLiquidPillTo(clampedX, pillWidth);
+      if (vertical) {
+        const pillHeight = nearest.offsetHeight;
+        const minY = 12;
+        const maxY = Math.max(minY, navBar.scrollHeight - pillHeight - 12);
+        moveLiquidPillTo(Math.min(maxY, Math.max(minY, pointerContent - pillHeight / 2)), pillHeight);
+      } else {
+        const pillWidth = nearest.offsetWidth;
+        const minX = 8;
+        const maxX = Math.max(minX, navBar.scrollWidth - pillWidth - 8);
+        moveLiquidPillTo(Math.min(maxX, Math.max(minX, pointerContent - pillWidth / 2)), pillWidth);
+      }
     }
 
     navBar.addEventListener("pointerdown", (e) => {
@@ -829,14 +855,17 @@
       if (e.pointerType === "touch" && !startedOnActive) return;
       isPointerDown = true;
       isDraggingPill = false;
-      startX = e.clientX;
+      startPos = isVerticalNav() ? e.clientY : e.clientX;
       lastClientX = e.clientX;
+      lastClientY = e.clientY;
     });
 
     navBar.addEventListener("pointermove", (e) => {
       if (!isPointerDown) return;
       lastClientX = e.clientX;
-      if (!isDraggingPill && Math.abs(e.clientX - startX) > 7) {
+      lastClientY = e.clientY;
+      const currentPos = isVerticalNav() ? e.clientY : e.clientX;
+      if (!isDraggingPill && Math.abs(currentPos - startPos) > 7) {
         isDraggingPill = true;
         navPill.classList.add("dragging");
         try {
@@ -855,7 +884,7 @@
         isDraggingPill = false;
         suppressClickAfterDrag = true;
         navPill.classList.remove("dragging");
-        const { nearest } = getNearestTabByX(e.clientX);
+        const { nearest } = getNearestTabByPointer(e.clientX, e.clientY);
         if (nearest) activateSection(nearest, e, true);
         setTimeout(() => {
           suppressClickAfterDrag = false;

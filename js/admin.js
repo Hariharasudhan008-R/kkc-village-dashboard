@@ -810,16 +810,29 @@
     const tabs = Array.from(filterBar.querySelectorAll("[data-admin-filter]"));
     const sections = Array.from(document.querySelectorAll("#adminApp section[data-admin-cat]"));
 
-    function movePillTo(x, width) {
+    function isVerticalAdminNav() {
+      return document.body.classList.contains("layout-vertical") && window.innerWidth >= 960;
+    }
+
+    function movePillTo(pos, size) {
       if (!pill) return;
-      const scaleX = Math.max(width, 20) / 100;
-      pill.style.transform = `translate3d(${x}px, 0, 0) scaleX(${scaleX})`;
+      if (isVerticalAdminNav()) {
+        const scaleY = Math.max(size, 20) / 40;
+        pill.style.transform = `translate3d(0, ${pos}px, 0) scaleY(${scaleY})`;
+      } else {
+        const scaleX = Math.max(size, 20) / 100;
+        pill.style.transform = `translate3d(${pos}px, 0, 0) scaleX(${scaleX})`;
+      }
       pill.classList.add("ready");
     }
 
     function movePillToTab(tab) {
       if (!pill || !tab) return;
-      movePillTo(tab.offsetLeft, tab.offsetWidth);
+      if (isVerticalAdminNav()) {
+        movePillTo(tab.offsetTop, tab.offsetHeight);
+      } else {
+        movePillTo(tab.offsetLeft, tab.offsetWidth);
+      }
     }
 
     window.__positionAdminPill = () => {
@@ -878,39 +891,52 @@
       applyFilter(btn.dataset.adminFilter || "all", e, true);
     });
 
-    // Smooth 60fps draggable liquid glass pill (mouse + touch)
+    // Smooth 60fps draggable liquid glass pill (mouse + touch, Horizontal & Vertical)
     if (pill) {
       let isPointerDown = false;
       let isDragging = false;
-      let startX = 0;
+      let startPos = 0;
       let lastClientX = 0;
+      let lastClientY = 0;
       let dragRaf = 0;
 
-      function getNearestTab(clientX) {
+      function getNearestTab(clientX, clientY) {
         const rect = filterBar.getBoundingClientRect();
-        const pointerContentX = clientX - rect.left + filterBar.scrollLeft;
+        const vertical = isVerticalAdminNav();
+        const pointerContent = vertical
+          ? clientY - rect.top + filterBar.scrollTop
+          : clientX - rect.left + filterBar.scrollLeft;
         let nearest = tabs[0];
         let bestDist = Infinity;
         for (const tab of tabs) {
-          const center = tab.offsetLeft + tab.offsetWidth / 2;
-          const dist = Math.abs(pointerContentX - center);
+          const center = vertical
+            ? tab.offsetTop + tab.offsetHeight / 2
+            : tab.offsetLeft + tab.offsetWidth / 2;
+          const dist = Math.abs(pointerContent - center);
           if (dist < bestDist) {
             bestDist = dist;
             nearest = tab;
           }
         }
-        return { nearest, pointerContentX };
+        return { nearest, pointerContent, vertical };
       }
 
       function updateDrag() {
         dragRaf = 0;
         if (!isDragging) return;
-        const { nearest, pointerContentX } = getNearestTab(lastClientX);
+        const { nearest, pointerContent, vertical } = getNearestTab(lastClientX, lastClientY);
         if (!nearest) return;
-        const w = nearest.offsetWidth;
-        const minX = 8;
-        const maxX = Math.max(minX, filterBar.scrollWidth - w - 8);
-        movePillTo(Math.min(maxX, Math.max(minX, pointerContentX - w / 2)), w);
+        if (vertical) {
+          const h = nearest.offsetHeight;
+          const minY = 12;
+          const maxY = Math.max(minY, filterBar.scrollHeight - h - 12);
+          movePillTo(Math.min(maxY, Math.max(minY, pointerContent - h / 2)), h);
+        } else {
+          const w = nearest.offsetWidth;
+          const minX = 8;
+          const maxX = Math.max(minX, filterBar.scrollWidth - w - 8);
+          movePillTo(Math.min(maxX, Math.max(minX, pointerContent - w / 2)), w);
+        }
       }
 
       filterBar.addEventListener("pointerdown", (e) => {
@@ -919,14 +945,17 @@
         if (e.pointerType === "touch" && !onActive) return;
         isPointerDown = true;
         isDragging = false;
-        startX = e.clientX;
+        startPos = isVerticalAdminNav() ? e.clientY : e.clientX;
         lastClientX = e.clientX;
+        lastClientY = e.clientY;
       });
 
       filterBar.addEventListener("pointermove", (e) => {
         if (!isPointerDown) return;
         lastClientX = e.clientX;
-        if (!isDragging && Math.abs(e.clientX - startX) > 7) {
+        lastClientY = e.clientY;
+        const currentPos = isVerticalAdminNav() ? e.clientY : e.clientX;
+        if (!isDragging && Math.abs(currentPos - startPos) > 7) {
           isDragging = true;
           pill.classList.add("dragging");
           try { filterBar.setPointerCapture(e.pointerId); } catch {}
@@ -943,7 +972,7 @@
           isDragging = false;
           suppressClickAfterDrag = true;
           pill.classList.remove("dragging");
-          const { nearest } = getNearestTab(e.clientX);
+          const { nearest } = getNearestTab(e.clientX, e.clientY);
           if (nearest) applyFilter(nearest.dataset.adminFilter || "all", e, true);
           setTimeout(() => { suppressClickAfterDrag = false; }, 60);
         }

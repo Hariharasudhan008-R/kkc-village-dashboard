@@ -2964,12 +2964,23 @@ body.hide-bg-grid::before {
   }
 
   body.layout-vertical:not(.admin-panel-body) > nav.nav-bar .nav-tab.active {
-    background: linear-gradient(135deg, rgba(34, 243, 232, 0.24), rgba(232, 60, 255, 0.16));
-    border: 1px solid rgba(34, 243, 232, 0.45);
+    background: transparent;
+    border: none;
+    color: #fff;
   }
 
   body.layout-vertical:not(.admin-panel-body) > nav.nav-bar .nav-liquid-pill {
-    display: none;
+    display: block;
+    top: 0;
+    left: 12px;
+    width: calc(100% - 24px);
+    height: 40px;
+    transform-origin: center top;
+    touch-action: pan-y;
+  }
+
+  body.layout-vertical:not(.admin-panel-body) > nav.nav-bar {
+    touch-action: pan-y;
   }
 
   body.layout-vertical:not(.admin-panel-body) > main.dashboard-wrap {
@@ -3013,12 +3024,22 @@ body.hide-bg-grid::before {
   }
 
   body.layout-vertical.admin-panel-body #adminFilterBar .admin-filter-tab.active {
-    background: linear-gradient(135deg, rgba(34, 243, 232, 0.24), rgba(232, 60, 255, 0.16));
-    border-color: rgba(34, 243, 232, 0.45);
+    background: transparent;
+    border-color: transparent;
+    color: #fff;
   }
 
   body.layout-vertical.admin-panel-body #adminFilterBar .nav-liquid-pill {
-    display: none;
+    display: block;
+    top: 0;
+    left: 12px;
+    width: calc(100% - 24px);
+    height: 40px;
+    transform-origin: center top;
+  }
+
+  body.layout-vertical.admin-panel-body #adminFilterBar {
+    touch-action: pan-y;
   }
 
   body.layout-vertical.admin-panel-body #adminApp > section.panel-wide {
