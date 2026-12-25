@@ -3693,3 +3693,181 @@ body.theme-light .style-studio-header h3 {
 #voice-notes.page-section.active {
   animation: liquidPrismBloom 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* =========================================================
+   CLASSIC THEME, CLASSIC CARD STYLE & CLASSIC ANIMATION
+   (Clean, Normal, Everyday Web Look)
+   ========================================================= */
+body.theme-classic {
+  --bg-deep: #f1f5f9;
+  --bg-mid: #f8fafc;
+  --bg-accent: #e2e8f0;
+  --neon-cyan: #2563eb;
+  --neon-blue: #1d4ed8;
+  --glass-rim: rgba(15, 23, 42, 0.12);
+  --text-main: #0f172a;
+  --text-soft: #475569;
+  color: #0f172a;
+  background: #f1f5f9 !important;
+}
+
+body.theme-classic .orb {
+  opacity: 0 !important;
+}
+
+body.theme-classic .glass-5 {
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+}
+
+body.theme-classic .brand h1,
+body.theme-classic .panel-card h2,
+body.theme-classic .section-label,
+body.theme-classic .glass-mini strong,
+body.theme-classic .quick-action-card strong,
+body.theme-classic td,
+body.theme-classic .info-card h3,
+body.theme-classic .panel-card h3,
+body.theme-classic .festival-badge-title,
+body.theme-classic .admin-kpi-item strong,
+body.theme-classic .media-gallery-body strong,
+body.theme-classic .style-studio-header h3 {
+  color: #0f172a !important;
+  text-shadow: none !important;
+}
+
+body.theme-classic .hero-text h2,
+body.theme-classic .bus-hero-text h2 {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  color: #0f172a !important;
+}
+
+body.theme-classic .brand p,
+body.theme-classic .hero-text p,
+body.theme-classic .bus-hero-text p,
+body.theme-classic .info-card p,
+body.theme-classic .sos-list li span,
+body.theme-classic .festival-badge-msg,
+body.theme-classic .sub-copy,
+body.theme-classic .admin-command-summary,
+body.theme-classic .control-check-card,
+body.theme-classic .media-gallery-body p {
+  color: #334155 !important;
+}
+
+body.theme-classic .glass-mini span,
+body.theme-classic .fb-rating-label,
+body.theme-classic .info-card p strong,
+body.theme-classic th,
+body.theme-classic .sos-list a,
+body.theme-classic td:first-child strong,
+body.theme-classic .admin-kpi-item span,
+body.theme-classic .media-box-head label,
+body.theme-classic .ui-text-item label {
+  color: #1d4ed8 !important;
+}
+
+body.theme-classic .nav-tab,
+body.theme-classic .admin-filter-tab {
+  color: #475569 !important;
+}
+
+body.theme-classic .nav-tab.active,
+body.theme-classic .admin-filter-tab.active {
+  color: #0f172a !important;
+}
+
+body.theme-classic .nav-liquid-pill {
+  background: #e0e7ff !important;
+  border-color: #93c5fd !important;
+  box-shadow: none !important;
+}
+
+body.theme-classic .glass-btn,
+body.theme-classic .glass-select,
+body.theme-classic .glass-mini,
+body.theme-classic .sos-list li,
+body.theme-classic .fb-rating-box,
+body.theme-classic .admin-kpi-item,
+body.theme-classic .control-check-card,
+body.theme-classic .media-editor-box,
+body.theme-classic .media-form-panel,
+body.theme-classic .media-gallery-card,
+body.theme-classic .ui-text-item {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: none !important;
+}
+
+body.theme-classic .glass-select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+body.theme-classic input,
+body.theme-classic textarea {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+body.theme-classic .neon-btn {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  border: 1px solid #1d4ed8 !important;
+  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25) !important;
+}
+
+body.theme-classic .neon-pill,
+body.theme-classic .muted-tag,
+body.theme-classic .live-clock-pill {
+  color: #1e40af !important;
+  background: #dbeafe !important;
+  border-color: #93c5fd !important;
+}
+
+body.theme-classic .site-footer,
+body.theme-classic .maintenance-banner,
+body.theme-classic .quick-notice-banner strong {
+  color: #334155 !important;
+}
+
+/* Classic Card Visual Style (Clean Normal Card) */
+body.card-classic .glass-5 {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(15, 23, 42, 0.92) !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+  box-shadow: 0 4px 14px rgba(2, 6, 23, 0.22) !important;
+}
+
+body.theme-light.card-classic .glass-5,
+body.theme-classic.card-classic .glass-5 {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.07) !important;
+}
+
+/* Classic Animation Mode (Standard Clean Transition) */
+body.motion-classic *,
+body.motion-classic *::before,
+body.motion-classic *::after {
+  transition-duration: 0.2s !important;
+  transition-timing-function: ease !important;
+}
+
+body.motion-classic .page-section.active,
+body.motion-classic .admin-panel-reveal {
+  animation: classicFadeIn 0.22s ease both !important;
+}
+
+@keyframes classicFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

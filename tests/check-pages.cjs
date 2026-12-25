@@ -360,6 +360,8 @@ for (const reqId of [
 assert.ok(adminHtml.includes('value="diwali"'), 'admin.html missing Diwali festival option');
 assert.ok(adminHtml.includes('value="holi"'), 'admin.html missing Holi festival option');
 assert.ok(adminHtml.includes('value="effect-3"'), 'admin.html missing 3rd festival effect option');
+assert.ok(adminHtml.includes('value="classic"'), 'admin.html missing Classic option');
+assert.ok(indexHtml.includes('value="classic"'), 'index.html missing Classic theme option');
 
 const adminJs = fs.readFileSync('js/admin.js', 'utf8');
 assert.ok(adminJs.includes('IDLE_TIMEOUT_MS = 15 * 60 * 1000'), 'js/admin.js must enforce 15-minute auto-lock');

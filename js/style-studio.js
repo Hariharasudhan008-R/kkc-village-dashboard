@@ -8,6 +8,7 @@
 (function () {
   const CARD_STYLES = [
     ["glass", "💧 Liquid Glass (Default)"],
+    ["classic", "🏛️ Classic (Normal Clean Card)"],
     ["lumina-glass", "✨ Lumina Glass (Custom Color)"],
     ["solid", "🧱 Elevated Solid"],
     ["outline", "⚡ Minimal Neon Outline"],
@@ -27,6 +28,7 @@
 
   const MOTION_MODES = [
     ["smooth", "Smooth 60fps (Default)", "Balanced fluid transitions"],
+    ["classic", "🏛️ Classic (Normal Clean)", "Standard clean web transition"],
     ["snappy", "Snappy Fast", "Ultra-crisp instant switching"],
     ["elastic-bounce", "Elastic Bounce", "Playful spring pop-in"],
     ["glitch-cyber", "Cyber Pulse / Glitch", "Electric quick-shift reveal"],
@@ -53,6 +55,14 @@
   ];
 
   const ANIME_COMBOS = [
+    {
+      label: "🏛️ Classic — Clean & Normal",
+      desc: "Standard crisp cards + normal transitions + no particles",
+      cardStyle: "classic",
+      motionMode: "classic",
+      animeEffect: "none",
+      accentColor: "#2563eb"
+    },
     {
       label: "🗡️ Solo Leveling — ARISE",
       desc: "Shadow Monarch obsidian + ARISE rise + shadow wisps",

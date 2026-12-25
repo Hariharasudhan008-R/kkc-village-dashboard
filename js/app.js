@@ -1360,6 +1360,7 @@
     const THEME_KEY = "kk_color_mode";
     const ALLOWED_THEMES = [
       "default",
+      "classic",
       "dark",
       "light",
       "neon",
