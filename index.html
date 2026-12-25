@@ -24,6 +24,8 @@
   <!-- Liquid Glass Transition Wave Overlay -->
   <div class="liquid-transition-wave" id="liquidWave" aria-hidden="true"></div>
 
+  <div id="maintenanceBanner" class="glass-5 maintenance-banner" role="alert" hidden></div>
+
   <header class="glass-5 topbar">
     <div class="brand">
       <img id="brandLogoImg" src="images/logo.png" alt="KKC Village Logo" class="brand-logo" />
@@ -46,6 +48,10 @@
         <option value="gold">✨ Heritage Gold</option>
         <option value="ocean">🌊 Deep Ocean</option>
         <option value="cosmic">🔮 Cosmic Rose</option>
+      </select>
+      <select id="layoutModeSelect" class="glass-select layout-mode-select" aria-label="Select Layout">
+        <option value="horizontal">↔ Horizontal</option>
+        <option value="vertical">↕ Vertical</option>
       </select>
       <a href="admin.html" class="neon-btn" data-i18n="adminPanel">Admin</a>
     </div>
@@ -457,6 +463,8 @@
       </div>
     </section>
   </main>
+
+  <footer id="siteFooter" class="glass-5 site-footer" hidden></footer>
 
   <script src="data/village-data.js"></script>
   <script src="js/i18n.js"></script>

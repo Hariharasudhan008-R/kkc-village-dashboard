@@ -962,6 +962,18 @@
     festivalTitle: "",
     festivalMessage: "",
     enableParticles: true,
+    showLiquidOrbs: true,
+    showBgGrid: true,
+    showLayoutPicker: true,
+    layoutMode: "horizontal",
+    cardStyle: "glass",
+    densityMode: "comfortable",
+    fontScale: "normal",
+    cornerStyle: "rounded",
+    motionMode: "smooth",
+    accentColor: "",
+    maintenanceMsg: "",
+    footerText: "",
     defaultTheme: "default",
     defaultLang: "en",
     showThemePicker: true,
@@ -974,6 +986,24 @@
     enableCopyProtect: true,
     hiddenSections: []
   };
+
+  function applyAdminVisualStyles(ctrl) {
+    const c = { ...DEFAULT_CONTROLS, ...(ctrl || {}) };
+    document.body.classList.remove("card-solid", "card-outline", "card-soft", "density-compact", "density-spacious", "corner-sharp", "corner-pill", "motion-snappy", "motion-off", "hide-liquid-orbs", "hide-bg-grid");
+    document.documentElement.classList.remove("font-large", "font-small");
+    if (c.cardStyle && c.cardStyle !== "glass") document.body.classList.add(`card-${c.cardStyle}`);
+    if (c.densityMode && c.densityMode !== "comfortable") document.body.classList.add(`density-${c.densityMode}`);
+    if (c.cornerStyle && c.cornerStyle !== "rounded") document.body.classList.add(`corner-${c.cornerStyle}`);
+    if (c.motionMode && c.motionMode !== "smooth") document.body.classList.add(`motion-${c.motionMode}`);
+    if (c.fontScale === "large" || c.fontScale === "small") document.documentElement.classList.add(`font-${c.fontScale}`);
+    if (c.showLiquidOrbs === false) document.body.classList.add("hide-liquid-orbs");
+    if (c.showBgGrid === false) document.body.classList.add("hide-bg-grid");
+    if (c.accentColor && /^#[0-9a-f]{6}$/i.test(c.accentColor)) {
+      document.documentElement.style.setProperty("--neon-cyan", c.accentColor);
+    } else {
+      document.documentElement.style.removeProperty("--neon-cyan");
+    }
+  }
 
   function populateDashboardControls() {
     const langSel = document.getElementById("ctrlDefaultLang");
@@ -993,7 +1023,19 @@
     setVal("ctrlFestivalTitle", ctrl.festivalTitle || "");
     setVal("ctrlFestivalMessage", ctrl.festivalMessage || "");
     setVal("ctrlDefaultLang", ctrl.defaultLang || "en");
+    setVal("ctrlLayoutMode", ctrl.layoutMode || "horizontal");
+    setVal("ctrlCardStyle", ctrl.cardStyle || "glass");
+    setVal("ctrlDensityMode", ctrl.densityMode || "comfortable");
+    setVal("ctrlFontScale", ctrl.fontScale || "normal");
+    setVal("ctrlCornerStyle", ctrl.cornerStyle || "rounded");
+    setVal("ctrlMotionMode", ctrl.motionMode || "smooth");
+    setVal("ctrlAccentColor", ctrl.accentColor && /^#[0-9a-f]{6}$/i.test(ctrl.accentColor) ? ctrl.accentColor : "#22f3e8");
+    setVal("ctrlMaintenanceMsg", ctrl.maintenanceMsg || "");
+    setVal("ctrlFooterText", ctrl.footerText || "");
     setChk("ctrlEnableParticles", ctrl.enableParticles);
+    setChk("ctrlShowLiquidOrbs", ctrl.showLiquidOrbs);
+    setChk("ctrlShowBgGrid", ctrl.showBgGrid);
+    setChk("ctrlShowLayoutPicker", ctrl.showLayoutPicker);
     setChk("ctrlShowThemePicker", ctrl.showThemePicker);
     setChk("ctrlShowLanguagePicker", ctrl.showLanguagePicker);
     setChk("ctrlShowLiveClock", ctrl.showLiveClock);
@@ -1005,6 +1047,30 @@
     const hiddenSet = new Set(Array.isArray(ctrl.hiddenSections) ? ctrl.hiddenSections : []);
     document.querySelectorAll(".ctrl-section-toggle").forEach((chk) => {
       chk.checked = !hiddenSet.has(chk.value);
+    });
+    applyAdminVisualStyles(ctrl);
+  }
+
+  function initAdminLayoutSelector() {
+    const LAYOUT_KEY = "kk_admin_layout_mode";
+    const sel = document.getElementById("adminLayoutModeSelect");
+    if (!sel) return;
+    function applyLayout(mode) {
+      const valid = mode === "vertical" ? "vertical" : "horizontal";
+      document.body.classList.toggle("layout-vertical", valid === "vertical");
+      sel.value = valid;
+      requestAnimationFrame(() => window.__positionAdminPill?.());
+    }
+    let saved = "horizontal";
+    try {
+      const stored = localStorage.getItem(LAYOUT_KEY);
+      if (stored === "vertical" || stored === "horizontal") saved = stored;
+    } catch {}
+    applyLayout(saved);
+    sel.addEventListener("change", (e) => {
+      const next = e.target.value === "vertical" ? "vertical" : "horizontal";
+      try { localStorage.setItem(LAYOUT_KEY, next); } catch {}
+      applyLayout(next);
     });
   }
 
@@ -2381,17 +2447,38 @@
     persistLocal("All words & labels reset to defaults!");
   });
 
+  document.getElementById("ctrlAccentResetBtn").addEventListener("click", () => {
+    const picker = document.getElementById("ctrlAccentColor");
+    if (picker) picker.value = "#22f3e8";
+    if (data.controls) delete data.controls.accentColor;
+    document.documentElement.style.removeProperty("--neon-cyan");
+  });
+
   document.getElementById("dashboardControlsForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const hiddenSections = [];
     document.querySelectorAll(".ctrl-section-toggle").forEach((chk) => {
       if (!chk.checked) hiddenSections.push(chk.value);
     });
+    const rawAccent = document.getElementById("ctrlAccentColor").value || "";
+    const accentColor = rawAccent.toLowerCase() === "#22f3e8" ? "" : rawAccent;
     data.controls = {
       festivalMode: document.getElementById("ctrlFestivalMode").value || "auto",
       festivalTitle: cleanText(document.getElementById("ctrlFestivalTitle").value),
       festivalMessage: cleanText(document.getElementById("ctrlFestivalMessage").value),
       enableParticles: document.getElementById("ctrlEnableParticles").checked,
+      showLiquidOrbs: document.getElementById("ctrlShowLiquidOrbs").checked,
+      showBgGrid: document.getElementById("ctrlShowBgGrid").checked,
+      showLayoutPicker: document.getElementById("ctrlShowLayoutPicker").checked,
+      layoutMode: document.getElementById("ctrlLayoutMode").value || "horizontal",
+      cardStyle: document.getElementById("ctrlCardStyle").value || "glass",
+      densityMode: document.getElementById("ctrlDensityMode").value || "comfortable",
+      fontScale: document.getElementById("ctrlFontScale").value || "normal",
+      cornerStyle: document.getElementById("ctrlCornerStyle").value || "rounded",
+      motionMode: document.getElementById("ctrlMotionMode").value || "smooth",
+      accentColor,
+      maintenanceMsg: cleanText(document.getElementById("ctrlMaintenanceMsg").value),
+      footerText: cleanText(document.getElementById("ctrlFooterText").value),
       defaultTheme: document.getElementById("ctrlDefaultTheme").value || "default",
       defaultLang: document.getElementById("ctrlDefaultLang").value || "en",
       showThemePicker: document.getElementById("ctrlShowThemePicker").checked,
@@ -2404,7 +2491,8 @@
       enableCopyProtect: document.getElementById("ctrlEnableCopyProtect").checked,
       hiddenSections
     };
-    persistLocal("Dashboard effects, theme & controls saved live!");
+    applyAdminVisualStyles(data.controls);
+    persistLocal("Dashboard styles, layout, effects & controls saved live!");
   });
 
   document.getElementById("ctrlResetBtn").addEventListener("click", () => {
@@ -2661,6 +2749,7 @@
   });
 
   initAdminThemeSelector();
+  initAdminLayoutSelector();
   initAdminFilterTabs();
   checkExistingSession();
   resetIdleTimer();

@@ -39,6 +39,10 @@
         <option value="ocean">🌊 Deep Ocean</option>
         <option value="cosmic">🔮 Cosmic Rose</option>
       </select>
+      <select id="adminLayoutModeSelect" class="glass-select layout-mode-select" aria-label="Select Admin Layout">
+        <option value="horizontal">↔ Horizontal</option>
+        <option value="vertical">↕ Vertical</option>
+      </select>
       <span id="sessionTimeoutPill" class="live-clock-pill" hidden>🔒 Auto-lock: 15:00</span>
       <button id="lockAdminBtn" class="glass-btn" type="button" hidden>Lock Admin</button>
       <a href="index.html" class="neon-btn">Open Dashboard ↗</a>
@@ -668,12 +672,78 @@
             <label for="ctrlDefaultLang">Default Language for New Visitors</label>
             <select id="ctrlDefaultLang" class="glass-select"></select>
           </div>
+          <div class="field-group">
+            <label for="ctrlLayoutMode">Default Layout Style</label>
+            <select id="ctrlLayoutMode" class="glass-select">
+              <option value="horizontal">↔ Horizontal (Top Nav Bar)</option>
+              <option value="vertical">↕ Vertical (Left Sidebar)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="ctrlCardStyle">Card Visual Style</label>
+            <select id="ctrlCardStyle" class="glass-select">
+              <option value="glass">Liquid Glass (Default)</option>
+              <option value="solid">Elevated Solid</option>
+              <option value="outline">Minimal Neon Outline</option>
+              <option value="soft">Soft Pill Depth</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="ctrlDensityMode">Spacing / Density Mode</label>
+            <select id="ctrlDensityMode" class="glass-select">
+              <option value="comfortable">Comfortable (Default)</option>
+              <option value="compact">Compact (Tighter View)</option>
+              <option value="spacious">Spacious (Extra Room)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="ctrlFontScale">Text Size Scale</label>
+            <select id="ctrlFontScale" class="glass-select">
+              <option value="normal">Normal (100%)</option>
+              <option value="large">Large Easy-Read (110%)</option>
+              <option value="small">Compact Small (94%)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="ctrlCornerStyle">Corner Radius Style</label>
+            <select id="ctrlCornerStyle" class="glass-select">
+              <option value="rounded">Rounded (Default)</option>
+              <option value="sharp">Sharp Modern (8px)</option>
+              <option value="pill">Extra Soft (32px)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="ctrlMotionMode">Animation &amp; Transition Speed</label>
+            <select id="ctrlMotionMode" class="glass-select">
+              <option value="smooth">Smooth 60fps (Default)</option>
+              <option value="snappy">Snappy Fast</option>
+              <option value="off">Minimal / No Motion</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="ctrlAccentColor">Custom Accent Glow Color (Optional)</label>
+            <div class="accent-color-row">
+              <input type="color" id="ctrlAccentColor" value="#22f3e8" />
+              <button type="button" id="ctrlAccentResetBtn" class="glass-btn">Reset Color</button>
+            </div>
+          </div>
+          <div class="field-group field-span-wide">
+            <label for="ctrlMaintenanceMsg">Top Announcement / Maintenance Bar (Optional)</label>
+            <textarea id="ctrlMaintenanceMsg" class="auto-grow" rows="1" placeholder="e.g., Bus timings updated for Pongal week!"></textarea>
+          </div>
+          <div class="field-group field-span-wide">
+            <label for="ctrlFooterText">Dashboard Footer Text (Optional)</label>
+            <input type="text" id="ctrlFooterText" placeholder="e.g., © Karuppukurichi Village Community Portal" />
+          </div>
         </div>
 
         <hr class="divider" />
         <h3>Dashboard Features On / Off</h3>
         <div class="controls-toggle-grid">
           <label class="control-check-card"><input type="checkbox" id="ctrlEnableParticles" checked /><span>❄️ Festival Snow / Fireworks Particles</span></label>
+          <label class="control-check-card"><input type="checkbox" id="ctrlShowLiquidOrbs" checked /><span>🌈 Show Background Liquid Orbs</span></label>
+          <label class="control-check-card"><input type="checkbox" id="ctrlShowBgGrid" checked /><span>🔲 Show Subtle Background Grid</span></label>
+          <label class="control-check-card"><input type="checkbox" id="ctrlShowLayoutPicker" checked /><span>↔ Show Horizontal / Vertical Switcher</span></label>
           <label class="control-check-card"><input type="checkbox" id="ctrlShowThemePicker" checked /><span>🎨 Show Theme Picker to Visitors</span></label>
           <label class="control-check-card"><input type="checkbox" id="ctrlShowLanguagePicker" checked /><span>🌐 Show Language Switcher</span></label>
           <label class="control-check-card"><input type="checkbox" id="ctrlShowLiveClock" checked /><span>🕒 Show Live IST Clock</span></label>

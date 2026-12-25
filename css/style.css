@@ -2854,3 +2854,261 @@ body.theme-light .quick-notice-banner strong {
   font-size: clamp(1.14rem, 1.8vw, 1.32rem);
   margin-bottom: 10px;
 }
+
+/* =========================================================
+   MULTIPLE LAYOUTS (HORIZONTAL / VERTICAL) & CUSTOM STYLES
+   ========================================================= */
+.accent-color-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.accent-color-row input[type="color"] {
+  width: 56px;
+  height: 42px;
+  padding: 2px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.maintenance-banner {
+  max-width: 1160px;
+  margin: 0 auto 12px;
+  padding: 10px 18px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border-color: rgba(251, 191, 36, 0.55) !important;
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.16), rgba(34, 243, 232, 0.12)) !important;
+  color: #fef08a;
+}
+
+.site-footer {
+  max-width: 1160px;
+  margin: 22px auto 0;
+  padding: 14px 20px;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #bae6fd;
+}
+
+body.theme-light .maintenance-banner {
+  color: #92400e;
+}
+
+body.theme-light .site-footer {
+  color: #0369a1;
+}
+
+/* Background Orb & Grid Toggles */
+body.hide-liquid-orbs .liquid-bg {
+  display: none !important;
+}
+
+body.hide-bg-grid::before {
+  display: none !important;
+}
+
+/* Vertical Sidebar Layout (Public Dashboard) */
+@media (min-width: 960px) {
+  body.layout-vertical:not(.admin-panel-body) {
+    display: grid;
+    grid-template-columns: 238px minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 18px;
+    align-items: start;
+    max-width: 1420px;
+    margin: 0 auto;
+  }
+
+  body.layout-vertical:not(.admin-panel-body) > .festival-garland {
+    grid-column: 1 / -1;
+  }
+
+  body.layout-vertical:not(.admin-panel-body) > .maintenance-banner,
+  body.layout-vertical:not(.admin-panel-body) > header.topbar {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: none;
+  }
+
+  body.layout-vertical:not(.admin-panel-body) > .festival-banner {
+    grid-column: 2;
+    width: 100%;
+    max-width: none;
+  }
+
+  body.layout-vertical:not(.admin-panel-body) > nav.nav-bar {
+    grid-column: 1;
+    grid-row: 3 / span 2;
+    position: sticky;
+    top: 16px;
+    flex-direction: column;
+    overflow-x: visible;
+    overflow-y: auto;
+    max-height: calc(100vh - 32px);
+    width: 100%;
+    margin: 0;
+    padding: 12px;
+    gap: 6px;
+  }
+
+  body.layout-vertical:not(.admin-panel-body) > nav.nav-bar .nav-tab {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+    padding: 11px 14px;
+  }
+
+  body.layout-vertical:not(.admin-panel-body) > nav.nav-bar .nav-tab.active {
+    background: linear-gradient(135deg, rgba(34, 243, 232, 0.24), rgba(232, 60, 255, 0.16));
+    border: 1px solid rgba(34, 243, 232, 0.45);
+  }
+
+  body.layout-vertical:not(.admin-panel-body) > nav.nav-bar .nav-liquid-pill {
+    display: none;
+  }
+
+  body.layout-vertical:not(.admin-panel-body) > main.dashboard-wrap {
+    grid-column: 2;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+
+  body.layout-vertical:not(.admin-panel-body) > footer.site-footer {
+    grid-column: 2;
+    width: 100%;
+    max-width: none;
+  }
+
+  /* Vertical Sidebar Layout (Admin Studio) */
+  body.layout-vertical.admin-panel-body #adminApp {
+    grid-template-columns: 224px repeat(2, minmax(0, 1fr));
+  }
+
+  body.layout-vertical.admin-panel-body #adminApp > .admin-command-card,
+  body.layout-vertical.admin-panel-body #adminApp > .notice-banner {
+    grid-column: 1 / -1;
+  }
+
+  body.layout-vertical.admin-panel-body #adminFilterBar {
+    grid-column: 1;
+    grid-row: 2 / span 20;
+    position: sticky;
+    top: 16px;
+    flex-direction: column;
+    overflow-x: visible;
+    max-height: calc(100vh - 32px);
+    padding: 12px;
+    align-self: start;
+  }
+
+  body.layout-vertical.admin-panel-body #adminFilterBar .admin-filter-tab {
+    width: 100%;
+    text-align: left;
+  }
+
+  body.layout-vertical.admin-panel-body #adminFilterBar .admin-filter-tab.active {
+    background: linear-gradient(135deg, rgba(34, 243, 232, 0.24), rgba(232, 60, 255, 0.16));
+    border-color: rgba(34, 243, 232, 0.45);
+  }
+
+  body.layout-vertical.admin-panel-body #adminFilterBar .nav-liquid-pill {
+    display: none;
+  }
+
+  body.layout-vertical.admin-panel-body #adminApp > section.panel-wide {
+    grid-column: 2 / -1;
+  }
+
+  body.layout-vertical.admin-panel-body #adminApp > section:not(.panel-wide) {
+    grid-column: span 1;
+  }
+}
+
+/* Card Visual Styles */
+body.card-solid .glass-5 {
+  background: rgba(11, 20, 42, 0.94) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42);
+}
+
+body.theme-light.card-solid .glass-5 {
+  background: #ffffff !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+}
+
+body.card-outline .glass-5 {
+  background: rgba(6, 12, 28, 0.34) !important;
+  border: 1.5px solid var(--neon-cyan) !important;
+  box-shadow: 0 0 18px rgba(34, 243, 232, 0.16);
+}
+
+body.card-soft .glass-5 {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(14, 26, 54, 0.68)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow:
+    inset 0 2px 6px rgba(255, 255, 255, 0.18),
+    0 16px 36px rgba(2, 6, 23, 0.5);
+}
+
+/* Corner Radius Styles */
+body.corner-sharp .glass-5,
+body.corner-sharp .glass-mini,
+body.corner-sharp .photo-showcase,
+body.corner-sharp .media-editor-box {
+  border-radius: 8px !important;
+}
+
+body.corner-pill .glass-5 {
+  border-radius: 32px !important;
+}
+
+/* Density / Spacing Modes */
+body.density-compact .panel-card,
+body.density-compact .info-card,
+body.density-compact .hero-card,
+body.density-compact .bus-hero-card {
+  padding: 13px !important;
+}
+
+body.density-compact .cards-grid,
+body.density-compact .admin-studio-grid {
+  gap: 12px !important;
+}
+
+body.density-spacious .panel-card,
+body.density-spacious .info-card,
+body.density-spacious .hero-card,
+body.density-spacious .bus-hero-card {
+  padding: 28px !important;
+}
+
+body.density-spacious .cards-grid,
+body.density-spacious .admin-studio-grid {
+  gap: 26px !important;
+}
+
+/* Text Size Scale */
+html.font-large { font-size: 110%; }
+html.font-small { font-size: 94%; }
+
+/* Motion Speed Modes */
+body.motion-snappy *,
+body.motion-snappy *::before,
+body.motion-snappy *::after {
+  animation-duration: 0.16s !important;
+  transition-duration: 0.12s !important;
+}
+
+body.motion-off *,
+body.motion-off *::before,
+body.motion-off *::after {
+  animation: none !important;
+  transition: none !important;
+}

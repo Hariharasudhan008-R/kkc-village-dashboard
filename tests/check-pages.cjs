@@ -298,6 +298,8 @@ try {
 // Verify SVG data URI is rejected while raster/video upload data URIs are safe
 const indexHtml = fs.readFileSync('index.html', 'utf8');
 assert.ok(indexHtml.includes('id="brandLogoImg"'), 'index.html missing brandLogoImg');
+assert.ok(indexHtml.includes('id="layoutModeSelect"'), 'index.html missing layoutModeSelect');
+assert.ok(indexHtml.includes('id="siteFooter"'), 'index.html missing siteFooter');
 assert.ok(indexHtml.includes("media-src 'self' https: data: blob:;"), 'index.html missing data/blob media-src CSP');
 
 const adminHtml = fs.readFileSync('admin.html', 'utf8');
@@ -325,7 +327,15 @@ for (const reqId of [
   'ctrlDefaultTheme',
   'ctrlResetBtn',
   'adminThemeModeSelect',
-  'adminNavLiquidPill'
+  'adminNavLiquidPill',
+  'adminLayoutModeSelect',
+  'ctrlLayoutMode',
+  'ctrlCardStyle',
+  'ctrlDensityMode',
+  'ctrlFontScale',
+  'ctrlCornerStyle',
+  'ctrlMotionMode',
+  'ctrlAccentColor'
 ]) {
   assert.ok(adminHtml.includes(`id="${reqId}"`), `admin.html missing ${reqId}`);
 }

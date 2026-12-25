@@ -171,6 +171,9 @@
     // Apply admin visibility controls across header, quick actions, feedback & nav tabs
     const langSelEl = document.getElementById("languageSelect");
     const themeSelEl = document.getElementById("themeModeSelect");
+    const layoutSelEl = document.getElementById("layoutModeSelect");
+    const maintEl = document.getElementById("maintenanceBanner");
+    const footerEl = document.getElementById("siteFooter");
     const clockEl = document.getElementById("liveIstClock");
     const shareEl = document.getElementById("shareDashboardBtn");
     const quickGridEl = document.getElementById("quickActionsGrid");
@@ -179,12 +182,49 @@
     const directFbLinkEl = document.getElementById("directFeedbackPageLink");
     if (langSelEl) langSelEl.hidden = ctrl.showLanguagePicker === false;
     if (themeSelEl) themeSelEl.hidden = ctrl.showThemePicker === false;
+    if (layoutSelEl) layoutSelEl.hidden = ctrl.showLayoutPicker === false;
     if (clockEl) clockEl.hidden = ctrl.showLiveClock === false;
     if (shareEl) shareEl.hidden = ctrl.showShareButton === false;
     if (quickGridEl) quickGridEl.hidden = ctrl.showQuickAccess === false;
     if (quickLabelEl) quickLabelEl.hidden = ctrl.showQuickAccess === false;
     if (fbRatingBoxEl) fbRatingBoxEl.hidden = ctrl.showFeedbackRating === false;
     if (directFbLinkEl) directFbLinkEl.hidden = ctrl.showDirectFeedbackLink === false;
+
+    if (maintEl) {
+      const mText = typeof ctrl.maintenanceMsg === "string" ? ctrl.maintenanceMsg.trim() : "";
+      maintEl.textContent = mText;
+      maintEl.hidden = !mText;
+    }
+    if (footerEl) {
+      const fText = typeof ctrl.footerText === "string" ? ctrl.footerText.trim() : "";
+      footerEl.textContent = fText;
+      footerEl.hidden = !fText;
+    }
+
+    // Apply visual style controls (card style, density, corners, font size, motion, orbs, grid, accent)
+    document.body.classList.remove("card-solid", "card-outline", "card-soft", "density-compact", "density-spacious", "corner-sharp", "corner-pill", "motion-snappy", "motion-off", "hide-liquid-orbs", "hide-bg-grid");
+    document.documentElement.classList.remove("font-large", "font-small");
+    if (ctrl.cardStyle && ctrl.cardStyle !== "glass") document.body.classList.add(`card-${ctrl.cardStyle}`);
+    if (ctrl.densityMode && ctrl.densityMode !== "comfortable") document.body.classList.add(`density-${ctrl.densityMode}`);
+    if (ctrl.cornerStyle && ctrl.cornerStyle !== "rounded") document.body.classList.add(`corner-${ctrl.cornerStyle}`);
+    if (ctrl.motionMode && ctrl.motionMode !== "smooth") document.body.classList.add(`motion-${ctrl.motionMode}`);
+    if (ctrl.fontScale === "large" || ctrl.fontScale === "small") document.documentElement.classList.add(`font-${ctrl.fontScale}`);
+    if (ctrl.showLiquidOrbs === false) document.body.classList.add("hide-liquid-orbs");
+    if (ctrl.showBgGrid === false) document.body.classList.add("hide-bg-grid");
+    if (ctrl.accentColor && /^#[0-9a-f]{6}$/i.test(ctrl.accentColor)) {
+      document.documentElement.style.setProperty("--neon-cyan", ctrl.accentColor);
+    } else {
+      document.documentElement.style.removeProperty("--neon-cyan");
+    }
+
+    // Sync visitor layout mode (visitor choice wins if saved; otherwise admin default)
+    let activeLayout = ctrl.layoutMode === "vertical" ? "vertical" : "horizontal";
+    try {
+      const storedLayout = localStorage.getItem("kk_layout_mode");
+      if (storedLayout === "vertical" || storedLayout === "horizontal") activeLayout = storedLayout;
+    } catch {}
+    document.body.classList.toggle("layout-vertical", activeLayout === "vertical");
+    if (layoutSelEl) layoutSelEl.value = activeLayout;
 
     document.querySelectorAll(".nav-tab[data-section]").forEach((tab) => {
       const sec = tab.dataset.section;
@@ -1282,6 +1322,20 @@
         localStorage.setItem(THEME_KEY, nextMode);
       } catch {}
       applyColorTheme(nextMode);
+    });
+  })();
+
+  // Visitor Layout Mode Selector (Horizontal / Vertical Sidebar)
+  (function initLayoutModeSelector() {
+    const LAYOUT_KEY = "kk_layout_mode";
+    const layoutSelect = document.getElementById("layoutModeSelect");
+    if (!layoutSelect) return;
+
+    layoutSelect.addEventListener("change", (e) => {
+      const next = e.target.value === "vertical" ? "vertical" : "horizontal";
+      try { localStorage.setItem(LAYOUT_KEY, next); } catch {}
+      document.body.classList.toggle("layout-vertical", next === "vertical");
+      requestAnimationFrame(() => moveLiquidPill(document.querySelector(".nav-tab.active")));
     });
   })();
 
