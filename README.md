@@ -98,6 +98,10 @@ Open [github.com/Hariharasudhan008-R/kkc-village-dashboard](https://github.com/H
    ```bash
    vercel dev
    ```
+   Or start the built-in zero-dependency secure localhost static preview (`127.0.0.1`, free port from `4173`):
+   ```bash
+   node scripts/local-server.cjs
+   ```
 
 ### Optional Supabase Storage Migration (for large videos/audio > 3.5 MB)
 Run [`supabase/migrations/20261225100000_village_media_bucket.sql`](supabase/migrations/20261225100000_village_media_bucket.sql) once in the Supabase SQL Editor to enable the 50 MB `village-media` bucket (photos, videos, and voice notes). Smaller uploads work automatically out of the box.
@@ -145,6 +149,7 @@ Validates JavaScript syntax, HTML element ID references, `vercel.json` security 
 │   ├── style-studio.js               # Style Studio, Animation Studio & Anime aura engine
 │   └── video-style.js                # 23 live anime character & cinematic video loop player
 ├── scripts/
+│   ├── local-server.cjs              # Secure localhost static preview server (127.0.0.1)
 │   └── sync-published-content.cjs    # Sync script for GitHub Actions
 ├── supabase/migrations/              # Schema, seed, allowlist, RLS & media bucket SQL
 └── tests/
