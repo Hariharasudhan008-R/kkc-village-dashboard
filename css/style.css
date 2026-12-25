@@ -1467,19 +1467,24 @@ body.kk-lb-open {
 
 /* Public Dashboard Copy / Paste / Selection Protection */
 body.public-dashboard,
-body.public-dashboard * {
+body.public-dashboard *,
+body.no-copy-panel,
+body.no-copy-panel * {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
 
 body.public-dashboard input,
-body.public-dashboard textarea {
+body.public-dashboard textarea,
+body.no-copy-panel input,
+body.no-copy-panel textarea {
   -webkit-user-select: text;
   user-select: text;
 }
 
-body.public-dashboard img {
+body.public-dashboard img,
+body.no-copy-panel img {
   -webkit-user-drag: none;
 }
 

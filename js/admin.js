@@ -1262,6 +1262,50 @@
     }
   });
 
+  // Disable copy, cut, right-click, drag, and text selection in the Admin Panel
+  // (Paste remains allowed inside inputs so the admin can paste map/video URLs.)
+  (function initAdminCopyProtect() {
+    const blockEvent = (e) => {
+      e.preventDefault();
+      return false;
+    };
+
+    ["copy", "cut", "contextmenu", "dragstart"].forEach((evt) => {
+      document.addEventListener(evt, blockEvent, true);
+    });
+
+    document.addEventListener(
+      "selectstart",
+      (e) => {
+        const tag = e.target?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        e.preventDefault();
+      },
+      true
+    );
+
+    document.addEventListener(
+      "keydown",
+      (e) => {
+        const mod = e.ctrlKey || e.metaKey;
+        if (!mod) return;
+        const key = String(e.key || "").toLowerCase();
+        if (key === "c" || key === "x" || key === "u" || key === "s" || key === "p") {
+          e.preventDefault();
+          return false;
+        }
+        if (key === "a") {
+          const tag = e.target?.tagName;
+          if (tag !== "INPUT" && tag !== "TEXTAREA") {
+            e.preventDefault();
+            return false;
+          }
+        }
+      },
+      true
+    );
+  })();
+
   checkExistingSession();
   resetIdleTimer();
 })();
