@@ -92,6 +92,7 @@
         <div class="btn-row">
           <a href="#villageImagesSection" class="glass-btn">📷 Photos</a>
           <a href="#villageVideosSection" class="glass-btn">🎬 Videos</a>
+          <a href="#voiceNotesSection" class="glass-btn">🎙️ Voice Notes</a>
           <a href="#uiTextSection" class="glass-btn">✏️ All Labels</a>
           <a href="#dashboardControlsSection" class="glass-btn">🎛️ Effects &amp; Controls</a>
           <a href="#contentDatabaseSection" class="glass-btn">🔄 Sync</a>
@@ -365,6 +366,51 @@
         <div class="media-gallery-panel">
           <h3>Uploaded Videos</h3>
           <div id="adminVillageVideoList" class="admin-media-gallery-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 17. Voice Notes Manager (Admin-Only Record / Upload / Edit / Delete) -->
+    <section id="voiceNotesSection" class="glass-5 panel-card panel-wide" data-admin-cat="media">
+      <div class="section-head-row">
+        <div>
+          <h2>🎙️ Voice Notes Manager (Admin Only)</h2>
+          <p class="sub-copy">Record a voice announcement right here or upload an existing audio file (MP3/WAV/M4A/OGG/WebM). Only the admin can post, edit, or delete — villagers can listen directly on the dashboard.</p>
+        </div>
+      </div>
+      <div class="media-manager-split">
+        <form id="voiceNoteAddForm" class="stack-form media-form-panel">
+          <input type="text" id="voiceTitleInput" placeholder="Voice Note Title (e.g., Water Supply Update)" required />
+          <textarea id="voiceDescInput" class="auto-grow" rows="1" placeholder="Short Message / Description (Optional)"></textarea>
+
+          <div class="voice-recorder-box">
+            <div class="btn-row">
+              <button type="button" id="voiceRecordBtn" class="neon-btn">🔴 Record Voice</button>
+              <button type="button" id="voiceStopBtn" class="delete-btn" hidden>⏹ Stop Recording</button>
+              <span id="voiceRecordTimer" class="muted-tag" hidden>00:00</span>
+            </div>
+            <div class="upload-inline-box" style="margin-top:8px;">
+              <label class="glass-btn upload-trigger-btn">
+                🎵 Upload Audio File
+                <input type="file" id="voiceFileInput" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.aac" hidden />
+              </label>
+              <button type="button" id="voiceClearPreviewBtn" class="glass-btn" hidden>Clear Audio</button>
+            </div>
+            <p id="voiceUploadStatus" class="ui-text-default" role="status" aria-live="polite">Record directly with your mic or upload a pre-recorded audio file.</p>
+            <audio id="voiceAudioPreview" class="voice-audio-player" controls hidden></audio>
+          </div>
+
+          <textarea id="voiceUrlInput" class="auto-grow" rows="1" placeholder="Audio URL or filled automatically after Record / Upload" required></textarea>
+
+          <div class="btn-row">
+            <button type="submit" id="voiceSubmitBtn" class="neon-btn">Publish Voice Note</button>
+            <button type="button" id="voiceCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
+          </div>
+        </form>
+
+        <div class="media-gallery-panel">
+          <h3>Published Voice Notes</h3>
+          <div id="adminVoiceNoteList" class="admin-media-gallery-grid"></div>
         </div>
       </div>
     </section>
@@ -790,6 +836,7 @@
           <label class="control-check-card"><input type="checkbox" class="ctrl-section-toggle" value="village-videos" checked /><span>🎬 Village Videos</span></label>
           <label class="control-check-card"><input type="checkbox" class="ctrl-section-toggle" value="events" checked /><span>📅 Events</span></label>
           <label class="control-check-card"><input type="checkbox" class="ctrl-section-toggle" value="village-news" checked /><span>📢 News &amp; Alerts</span></label>
+          <label class="control-check-card"><input type="checkbox" class="ctrl-section-toggle" value="voice-notes" checked /><span>🎙️ Voice Notes</span></label>
           <label class="control-check-card"><input type="checkbox" class="ctrl-section-toggle" value="services" checked /><span>🏪 Shops &amp; Services</span></label>
         </div>
 

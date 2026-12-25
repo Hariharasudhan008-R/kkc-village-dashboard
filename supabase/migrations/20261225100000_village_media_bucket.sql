@@ -12,7 +12,15 @@ values (
     'image/gif',
     'video/mp4',
     'video/webm',
-    'video/ogg'
+    'video/ogg',
+    'audio/mpeg',
+    'audio/mp3',
+    'audio/wav',
+    'audio/ogg',
+    'audio/webm',
+    'audio/mp4',
+    'audio/aac',
+    'audio/x-m4a'
   ]
 )
 on conflict (id) do update

@@ -15,6 +15,9 @@
     if (/^data:video\/(mp4|webm|ogg);base64,[A-Za-z0-9+/=\s]+$/i.test(trimmed)) {
       return true;
     }
+    if (/^data:audio\/(mpeg|mp3|wav|x-wav|ogg|webm|mp4|m4a|x-m4a|aac);base64,[A-Za-z0-9+/=\s]+$/i.test(trimmed)) {
+      return true;
+    }
     if (/^data:/i.test(trimmed)) return false;
     if (/^(images\/|videos\/|\.\/|\.\.\/)/i.test(trimmed)) return true;
     try {
@@ -144,6 +147,7 @@
           events: Array.isArray(parsed.events) ? parsed.events : base.events || [],
           villageImages: Array.isArray(parsed.villageImages) ? parsed.villageImages : base.villageImages || [],
           villageVideos: Array.isArray(parsed.villageVideos) ? parsed.villageVideos : base.villageVideos || [],
+          voiceNotes: Array.isArray(parsed.voiceNotes) ? parsed.voiceNotes : base.voiceNotes || [],
           news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
           services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
           villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
@@ -241,6 +245,7 @@
       events: Array.isArray(parsed.events) ? parsed.events : base.events || [],
       villageImages: Array.isArray(parsed.villageImages) ? parsed.villageImages : base.villageImages || [],
       villageVideos: Array.isArray(parsed.villageVideos) ? parsed.villageVideos : base.villageVideos || [],
+      voiceNotes: Array.isArray(parsed.voiceNotes) ? parsed.voiceNotes : base.voiceNotes || [],
       news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
       services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
       villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
@@ -451,6 +456,7 @@
   }
 
   function showAuthGate() {
+    if (typeof stopVoiceRecorderStream === "function") stopVoiceRecorderStream();
     adminSession = null;
     updatePublishSummary();
     clearTimeout(idleTimer);
@@ -740,6 +746,7 @@
       ["🚌", (data.buses?.length || 0) + (data.poovalurBuses?.length || 0), "Bus Timings"],
       ["📷", data.villageImages?.length || 0, "Gallery Photos"],
       ["🎬", data.villageVideos?.length || 0, "Gallery Videos"],
+      ["🎙️", data.voiceNotes?.length || 0, "Voice Notes"],
       ["📅", data.events?.length || 0, "Events"],
       ["📢", data.news?.length || 0, "News & Alerts"],
       ["🏪", data.services?.length || 0, "Shops & Services"],
@@ -1168,6 +1175,7 @@
     renderEventList();
     renderVillageImageList();
     renderVillageVideoList();
+    renderVoiceNoteList();
     renderHighlightList();
     renderSosList();
     renderNewsList();
@@ -2777,6 +2785,359 @@
     });
   });
 
+  let editingVoiceNoteIndex = null;
+  let voiceMediaRecorder = null;
+  let voiceRecordStream = null;
+  let voiceRecordChunks = [];
+  let voiceRecordTimerId = 0;
+  let voiceRecordStartMs = 0;
+
+  function stopVoiceRecorderStream() {
+    if (voiceRecordTimerId) {
+      clearInterval(voiceRecordTimerId);
+      voiceRecordTimerId = 0;
+    }
+    if (voiceRecordStream) {
+      voiceRecordStream.getTracks().forEach((tr) => tr.stop());
+      voiceRecordStream = null;
+    }
+  }
+
+  function resetVoiceNoteForm() {
+    editingVoiceNoteIndex = null;
+    if (voiceMediaRecorder && voiceMediaRecorder.state !== "inactive") {
+      try { voiceMediaRecorder.stop(); } catch {}
+    }
+    stopVoiceRecorderStream();
+    const form = document.getElementById("voiceNoteAddForm");
+    if (form) form.reset();
+    const previewEl = document.getElementById("voiceAudioPreview");
+    if (previewEl) {
+      previewEl.src = "";
+      previewEl.hidden = true;
+    }
+    const clearBtn = document.getElementById("voiceClearPreviewBtn");
+    if (clearBtn) clearBtn.hidden = true;
+    const stopBtn = document.getElementById("voiceStopBtn");
+    if (stopBtn) stopBtn.hidden = true;
+    const recBtn = document.getElementById("voiceRecordBtn");
+    if (recBtn) {
+      recBtn.disabled = false;
+      recBtn.classList.remove("voice-recording-active");
+      recBtn.textContent = "🔴 Record Voice";
+    }
+    const timerEl = document.getElementById("voiceRecordTimer");
+    if (timerEl) {
+      timerEl.hidden = true;
+      timerEl.textContent = "00:00";
+    }
+    const statusTarget = document.getElementById("voiceUploadStatus");
+    if (statusTarget) {
+      statusTarget.className = "ui-text-default";
+      statusTarget.textContent = "Record directly with your mic or upload a pre-recorded audio file.";
+    }
+    document.getElementById("voiceSubmitBtn").textContent = "Publish Voice Note";
+    document.getElementById("voiceCancelEditBtn").hidden = true;
+    resizeAllBoxes(form || document);
+  }
+
+  async function processUploadedAudio(file, statusTarget) {
+    if (!file) return "";
+    const isAudioMime = /^audio\//i.test(file.type || "") || /\.(mp3|wav|m4a|ogg|webm|aac)$/i.test(file.name || "");
+    if (!isAudioMime) {
+      throw new Error("Please choose a valid audio file (MP3, WAV, M4A, OGG, WebM, or AAC).");
+    }
+    if (statusTarget) {
+      statusTarget.className = "muted-tag";
+      statusTarget.textContent = `Uploading ${file.name || "recording"}…`;
+    }
+    if (adminSession && window.VillageContent?.uploadMedia) {
+      try {
+        const uploaded = await window.VillageContent.uploadMedia(file, "voice", adminSession);
+        if (statusTarget) {
+          statusTarget.className = "success-text";
+          statusTarget.textContent = "Audio uploaded cleanly!";
+        }
+        return uploaded.url;
+      } catch {
+        // Fallback to safe inline audio data URI
+      }
+    }
+    const maxInlineBytes = 3.5 * 1024 * 1024;
+    if (file.size > maxInlineBytes) {
+      throw new Error("Audio file is larger than 3.5 MB and Supabase Storage bucket 'village-media' is not enabled yet. Please use a shorter recording or enable the storage migration.");
+    }
+    const dataUrl = await readFileAsDataUrl(file);
+    if (!isSafeUrlOrPath(dataUrl)) {
+      throw new Error("Unsupported audio format for inline storage. Use MP3, WAV, OGG, WebM, M4A, or AAC.");
+    }
+    if (statusTarget) {
+      statusTarget.className = "success-text";
+      statusTarget.textContent = "Audio ready to publish!";
+    }
+    return dataUrl;
+  }
+
+  function renderVoiceNoteList() {
+    const container = document.getElementById("adminVoiceNoteList");
+    if (!container) return;
+    const items = data.voiceNotes || [];
+    if (!items.length) {
+      container.innerHTML = `<p class="sub-copy media-empty-note">No voice notes posted yet — record or upload an announcement above!</p>`;
+      renderAdminStats();
+      return;
+    }
+    container.innerHTML = items
+      .map((item, idx) => {
+        const src = String(item.url || "");
+        const audioHtml = isSafeUrlOrPath(src) && src
+          ? `<audio src="${escapeHtml(src)}" class="voice-audio-player" controls preload="metadata"></audio>`
+          : "";
+        return `
+        <article class="media-gallery-card">
+          <div class="media-gallery-body">
+            <div class="voice-note-head">
+              <strong>🎙️ ${escapeHtml(item.title || "Voice Note")}</strong>
+              ${item.date ? `<span class="ui-text-default">${escapeHtml(item.date)}</span>` : ""}
+            </div>
+            ${item.desc ? `<p>${escapeHtml(item.desc)}</p>` : ""}
+            ${audioHtml}
+            <div class="row-actions media-card-actions">
+              <label class="glass-btn mini-action-btn upload-trigger-btn">
+                📤 Replace
+                <input type="file" class="replace-voice-file" data-index="${idx}" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.aac" hidden />
+              </label>
+              <button class="edit-btn mini-action-btn" data-index="${idx}" type="button">✏️ Edit</button>
+              <button class="delete-btn mini-action-btn" data-index="${idx}" type="button">🗑️ Delete</button>
+            </div>
+          </div>
+        </article>`;
+      })
+      .join("");
+
+    container.querySelectorAll(".replace-voice-file").forEach((fileInput) => {
+      fileInput.addEventListener("change", async () => {
+        const idx = Number(fileInput.dataset.index);
+        const file = fileInput.files?.[0];
+        if (!file || !data.voiceNotes[idx]) return;
+        try {
+          const audioUrl = await processUploadedAudio(file, document.getElementById("voiceUploadStatus"));
+          data.voiceNotes[idx] = { ...data.voiceNotes[idx], url: audioUrl, date: new Date().toLocaleString() };
+          await persistLocal("Voice note audio replaced & live!");
+          renderVoiceNoteList();
+        } catch (err) {
+          showFormError(err.message);
+        } finally {
+          fileInput.value = "";
+        }
+      });
+    });
+
+    container.querySelectorAll(".edit-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.index);
+        const item = data.voiceNotes[idx];
+        if (!item) return;
+        editingVoiceNoteIndex = idx;
+        document.getElementById("voiceTitleInput").value = item.title || "";
+        document.getElementById("voiceDescInput").value = item.desc || "";
+        document.getElementById("voiceUrlInput").value = item.url || "";
+        const previewEl = document.getElementById("voiceAudioPreview");
+        if (previewEl && isSafeUrlOrPath(item.url) && item.url) {
+          previewEl.src = item.url;
+          previewEl.hidden = false;
+        }
+        document.getElementById("voiceClearPreviewBtn").hidden = false;
+        document.getElementById("voiceSubmitBtn").textContent = "Update Voice Note";
+        document.getElementById("voiceCancelEditBtn").hidden = false;
+        resizeAllBoxes(document.getElementById("voiceNoteAddForm"));
+        document.getElementById("voiceTitleInput").focus();
+      });
+    });
+
+    container.querySelectorAll(".delete-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.index);
+        data.voiceNotes.splice(idx, 1);
+        if (editingVoiceNoteIndex === idx) resetVoiceNoteForm();
+        persistLocal("Voice note deleted.");
+        renderVoiceNoteList();
+      });
+    });
+    renderAdminStats();
+  }
+
+  function initVoiceNoteControls() {
+    const recBtn = document.getElementById("voiceRecordBtn");
+    const stopBtn = document.getElementById("voiceStopBtn");
+    const timerEl = document.getElementById("voiceRecordTimer");
+    const fileInput = document.getElementById("voiceFileInput");
+    const previewEl = document.getElementById("voiceAudioPreview");
+    const clearBtn = document.getElementById("voiceClearPreviewBtn");
+    const urlInput = document.getElementById("voiceUrlInput");
+    const statusTarget = document.getElementById("voiceUploadStatus");
+    const form = document.getElementById("voiceNoteAddForm");
+    const cancelBtn = document.getElementById("voiceCancelEditBtn");
+    if (!form) return;
+
+    if (recBtn) {
+      recBtn.addEventListener("click", async () => {
+        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+          showFormError("Direct mic recording is not supported in this browser. Please upload an audio file instead.");
+          return;
+        }
+        try {
+          voiceRecordStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          voiceRecordChunks = [];
+          const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
+          const mimeType = candidates.find((m) => MediaRecorder.isTypeSupported?.(m)) || "";
+          voiceMediaRecorder = mimeType
+            ? new MediaRecorder(voiceRecordStream, { mimeType })
+            : new MediaRecorder(voiceRecordStream);
+
+          voiceMediaRecorder.addEventListener("dataavailable", (ev) => {
+            if (ev.data && ev.data.size > 0) voiceRecordChunks.push(ev.data);
+          });
+
+          voiceMediaRecorder.addEventListener("stop", async () => {
+            stopVoiceRecorderStream();
+            const chosenType = voiceMediaRecorder?.mimeType || mimeType || "audio/webm";
+            const ext = chosenType.includes("mp4") ? "m4a" : chosenType.includes("ogg") ? "ogg" : "webm";
+            const blob = new Blob(voiceRecordChunks, { type: chosenType });
+            const file = new File([blob], `voice-note-${Date.now()}.${ext}`, { type: chosenType });
+            try {
+              const audioUrl = await processUploadedAudio(file, statusTarget);
+              urlInput.value = audioUrl;
+              if (previewEl) {
+                previewEl.src = audioUrl;
+                previewEl.hidden = false;
+              }
+              if (clearBtn) clearBtn.hidden = false;
+              const titleEl = document.getElementById("voiceTitleInput");
+              if (titleEl && !titleEl.value.trim()) {
+                titleEl.value = `Village Voice Note (${new Date().toLocaleDateString()})`;
+              }
+              resizeAllBoxes(form);
+            } catch (err) {
+              if (statusTarget) {
+                statusTarget.className = "error-text";
+                statusTarget.textContent = err.message;
+              }
+              showFormError(err.message);
+            } finally {
+              recBtn.disabled = false;
+              recBtn.classList.remove("voice-recording-active");
+              recBtn.textContent = "🔴 Record Voice";
+              if (stopBtn) stopBtn.hidden = true;
+              if (timerEl) timerEl.hidden = true;
+            }
+          });
+
+          voiceMediaRecorder.start();
+          voiceRecordStartMs = Date.now();
+          recBtn.disabled = true;
+          recBtn.classList.add("voice-recording-active");
+          recBtn.textContent = "● Recording…";
+          if (stopBtn) stopBtn.hidden = false;
+          if (timerEl) {
+            timerEl.hidden = false;
+            timerEl.textContent = "00:00";
+          }
+          if (statusTarget) {
+            statusTarget.className = "muted-tag";
+            statusTarget.textContent = "Speak clearly into your microphone, then click Stop Recording.";
+          }
+          voiceRecordTimerId = window.setInterval(() => {
+            const elapsed = Math.floor((Date.now() - voiceRecordStartMs) / 1000);
+            const m = String(Math.floor(elapsed / 60)).padStart(2, "0");
+            const s = String(elapsed % 60).padStart(2, "0");
+            if (timerEl) timerEl.textContent = `${m}:${s}`;
+          }, 500);
+        } catch (err) {
+          stopVoiceRecorderStream();
+          showFormError(`Microphone access failed: ${err.message || "Permission denied."}`);
+        }
+      });
+    }
+
+    if (stopBtn) {
+      stopBtn.addEventListener("click", () => {
+        if (voiceMediaRecorder && voiceMediaRecorder.state !== "inactive") {
+          voiceMediaRecorder.stop();
+        }
+      });
+    }
+
+    if (fileInput) {
+      fileInput.addEventListener("change", async () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+        try {
+          const audioUrl = await processUploadedAudio(file, statusTarget);
+          urlInput.value = audioUrl;
+          if (previewEl) {
+            previewEl.src = audioUrl;
+            previewEl.hidden = false;
+          }
+          if (clearBtn) clearBtn.hidden = false;
+          const titleEl = document.getElementById("voiceTitleInput");
+          if (titleEl && !titleEl.value.trim()) {
+            titleEl.value = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim() || "Voice Note";
+          }
+          resizeAllBoxes(form);
+        } catch (err) {
+          if (statusTarget) {
+            statusTarget.className = "error-text";
+            statusTarget.textContent = err.message;
+          }
+          showFormError(err.message);
+        } finally {
+          fileInput.value = "";
+        }
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        urlInput.value = "";
+        if (previewEl) {
+          previewEl.src = "";
+          previewEl.hidden = true;
+        }
+        clearBtn.hidden = true;
+        resizeAllBoxes(form);
+      });
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const audioUrl = cleanText(urlInput.value);
+      if (!audioUrl || !isSafeUrlOrPath(audioUrl)) {
+        showFormError("Invalid audio URL. Record, upload an audio file, or paste a valid https:// audio link.");
+        return;
+      }
+      data.voiceNotes = data.voiceNotes || [];
+      const entry = {
+        title: cleanText(document.getElementById("voiceTitleInput").value),
+        desc: cleanText(document.getElementById("voiceDescInput").value),
+        url: audioUrl,
+        date: new Date().toLocaleString()
+      };
+      if (editingVoiceNoteIndex !== null && data.voiceNotes[editingVoiceNoteIndex]) {
+        data.voiceNotes[editingVoiceNoteIndex] = entry;
+        persistLocal("Voice note updated!");
+      } else {
+        data.voiceNotes.unshift(entry);
+        persistLocal("Voice note published live to dashboard!");
+      }
+      resetVoiceNoteForm();
+      renderVoiceNoteList();
+    });
+
+    if (cancelBtn) cancelBtn.addEventListener("click", resetVoiceNoteForm);
+  }
+
+  initVoiceNoteControls();
   initAdminThemeSelector();
   initAdminLayoutSelector();
   initAdminFilterTabs();

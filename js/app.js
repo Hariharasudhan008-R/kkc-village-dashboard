@@ -46,6 +46,9 @@
     if (/^data:video\/(mp4|webm|ogg);base64,[A-Za-z0-9+/=\s]+$/i.test(trimmed)) {
       return trimmed;
     }
+    if (/^data:audio\/(mpeg|mp3|wav|x-wav|ogg|webm|mp4|m4a|x-m4a|aac);base64,[A-Za-z0-9+/=\s]+$/i.test(trimmed)) {
+      return trimmed;
+    }
     if (/^data:/i.test(trimmed)) return "";
     if (/^(images\/|videos\/|\.\/|\.\.\/)/i.test(trimmed)) {
       return trimmed;
@@ -132,6 +135,7 @@
           events: Array.isArray(parsed.events) ? parsed.events : base.events || [],
           villageImages: Array.isArray(parsed.villageImages) ? parsed.villageImages : base.villageImages || [],
           villageVideos: Array.isArray(parsed.villageVideos) ? parsed.villageVideos : base.villageVideos || [],
+          voiceNotes: Array.isArray(parsed.voiceNotes) ? parsed.voiceNotes : base.voiceNotes || [],
           news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
           services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
           villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
@@ -682,6 +686,50 @@
         newsComingSoon.hidden = false;
         newsPanel.hidden = true;
         newsGrid.innerHTML = "";
+      }
+    }
+
+    // Voice Notes (Admin-Recorded / Uploaded Audio — Listeners Play Only)
+    const voiceNotes = Array.isArray(data.voiceNotes) ? data.voiceNotes : [];
+    const renderVoiceCard = (item) => {
+      const audioSrc = safeMediaSrc(item.url);
+      if (!audioSrc) return "";
+      return `
+        <article class="glass-5 info-card voice-note-card">
+          <div class="voice-note-head">
+            <h3>🎙️ ${escapeHtml(item.title || "Voice Note")}</h3>
+            ${item.date ? `<span class="muted-tag">${escapeHtml(item.date)}</span>` : ""}
+          </div>
+          ${item.desc ? `<p>${escapeHtml(item.desc)}</p>` : ""}
+          <audio class="voice-audio-player" controls preload="metadata" src="${escapeHtml(audioSrc)}"></audio>
+        </article>`;
+    };
+    const voiceHtml = voiceNotes.map(renderVoiceCard).join("");
+
+    const homeVoiceWrap = document.getElementById("homeVoiceNotesWrap");
+    const homeVoiceGrid = document.getElementById("homeVoiceNotesGrid");
+    if (homeVoiceWrap && homeVoiceGrid) {
+      if (voiceNotes.length > 0 && !hiddenSet.has("voice-notes")) {
+        homeVoiceWrap.hidden = false;
+        homeVoiceGrid.innerHTML = voiceNotes.slice(0, 3).map(renderVoiceCard).join("");
+      } else {
+        homeVoiceWrap.hidden = true;
+        homeVoiceGrid.innerHTML = "";
+      }
+    }
+
+    const vnComingSoon = document.getElementById("voiceNotesComingSoon");
+    const vnPanel = document.getElementById("voiceNotesPanel");
+    const vnGrid = document.getElementById("voiceNotesGrid");
+    if (vnComingSoon && vnPanel && vnGrid) {
+      if (voiceNotes.length > 0) {
+        vnComingSoon.hidden = true;
+        vnPanel.hidden = false;
+        vnGrid.innerHTML = voiceHtml;
+      } else {
+        vnComingSoon.hidden = false;
+        vnPanel.hidden = true;
+        vnGrid.innerHTML = "";
       }
     }
 

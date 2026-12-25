@@ -265,6 +265,8 @@ const headerKeys = new Set((globalRule.headers || []).map((h) => h.key));
 for (const requiredKey of ['X-Content-Type-Options', 'X-Frame-Options', 'Referrer-Policy', 'Strict-Transport-Security']) {
   assert.ok(headerKeys.has(requiredKey), `vercel.json missing header ${requiredKey}`);
 }
+const adminHeaderRule = (vercelCfg.headers || []).find((h) => h.source === '/admin.html');
+assert.ok(adminHeaderRule && (adminHeaderRule.headers || []).some((h) => h.key === 'Permissions-Policy' && h.value.includes('microphone=(self)')), 'vercel.json must allow microphone=(self) on /admin.html');
 
 // Test api/translate.js
 const translateHandler = require('../api/translate.js');
@@ -300,6 +302,7 @@ const indexHtml = fs.readFileSync('index.html', 'utf8');
 assert.ok(indexHtml.includes('id="brandLogoImg"'), 'index.html missing brandLogoImg');
 assert.ok(indexHtml.includes('id="layoutModeSelect"'), 'index.html missing layoutModeSelect');
 assert.ok(indexHtml.includes('id="openStyleStudioBtn"'), 'index.html missing openStyleStudioBtn');
+assert.ok(indexHtml.includes('id="voiceNotesPanel"'), 'index.html missing voiceNotesPanel');
 assert.ok(indexHtml.includes('id="siteFooter"'), 'index.html missing siteFooter');
 assert.ok(indexHtml.includes("media-src 'self' https: data: blob:;"), 'index.html missing data/blob media-src CSP');
 
@@ -339,7 +342,11 @@ for (const reqId of [
   'ctrlAccentColor',
   'ctrlAnimeEffect',
   'ctrlShowStyleButton',
-  'adminOpenStyleStudioBtn'
+  'adminOpenStyleStudioBtn',
+  'voiceNotesSection',
+  'voiceRecordBtn',
+  'voiceFileInput',
+  'adminVoiceNoteList'
 ]) {
   assert.ok(adminHtml.includes(`id="${reqId}"`), `admin.html missing ${reqId}`);
 }

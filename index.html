@@ -68,6 +68,7 @@
     <button class="nav-tab" data-section="village-videos" data-i18n="navVillageVideos">Village Videos</button>
     <button class="nav-tab" data-section="events" data-i18n="navEvents">Events</button>
     <button class="nav-tab" data-section="village-news" data-i18n="navNews">News & Alerts</button>
+    <button class="nav-tab" data-section="voice-notes" data-i18n="navVoiceNotes">Voice Notes</button>
     <button class="nav-tab" data-section="services" data-i18n="navServices">Shops & Services</button>
     <span class="nav-liquid-pill" id="navLiquidPill" aria-hidden="true"></span>
   </nav>
@@ -149,6 +150,11 @@
           <span class="quick-action-icon" aria-hidden="true">🏪</span>
           <strong data-i18n="navServices">Shops &amp; Services</strong>
         </button>
+      </div>
+
+      <div id="homeVoiceNotesWrap" hidden>
+        <h3 class="section-label" data-i18n="voiceNotesTitle">Voice Notes</h3>
+        <div id="homeVoiceNotesGrid" class="cards-grid"></div>
       </div>
 
       <h3 class="section-label" data-i18n="highlightsTitle">Village Highlights</h3>
@@ -438,6 +444,29 @@
           Important village announcements, power cut notices, Panchayat alerts, and daily updates will appear here.
         </p>
         <div id="newsGrid" class="cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- VOICE NOTES SECTION (Admin-Only Recorded / Uploaded Audio Announcements) -->
+    <section id="voice-notes" class="page-section">
+      <div id="voiceNotesComingSoon" class="glass-5 panel-card coming-soon-card">
+        <span class="neon-pill" data-i18n="comingSoonBadge">Coming Soon</span>
+        <h2 data-i18n="voiceNotesTitle">Voice Notes</h2>
+        <p class="sub-copy" data-i18n="voiceNotesDesc">
+          Listen to official village voice announcements recorded and shared directly by the admin.
+        </p>
+        <div class="coming-soon-box">
+          <div class="coming-soon-icon" aria-hidden="true">🎙️</div>
+          <strong data-i18n="comingSoonTitle">Coming Soon</strong>
+          <span data-i18n="voiceNotesComingSoonNote">No voice notes posted yet. Check back soon!</span>
+        </div>
+      </div>
+      <div id="voiceNotesPanel" class="glass-5 panel-card" hidden>
+        <h2 data-i18n="voiceNotesTitle">Voice Notes</h2>
+        <p class="sub-copy" data-i18n="voiceNotesDesc">
+          Listen to official village voice announcements recorded and shared directly by the admin.
+        </p>
+        <div id="voiceNotesGrid" class="cards-grid"></div>
       </div>
     </section>
 
