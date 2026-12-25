@@ -15,7 +15,7 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
 ### Public Dashboard (`index.html`)
 - **Live Bus Timings & Next Bus Countdown:** Daily bus schedules for both **Karuppukurichi Bus Stand** and **Poovalur Bus Stand** with Google Maps links, plus a live IST **Next Bus Countdown Card** (`in 18 min` / `Departing Now`) and time-of-day village greeting.
 - **Live Scrolling Village Ticker Bar:** Smooth pause-on-hover marquee announcement bar with pulsing `● LIVE` badge (editable and toggleable from Admin Studio).
-- **Water Supply, Location & Post Office:** Water supply timings, village address map link, and Poovalur Post Office hours/location.
+- **Water Supply, Location, Post Office & Taluk Office:** Water supply timings, **Welcome `Open Map` pin (`KARUPPUKKURICHY Central`)**, Poovalur Post Office hours/location, and **Avudaiyarkovil Taluk / VAO Office** photo, exact address (`614618`), and Google Maps pin.
 - **Emergency SOS Helplines:** One-tap `tel:` links (`112`, `108`, `100`, `101`, editable in Admin Studio).
 - **Admin-Only Voice Notes (Listen Only):** Villagers can play official audio announcements right on the Home page and the dedicated **Voice Notes** tab.
 - **Full 23-Language Auto-Translation:** Built-in i18n dictionary + live serverless **`/api/translate`** engine with `localStorage` caching (`kk_tr_cache_v2_`), village shorthand expansion (`KKC`, `AVK`, `ATG`, `MMK`, `GOV`, `TNSTC`, `SETC`, `SFT`, `AM/PM`), proper-noun corrections (`Poovalur`, `Pudukkottai`), and translation of dynamic content, placeholders, theme options, festival banner, browser title, and live IST clock.
@@ -36,7 +36,7 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
 - **80+ Separate All-India State Festivals & 3 Selectable Effects per Festival:** Every festival is listed individually by state/region (e.g., Bhogi, Thai Pongal, Mattu Pongal, Kaanum Pongal, Navratri, Ayudha Pooja, Saraswati Pooja, Vijayadashami, Dussehra, Tamil Puthandu, Ugadi, Vishu, Durga Puja, Kali Puja, Bihu, Chhath Puja, Rath Yatra, Hornbill, Onam, Diwali, Holi, Eid al-Fitr, Eid al-Adha, Easter, etc.) — **each with 3 selectable visual effects**: `Effect 1`, `Effect 2`, and `Effect 3`, plus custom festival wish messages!
 - **Media Gallery & Lightbox Zoom:** Village images, YouTube/local videos, events, news & alerts, shops & services, and useful village links with pinch/wheel zoom lightbox.
 - **Direct Feedback, Native Place, Topic & 1–5 Star Rating:** Sends visitor name, native place/village, topic, phone (optional), feedback message, and app rating straight to the admin email via Web3Forms.
-- **Custom Liquid Glass Dropdowns, Drag Popups & Global Protection:** All `<select>` dropdowns use sculpted **Liquid Glass floating popups** (`js/glass-select.js`) with invisible scrollbars, a 60fps draggable option pill, and movable popup handles. Global **Copy/Cut/Paste/Right-Click protection** (`js/copy-protect.js`), top neon **Scroll Progress Bar**, and floating **Back-to-Top button** run across both public and admin pages.
+- **Custom Liquid Glass Dropdowns, Drag Popups & Copy Protection:** All `<select>` dropdowns use sculpted **Liquid Glass floating popups** (`js/glass-select.js`) with invisible scrollbars, a 60fps draggable option pill, and movable popup handles. Global **Copy/Cut protection** (`js/copy-protect.js` — **Paste enabled** inside all typing boxes on both Public & Admin pages), top neon **Scroll Progress Bar**, and floating **Back-to-Top button** run across both pages.
 - **SEO & Google Search Console Ready:** Verified ownership (`googleb0d7756d0f79da0e.html`), `robots.txt`, `sitemap.xml`, canonical meta tags, and `X-Robots-Tag: index, follow` on public dashboard (`/admin.html` kept `noindex, nofollow`).
 
 ### Admin Studio (`admin.html`)
@@ -65,7 +65,8 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
 3. **📊 Interactive Community Quick Poll (`Section 21`):** Smooth GPU-animated Liquid Glass community poll (`transform: scaleX(...)` vote bar, zero lag) with private per-device `localStorage` persistence and full Admin Studio editing (question, 2–6 options, badge, note, show/hide toggle).
 4. **Universal Paste in All Inputs (Copy/Cut Still Blocked):** Fixed duplicate listeners in `js/app.js`, `js/admin.js`, and `js/copy-protect.js` + mobile `-webkit-touch-callout: default` so Paste works in every input box on both Dashboard and Admin Studio while keeping Copy/Cut blocked.
 5. **Interactive Glow Smoothing:** Skipped unnecessary `requestAnimationFrame` loops in hidden tabs / `Eco` motion mode and throttled drag hit-testing (`> 8px`) to eliminate animation lag.
-6. **Version Sync & Supabase Update:** Updated `appVersion` to `"2.8.0"` across `index.html`, `admin.html`, `data/`, and live Supabase (`public.site_content`) via `supabase/migrations/20261225204500_v280_community_features.sql`.
+6. **Avudaiyarkovil Taluk / VAO Office Card (`Location & Post` + Admin `Section 10`):** Added the uploaded Taluk Office photo (`images/taluk-office.jpg`), exact address (`Trichy – Pudukkottai – Aranthangi – Mimisal Road, Avudaiyarkovil, Pudukkottai District, Tamil Nadu 614618`), **`Open Taluk Office in Maps`** button (`https://maps.app.goo.gl/WggPVjpaXoNHVxWD7`), and full Admin editing + direct photo upload.
+7. **Version Sync & Supabase Update:** Updated `appVersion` to `"2.8.0"` across `index.html`, `admin.html`, `data/`, and live Supabase (`public.site_content`) via `supabase/migrations/20261225204500_v280_community_features.sql`.
 
 ---
 
@@ -73,7 +74,7 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
 
 | Version | Date | Summary of Changes |
 | --- | --- | --- |
-| **`v2.8.0`** | **2026-12-25** | Added **Weather & Farming Advisory**, **Village Officials Directory**, and **Community Quick Poll** (Admin Sections 19–21, smooth GPU Liquid Glass pop effects), enabled Paste across all inputs while keeping Copy/Cut blocked, optimized glow drag lag, and synced `appVersion` to Supabase. |
+| **`v2.8.0`** | **2026-12-25** | Added **Live Weather & Farming Advisory** (`/api/weather` Open-Meteo proxy + Welcome **`Open Map`** pin for `KARUPPUKKURICHY Central`), **Village Officials Directory**, **Community Quick Poll** (Admin Sections 19–21), **Avudaiyarkovil Taluk / VAO Office card** (`Location & Post` + Admin Section 10, exact Maps pin & `614618` address), enabled Paste across all inputs (Copy/Cut blocked), optimized glow drag lag, and synced `appVersion` to Supabase. |
 | **`v2.7.0`** | **2026-12-25** | Fixed `1280×800` header dropdown truncation (`English`, `Default Theme`, `Horizontal`), increased Admin auto-lock to **1 hour (`60:00`)**, upgraded shared Multi-Preset Style Manager + `beforeunload` guard, fixed Tamil `Native Place` placeholder clipping, added `scripts/local-server.cjs`, Google Search Console indexing (`sitemap.xml` / `robots.txt`), TOTP 2FA, 80+ separate All-India festivals, and 23 live Video Style loops. |
 | **`v2.6.x`** | **2026-12-24** | Launched core Supabase Auth + RLS Admin Studio, 23-language serverless auto-translation (`/api/translate`), direct Web3Forms feedback relay (`/api/feedback`), Voice Notes recorder, Style & Animation Studios, and automated GitHub content sync (`/api/sync-github`). |
 
@@ -93,7 +94,7 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
 ## Tech Stack
 
 - **Frontend:** HTML5, CSS3 (5-layer Liquid Glass, Responsive Bento Grid, GPU-only 60fps animations), Vanilla JavaScript (ES6+)
-- **Backend & Hosting:** Vercel Static Hosting + Vercel Serverless Functions (`api/config.js`, `api/feedback.js`, `api/sync-github.js`, `api/translate.js`)
+- **Backend & Hosting:** Vercel Static Hosting + Vercel Serverless Functions (`api/config.js`, `api/feedback.js`, `api/sync-github.js`, `api/translate.js`, `api/weather.js`)
 - **Database, Auth & Storage:** Supabase (PostgreSQL, Auth, RLS, RPC, Storage migration `village-media`)
 - **Email Delivery:** Web3Forms API
 - **CI/CD & Testing:** GitHub Actions (`validate.yml`, `sync-content.yml`), Node.js (`tests/check-pages.cjs`)
@@ -152,7 +153,8 @@ Validates JavaScript syntax, HTML element ID references, `vercel.json` security 
 │   ├── config.js                     # Public runtime config (Supabase + Web3Forms)
 │   ├── feedback.js                   # Server-side feedback email relay
 │   ├── sync-github.js                # Admin-authenticated GitHub snapshot sync
-│   └── translate.js                  # 23-language auto-translation API
+│   ├── translate.js                  # 23-language auto-translation API
+│   └── weather.js                    # Live Open-Meteo weather proxy (5-min cache)
 ├── css/
 │   └── style.css                     # Aurora Liquid Glass, 14 themes, 17 styles, animations
 ├── data/
