@@ -126,7 +126,7 @@ window.VILLAGE_DATA = {
     "busStandDesc": "Located at the Karuppukurichi main road entrance. All daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands.",
     "poovalurBusStandDesc": "Located at Poovalur near Karuppukurichi. Daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands."
   },
-  "savedAt": "2026-12-25T06:09:13.069Z",
+  "savedAt": "2026-12-25T15:37:32.751Z",
   "controls": {
     "cardStyle": "classic",
     "fontScale": "normal",
@@ -180,7 +180,7 @@ window.VILLAGE_DATA = {
     {
       "name": "Avudaiyarkovil Taluk / VAO",
       "role": "Revenue & Village Officer",
-      "hours": "Mon–Fri • 10:00 AM – 5:00 PM",
+      "hours": "Mon–Fri • 10:00 AM – 5:30 PM",
       "phone": ""
     },
     {
@@ -191,15 +191,6 @@ window.VILLAGE_DATA = {
     }
   ],
   "appVersion": "2.8.0",
-  "talukOffice": {
-    "name": "Avudaiyarkovil Taluk / VAO",
-    "role": "Revenue & Village Officer",
-    "address": "Trichy – Pudukkottai – Aranthangi – Mimisal Road, Avudaiyarkovil, Pudukkottai District, Tamil Nadu 614618",
-    "hours": "Mon–Fri • 10:00 AM – 5:00 PM",
-    "phone": "",
-    "locationUrl": "https://maps.app.goo.gl/WggPVjpaXoNHVxWD7",
-    "image": "images/taluk-office.jpg"
-  },
   "highlights": [
     {
       "desc": "Green highway board marks the entrance to Karuppukurichi along the main road.",
@@ -228,9 +219,19 @@ window.VILLAGE_DATA = {
   },
   "lastUpdated": "2026-12-25",
   "quickNotice": "",
+  "talukOffice": {
+    "name": "Avudaiyarkovil Taluk / VAO",
+    "role": "Revenue & Village Officer",
+    "hours": "Mon–Fri • 10:00 AM – 5:00 PM",
+    "image": "images/taluk-office.jpg",
+    "phone": "",
+    "address": "Trichy – Pudukkottai – Aranthangi – Mimisal Road, Avudaiyarkovil, Pudukkottai District, Tamil Nadu 614618",
+    "locationUrl": "https://maps.app.goo.gl/WggPVjpaXoNHVxWD7"
+  },
   "announcement": "Daily bus timings, drinking water supply schedules, post office details, and village updates — all in one place.",
   "busStandNote": "Located right at the Karuppukurichi main road entrance. Daily town and mofussil buses stop here.",
   "contactPhone": "",
+  "stylePresets": [],
   "villageLinks": [],
   "communityPoll": {
     "note": "Your selection is saved privately on this device.",
@@ -333,12 +334,16 @@ window.VILLAGE_DATA = {
   "villageImages": [],
   "villageVideos": [],
   "weatherAdvisory": {
+    "lat": 10.0668053,
+    "lon": 79.0934544,
     "tip": "Favourable conditions for morning irrigation and daily village travel.",
-    "meta": "Humidity 68% • Light Breeze • Low Rain Chance",
-    "temp": "29°C • Partly Cloudy",
+    "meta": "Humidity 78% • Wind 13.3 km/h • Rain 0 mm",
+    "temp": "25°C • Mainly Clear",
     "badge": "Good Field Day",
-    "title": "🌤️ Weather & Farming Advisory",
-    "enabled": true
+    "title": "🌤️ Live Weather & Farming Advisory",
+    "mapUrl": "https://maps.app.goo.gl/LXjTgxPcFBAu3ACi9",
+    "enabled": true,
+    "liveEnabled": true
   },
   "customVideoStyles": [],
   "poovalurBusMapUrl": "https://www.google.com/maps/search/Poovalur+Bus+Stop+Pudukkottai+Tamil+Nadu",
