@@ -27,6 +27,18 @@
       </div>
     </div>
     <div class="top-controls">
+      <select id="adminThemeModeSelect" class="glass-select theme-mode-select" aria-label="Select Admin Theme">
+        <option value="default">🎨 Aurora Default</option>
+        <option value="dark">🌙 Dark Theme</option>
+        <option value="light">☀️ Light Theme</option>
+        <option value="neon">⚡ Neon Theme</option>
+        <option value="liquid-glass">💧 Liquid Glass</option>
+        <option value="emerald">🌿 Emerald Village</option>
+        <option value="sunset">🌅 Royal Sunset</option>
+        <option value="gold">✨ Heritage Gold</option>
+        <option value="ocean">🌊 Deep Ocean</option>
+        <option value="cosmic">🔮 Cosmic Rose</option>
+      </select>
       <span id="sessionTimeoutPill" class="live-clock-pill" hidden>🔒 Auto-lock: 15:00</span>
       <button id="lockAdminBtn" class="glass-btn" type="button" hidden>Lock Admin</button>
       <a href="index.html" class="neon-btn">Open Dashboard ↗</a>
@@ -92,6 +104,7 @@
       <button type="button" class="admin-filter-tab" data-admin-filter="security">Security &amp; Sync</button>
       <button type="button" class="admin-filter-tab" data-admin-filter="controls">Effects &amp; Controls</button>
       <button type="button" class="admin-filter-tab" data-admin-filter="labels">All Labels (86)</button>
+      <span class="nav-liquid-pill" id="adminNavLiquidPill" aria-hidden="true"></span>
     </nav>
 
     <div id="publishReminderBanner" class="notice-banner panel-wide" hidden>

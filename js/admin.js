@@ -474,6 +474,9 @@
     resetIdleTimer();
     clearInterval(countdownInterval);
     countdownInterval = window.setInterval(checkIdleExpiry, 1000);
+    if (typeof window.__positionAdminPill === "function") {
+      requestAnimationFrame(() => window.__positionAdminPill());
+    }
     refreshAudit();
   }
 
@@ -757,23 +760,201 @@
       .join("");
   }
 
+  function initAdminThemeSelector() {
+    const THEME_KEY = "kk_admin_color_mode";
+    const ALLOWED_THEMES = [
+      "default",
+      "dark",
+      "light",
+      "neon",
+      "liquid-glass",
+      "emerald",
+      "sunset",
+      "gold",
+      "ocean",
+      "cosmic"
+    ];
+    const THEME_CLASSES = ALLOWED_THEMES.filter((t) => t !== "default").map((t) => `theme-${t}`);
+    const themeSelect = document.getElementById("adminThemeModeSelect");
+    if (!themeSelect) return;
+
+    function applyAdminTheme(mode) {
+      const valid = ALLOWED_THEMES.includes(mode) ? mode : "default";
+      document.body.classList.remove(...THEME_CLASSES);
+      if (valid !== "default") {
+        document.body.classList.add(`theme-${valid}`);
+      }
+      themeSelect.value = valid;
+    }
+
+    let savedMode = "default";
+    try {
+      const stored = localStorage.getItem(THEME_KEY) || "default";
+      if (ALLOWED_THEMES.includes(stored)) savedMode = stored;
+    } catch {}
+    applyAdminTheme(savedMode);
+
+    themeSelect.addEventListener("change", (e) => {
+      const next = e.target.value;
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch {}
+      applyAdminTheme(next);
+    });
+  }
+
   function initAdminFilterTabs() {
     const filterBar = document.getElementById("adminFilterBar");
+    const pill = document.getElementById("adminNavLiquidPill");
     if (!filterBar) return;
     const tabs = Array.from(filterBar.querySelectorAll("[data-admin-filter]"));
     const sections = Array.from(document.querySelectorAll("#adminApp section[data-admin-cat]"));
-    function applyFilter(cat) {
-      tabs.forEach((t) => t.classList.toggle("active", t.dataset.adminFilter === cat));
+
+    function movePillTo(x, width) {
+      if (!pill) return;
+      const scaleX = Math.max(width, 20) / 100;
+      pill.style.transform = `translate3d(${x}px, 0, 0) scaleX(${scaleX})`;
+      pill.classList.add("ready");
+    }
+
+    function movePillToTab(tab) {
+      if (!pill || !tab) return;
+      movePillTo(tab.offsetLeft, tab.offsetWidth);
+    }
+
+    window.__positionAdminPill = () => {
+      const activeTab = filterBar.querySelector(".admin-filter-tab.active") || tabs[0];
+      movePillToTab(activeTab);
+    };
+
+    function spawnRipple(tab, event) {
+      const old = tab.querySelector(".tab-liquid-ripple");
+      if (old) old.remove();
+      const rect = tab.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const ripple = document.createElement("span");
+      ripple.className = "tab-liquid-ripple";
+      ripple.style.width = `${size}px`;
+      ripple.style.height = `${size}px`;
+      const cx = event?.clientX ? event.clientX - rect.left : rect.width / 2;
+      const cy = event?.clientY ? event.clientY - rect.top : rect.height / 2;
+      ripple.style.left = `${cx - size / 2}px`;
+      ripple.style.top = `${cy - size / 2}px`;
+      tab.appendChild(ripple);
+      ripple.addEventListener("animationend", () => ripple.remove());
+    }
+
+    function applyFilter(cat, event, scrollTab = true) {
+      const activeTab = tabs.find((t) => t.dataset.adminFilter === cat) || tabs[0];
+      tabs.forEach((t) => t.classList.toggle("active", t === activeTab));
+      movePillToTab(activeTab);
+      if (activeTab && event) spawnRipple(activeTab, event);
+      if (activeTab && scrollTab) {
+        activeTab.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+      let shownIdx = 0;
       sections.forEach((sec) => {
-        sec.hidden = cat !== "all" && sec.dataset.adminCat !== cat;
+        const shouldHide = cat !== "all" && sec.dataset.adminCat !== cat;
+        sec.hidden = shouldHide;
+        if (!shouldHide) {
+          sec.classList.remove("admin-panel-reveal");
+          sec.style.animationDelay = `${Math.min(shownIdx * 0.035, 0.24).toFixed(3)}s`;
+          void sec.offsetWidth;
+          sec.classList.add("admin-panel-reveal");
+          shownIdx += 1;
+        }
       });
       resizeAllBoxes(document.getElementById("adminApp"));
     }
+
+    let suppressClickAfterDrag = false;
     filterBar.addEventListener("click", (e) => {
+      if (suppressClickAfterDrag) {
+        suppressClickAfterDrag = false;
+        return;
+      }
       const btn = e.target.closest("[data-admin-filter]");
       if (!btn) return;
-      applyFilter(btn.dataset.adminFilter || "all");
+      applyFilter(btn.dataset.adminFilter || "all", e, true);
     });
+
+    // Smooth 60fps draggable liquid glass pill (mouse + touch)
+    if (pill) {
+      let isPointerDown = false;
+      let isDragging = false;
+      let startX = 0;
+      let lastClientX = 0;
+      let dragRaf = 0;
+
+      function getNearestTab(clientX) {
+        const rect = filterBar.getBoundingClientRect();
+        const pointerContentX = clientX - rect.left + filterBar.scrollLeft;
+        let nearest = tabs[0];
+        let bestDist = Infinity;
+        for (const tab of tabs) {
+          const center = tab.offsetLeft + tab.offsetWidth / 2;
+          const dist = Math.abs(pointerContentX - center);
+          if (dist < bestDist) {
+            bestDist = dist;
+            nearest = tab;
+          }
+        }
+        return { nearest, pointerContentX };
+      }
+
+      function updateDrag() {
+        dragRaf = 0;
+        if (!isDragging) return;
+        const { nearest, pointerContentX } = getNearestTab(lastClientX);
+        if (!nearest) return;
+        const w = nearest.offsetWidth;
+        const minX = 8;
+        const maxX = Math.max(minX, filterBar.scrollWidth - w - 8);
+        movePillTo(Math.min(maxX, Math.max(minX, pointerContentX - w / 2)), w);
+      }
+
+      filterBar.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        const onActive = Boolean(e.target.closest(".admin-filter-tab.active"));
+        if (e.pointerType === "touch" && !onActive) return;
+        isPointerDown = true;
+        isDragging = false;
+        startX = e.clientX;
+        lastClientX = e.clientX;
+      });
+
+      filterBar.addEventListener("pointermove", (e) => {
+        if (!isPointerDown) return;
+        lastClientX = e.clientX;
+        if (!isDragging && Math.abs(e.clientX - startX) > 7) {
+          isDragging = true;
+          pill.classList.add("dragging");
+          try { filterBar.setPointerCapture(e.pointerId); } catch {}
+        }
+        if (isDragging && !dragRaf) {
+          dragRaf = requestAnimationFrame(updateDrag);
+        }
+      });
+
+      function endDrag(e) {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        if (isDragging) {
+          isDragging = false;
+          suppressClickAfterDrag = true;
+          pill.classList.remove("dragging");
+          const { nearest } = getNearestTab(e.clientX);
+          if (nearest) applyFilter(nearest.dataset.adminFilter || "all", e, true);
+          setTimeout(() => { suppressClickAfterDrag = false; }, 60);
+        }
+      }
+
+      filterBar.addEventListener("pointerup", endDrag);
+      filterBar.addEventListener("pointercancel", endDrag);
+    }
+
+    window.addEventListener("resize", () => window.__positionAdminPill?.(), { passive: true });
+    requestAnimationFrame(() => window.__positionAdminPill?.());
   }
 
   const DEFAULT_CONTROLS = {
@@ -2479,6 +2660,7 @@
     });
   });
 
+  initAdminThemeSelector();
   initAdminFilterTabs();
   checkExistingSession();
   resetIdleTimer();

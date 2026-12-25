@@ -323,7 +323,9 @@ for (const reqId of [
   'dashboardControlsSection',
   'ctrlFestivalMode',
   'ctrlDefaultTheme',
-  'ctrlResetBtn'
+  'ctrlResetBtn',
+  'adminThemeModeSelect',
+  'adminNavLiquidPill'
 ]) {
   assert.ok(adminHtml.includes(`id="${reqId}"`), `admin.html missing ${reqId}`);
 }
