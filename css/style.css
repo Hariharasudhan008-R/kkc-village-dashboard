@@ -4879,6 +4879,238 @@ body.video-style-active.theme-classic .glass-5 {
   color: #e2e8f0 !important;
 }
 
+.video-preset-card.is-active .video-preset-series {
+  color: #e2e8f0 !important;
+}
+
+/* =========================================================
+   GLOBAL INVISIBLE SCROLLBARS (NO WHITE SCROLLBARS ANYWHERE)
+   Keeps smooth wheel / trackpad / touch scrolling active.
+   ========================================================= */
+html,
+body,
+*,
+.lg-select-popup,
+.style-studio-card,
+.video-preset-grid {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar,
+.lg-select-popup::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* =========================================================
+   💧 CUSTOM LIQUID GLASS DROPDOWNS & UNIQUE POPUP SHAPES
+   Replaces native OS select popups with sculpted glass menus
+   ========================================================= */
+.lg-native-select-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  pointer-events: none !important;
+}
+
+.lg-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.lg-select-trigger[hidden] {
+  display: none !important;
+}
+
+.lg-select-trigger:hover {
+  border-color: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.lg-select-trigger.is-open {
+  border-color: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.38);
+}
+
+.lg-select-trigger-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lg-select-arrow {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  opacity: 0.78;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lg-select-trigger.is-open .lg-select-arrow {
+  transform: rotate(180deg);
+}
+
+.lg-select-popup {
+  position: fixed;
+  z-index: 9999;
+  padding: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 3px;
+  background: linear-gradient(
+    145deg,
+    rgba(22, 34, 62, 0.82) 0%,
+    rgba(9, 15, 30, 0.92) 100%
+  );
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px 10px 22px 16px;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.32),
+    0 22px 54px rgba(0, 0, 0, 0.68);
+  opacity: 0;
+  transform: translate3d(0, -8px, 0) scale(0.95);
+  transform-origin: top center;
+  transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lg-select-popup.opens-up {
+  transform: translate3d(0, 8px, 0) scale(0.95);
+  transform-origin: bottom center;
+}
+
+/* Unique Popup Shapes for each control type */
+.lg-select-popup.shape-droplet {
+  border-radius: 12px 24px 24px 24px;
+}
+
+.lg-select-popup.shape-prism {
+  border-radius: 24px 10px 24px 10px;
+}
+
+.lg-select-popup.shape-capsule {
+  border-radius: 22px;
+}
+
+.lg-select-popup.is-open {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.lg-select-group-label {
+  padding: 8px 11px 4px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  user-select: none;
+}
+
+.lg-select-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.lg-select-option:hover,
+.lg-select-option:focus-visible {
+  outline: none;
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  transform: translate3d(3px, 0, 0);
+}
+
+.lg-select-option.is-selected {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.36);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.lg-select-opt-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lg-select-check {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #a5f3fc;
+  flex-shrink: 0;
+}
+
+/* Light & Classic theme support for Liquid Glass Popups */
+body.theme-light .lg-select-popup,
+body.theme-classic .lg-select-popup {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    0 18px 42px rgba(15, 23, 42, 0.18);
+}
+
+body.theme-light .lg-select-option,
+body.theme-classic .lg-select-option {
+  color: #1e293b;
+}
+
+body.theme-light .lg-select-option:hover,
+body.theme-light .lg-select-option:focus-visible,
+body.theme-classic .lg-select-option:hover,
+body.theme-classic .lg-select-option:focus-visible {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+}
+
+body.theme-light .lg-select-option.is-selected,
+body.theme-classic .lg-select-option.is-selected {
+  background: rgba(37, 99, 235, 0.12);
+  border-color: rgba(37, 99, 235, 0.32);
+  color: #1d4ed8;
+}
+
+body.theme-light .lg-select-check,
+body.theme-classic .lg-select-check {
+  color: #2563eb;
+}
+
 @media (max-width: 1460px) and (min-width: 1100px) {
   .admin-panel-body .topbar {
     flex-wrap: wrap;
