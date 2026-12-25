@@ -166,7 +166,10 @@
     <div class="glass-5 admin-command-card panel-wide" role="status" aria-live="polite">
       <div class="admin-command-top">
         <div>
-          <span class="neon-pill">Live Studio • Auto-Sync Active</span>
+          <div class="admin-status-pills">
+            <span class="neon-pill">Live Studio • Auto-Sync Active</span>
+            <span id="adminUnsavedBadge" class="unsaved-badge is-clean">✓ All Changes Synced</span>
+          </div>
           <p id="publishSummary" class="admin-command-summary">Every change saves to Supabase and automatically reflects on the live dashboard.</p>
         </div>
         <div class="btn-row">
@@ -192,6 +195,12 @@
       <button type="button" class="admin-filter-tab" data-admin-filter="labels">All Labels (86)</button>
       <span class="nav-liquid-pill" id="adminNavLiquidPill" aria-hidden="true"></span>
     </nav>
+
+    <div class="glass-5 admin-search-bar panel-wide">
+      <input type="search" id="adminSectionSearch" placeholder="🔍 Quick jump / filter Admin sections (e.g., bus, water, festival, video, voice, 2fa, theme, logo)..." aria-label="Filter Admin sections" />
+      <button type="button" id="adminSectionSearchClear" class="glass-btn" hidden>Clear</button>
+    </div>
+    <p id="adminSectionEmptyMsg" class="sub-copy panel-wide admin-empty-state" hidden>No Admin sections match your search. Try clearing the search box.</p>
 
     <div id="publishReminderBanner" class="notice-banner panel-wide" hidden>
       <strong>Sync issue:</strong> <span id="publishReminderText">Your local draft is preserved. Resolve the database issue before retrying.</span>
@@ -997,6 +1006,14 @@
             </select>
           </div>
           <div class="field-group">
+            <label for="ctrlMotionIntensity">Motion Performance Mode</label>
+            <select id="ctrlMotionIntensity" class="glass-select">
+              <option value="balanced">Balanced 60fps (Default)</option>
+              <option value="vivid">Vivid Full Effects</option>
+              <option value="eco">Eco Battery Saver (Mobile / Low-Power)</option>
+            </select>
+          </div>
+          <div class="field-group">
             <label for="ctrlVideoStyle">Live Anime Video Style Background (23 Loops)</label>
             <select id="ctrlVideoStyle" class="glass-select">
               <option value="none">Off (Normal Background)</option>
@@ -1094,6 +1111,8 @@
 
         <div class="btn-row">
           <button type="submit" class="neon-btn">Save Effects &amp; Controls</button>
+          <button type="button" id="ctrlSavePresetBtn" class="glass-btn">💾 Save Style Preset</button>
+          <button type="button" id="ctrlRestorePresetBtn" class="glass-btn">↺ Restore Saved Preset</button>
           <button type="button" id="ctrlResetBtn" class="glass-btn">Reset Controls to Defaults</button>
         </div>
       </form>
@@ -1161,7 +1180,7 @@
           <label for="vsFileInput">Direct Upload Looping Video (MP4 / WebM / OGG)</label>
           <input type="file" id="vsFileInput" accept="video/mp4,video/webm,video/ogg,video/*" />
           <p id="vsUploadStatus" class="sub-copy"></p>
-          <video id="vsPreviewVideo" class="admin-video-preview" controls muted loop playsinline hidden></video>
+          <video id="vsPreviewVideo" class="admin-video-preview" controls muted loop playsinline data-no-lightbox="true" hidden></video>
         </div>
         <div class="btn-row">
           <button type="submit" id="vsSubmitBtn" class="neon-btn">Add Video Style</button>
@@ -1186,7 +1205,7 @@
       </div>
       <div id="mfaEnrollBox" class="mfa-enroll-box" hidden>
         <div class="mfa-qr-wrap">
-          <img id="mfaQrImg" alt="Scan this QR code with Google Authenticator" />
+          <img id="mfaQrImg" alt="Scan this QR code with Google Authenticator" data-no-lightbox="true" />
         </div>
         <div class="mfa-enroll-steps">
           <p class="sub-copy"><strong>Step 1:</strong> Open <strong>Google Authenticator</strong> → tap <strong>+</strong> → <strong>Scan a QR code</strong> (or enter the key below).</p>

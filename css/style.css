@@ -6233,6 +6233,139 @@ body.theme-classic .back-to-top-btn {
   border-color: rgba(15, 23, 42, 0.2) !important;
 }
 
+/* =========================================================
+   SENIOR POLISH: TYPOGRAPHY (TAMIL + ENGLISH), A11Y, ECO MODE,
+   ADMIN SEARCH, UNSAVED BADGE & REDUCED MOTION
+   ========================================================= */
+body {
+  font-family: "Segoe UI", "Noto Sans Tamil", "Latha", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.52;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, p, td, th, label, .sub-copy, .info-card, .panel-card {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Crisp keyboard focus rings for accessibility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+.lg-select-trigger:focus-visible,
+.nav-tab:focus-visible,
+.admin-filter-tab:focus-visible {
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+}
+
+/* Admin Unsaved Changes Badge & Quick Section Search Bar */
+.admin-status-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.unsaved-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.unsaved-badge.is-clean {
+  color: #86efac;
+  background: rgba(22, 163, 74, 0.18);
+  border-color: rgba(74, 222, 128, 0.42);
+}
+
+.unsaved-badge.is-dirty {
+  color: #fde68a;
+  background: rgba(217, 119, 6, 0.22);
+  border-color: rgba(251, 191, 36, 0.52);
+}
+
+body.theme-light .unsaved-badge.is-clean,
+body.theme-classic .unsaved-badge.is-clean {
+  color: #166534;
+  background: rgba(34, 197, 94, 0.14);
+}
+
+body.theme-light .unsaved-badge.is-dirty,
+body.theme-classic .unsaved-badge.is-dirty {
+  color: #92400e;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.admin-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 16px !important;
+}
+
+.admin-search-bar input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 40px;
+}
+
+.is-search-hidden {
+  display: none !important;
+}
+
+.admin-empty-state {
+  text-align: center;
+  padding: 24px 16px;
+}
+
+/* Motion Performance Modes (Controlled by Admin Section 16) */
+body.motion-intensity-eco .liquid-bg .orb {
+  animation: none !important;
+  filter: blur(26px);
+  opacity: 0.24;
+}
+
+body.motion-intensity-eco .fx-glow-card::after {
+  display: none !important;
+}
+
+body.motion-intensity-eco .ticker-track {
+  animation-duration: 42s;
+}
+
+body.motion-intensity-vivid .glass-5:hover {
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.5),
+    0 18px 40px rgba(2, 6, 23, 0.52),
+    0 0 28px rgba(56, 189, 248, 0.24);
+}
+
+/* Respect OS Reduced Motion preference automatically */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .ticker-track {
+    animation: none !important;
+  }
+}
+
 @media (max-width: 1460px) and (min-width: 1100px) {
   .admin-panel-body .topbar {
     flex-wrap: wrap;

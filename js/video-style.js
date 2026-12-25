@@ -1013,10 +1013,27 @@
     bgVideoEl.loop = true;
     bgVideoEl.muted = true;
     bgVideoEl.playsInline = true;
+    bgVideoEl.setAttribute("data-no-lightbox", "true");
     bgVideoEl.setAttribute("aria-hidden", "true");
     document.body.prepend(bgVideoEl);
     return bgVideoEl;
   }
+
+  // Pause background loops cleanly when the tab is hidden to save battery/CPU
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (bgRaf) { cancelAnimationFrame(bgRaf); bgRaf = null; }
+      if (bgVideoEl && !bgVideoEl.hidden) bgVideoEl.pause();
+    } else if (bgActiveId !== "none" && !bgPaused) {
+      const preset = getPreset(bgActiveId);
+      if (preset?.videoUrl && bgVideoEl && !bgVideoEl.hidden) {
+        bgVideoEl.play().catch(() => {});
+      } else if (!bgRaf && !REDUCED_MOTION) {
+        lastTs = 0;
+        bgRaf = requestAnimationFrame(loopBg);
+      }
+    }
+  });
 
   function loopBg(ts) {
     if (!lastTs) lastTs = ts;
@@ -1141,6 +1158,7 @@
     playerVideo.loop = true;
     playerVideo.muted = true;
     playerVideo.playsInline = true;
+    playerVideo.setAttribute("data-no-lightbox", "true");
     playerVideo.hidden = true;
 
     const overlay = document.createElement("div");

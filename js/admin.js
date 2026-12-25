@@ -200,8 +200,16 @@
     const el = document.getElementById("publishSummary");
     if (el) {
       el.textContent = message || "Every change saves to Supabase and automatically syncs to GitHub.";
-      el.className = isError ? "error-text" : "";
+      el.className = isError ? "admin-command-summary error-text" : "admin-command-summary";
     }
+  }
+
+  function setUnsavedState(isDirty) {
+    const badge = document.getElementById("adminUnsavedBadge");
+    if (!badge) return;
+    badge.classList.toggle("is-dirty", Boolean(isDirty));
+    badge.classList.toggle("is-clean", !isDirty);
+    badge.textContent = isDirty ? "● Unsaved Changes" : "✓ All Changes Synced";
   }
 
   function showFormError(message) {
@@ -400,6 +408,7 @@
           statusEl.textContent = `${msg || "Changes saved."} ${draftError || localError ? `Database saved, but local draft storage failed: ${draftError || localError}` : ghSummary}`;
         }
         updatePublishSummary(`${msg || "Changes saved."} ${ghSummary}`);
+        setUnsavedState(false);
         await refreshAudit();
         return true;
       } catch (error) {
@@ -1314,6 +1323,7 @@
     cornerStyle: "rounded",
     motionMode: "smooth",
     hoverPopMode: "smooth",
+    motionIntensity: "balanced",
     accentColor: "",
     maintenanceMsg: "",
     footerText: "",
@@ -1352,6 +1362,9 @@
     document.body.classList.remove("pop-mode-smooth", "pop-mode-gentle-pop", "pop-mode-silk-glow", "pop-mode-off");
     const pm = ["smooth", "gentle-pop", "silk-glow", "off"].includes(c.hoverPopMode) ? c.hoverPopMode : "smooth";
     document.body.classList.add(`pop-mode-${pm}`);
+    document.body.classList.remove("motion-intensity-balanced", "motion-intensity-vivid", "motion-intensity-eco");
+    const mi = ["balanced", "vivid", "eco"].includes(c.motionIntensity) ? c.motionIntensity : "balanced";
+    document.body.classList.add(`motion-intensity-${mi}`);
   }
 
   function populateDashboardControls() {
@@ -1382,6 +1395,7 @@
     setVal("ctrlCornerStyle", ctrl.cornerStyle || "rounded");
     setVal("ctrlMotionMode", ctrl.motionMode || "smooth");
     setVal("ctrlHoverPopMode", ctrl.hoverPopMode || "smooth");
+    setVal("ctrlMotionIntensity", ctrl.motionIntensity || "balanced");
     setVal("ctrlAccentColor", ctrl.accentColor && /^#[0-9a-f]{6}$/i.test(ctrl.accentColor) ? ctrl.accentColor : "#22f3e8");
     setVal("ctrlTickerText", ctrl.tickerText || "");
     setVal("ctrlMaintenanceMsg", ctrl.maintenanceMsg || "");
@@ -2846,6 +2860,7 @@
       cornerStyle: document.getElementById("ctrlCornerStyle").value || "rounded",
       motionMode: document.getElementById("ctrlMotionMode").value || "smooth",
       hoverPopMode: document.getElementById("ctrlHoverPopMode")?.value || "smooth",
+      motionIntensity: document.getElementById("ctrlMotionIntensity")?.value || "balanced",
       accentColor,
       maintenanceMsg: cleanText(document.getElementById("ctrlMaintenanceMsg").value),
       footerText: cleanText(document.getElementById("ctrlFooterText").value),
@@ -3941,6 +3956,102 @@
       });
     }
   }
+
+  // Admin Quick Section Search, Unsaved-Changes Tracker & Style Preset Save/Restore
+  (function initAdminProductivityTools() {
+    const searchInput = document.getElementById("adminSectionSearch");
+    const clearBtn = document.getElementById("adminSectionSearchClear");
+    const emptyMsg = document.getElementById("adminSectionEmptyMsg");
+    const adminAppEl = document.getElementById("adminApp");
+
+    function filterSectionsByQuery() {
+      if (!searchInput || !adminAppEl) return;
+      const q = searchInput.value.trim().toLowerCase();
+      if (clearBtn) clearBtn.hidden = !q;
+      const sections = Array.from(adminAppEl.querySelectorAll("section[data-admin-cat]"));
+      let visibleCount = 0;
+      sections.forEach((sec) => {
+        if (!q) {
+          sec.classList.remove("is-search-hidden");
+          visibleCount++;
+          return;
+        }
+        const text = (sec.querySelector("h2")?.textContent || "") + " " + (sec.dataset.adminCat || "") + " " + (sec.querySelector(".sub-copy")?.textContent || "");
+        const matched = text.toLowerCase().includes(q);
+        sec.classList.toggle("is-search-hidden", !matched);
+        if (matched) visibleCount++;
+      });
+      if (emptyMsg) emptyMsg.hidden = !(q && visibleCount === 0);
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener("input", filterSectionsByQuery);
+    }
+    if (clearBtn && searchInput) {
+      clearBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        filterSectionsByQuery();
+        searchInput.focus();
+      });
+    }
+
+    if (adminAppEl) {
+      adminAppEl.addEventListener("input", (e) => {
+        if (e.target.id === "adminSectionSearch" || e.target.id === "uiTextSearchInput") return;
+        setUnsavedState(true);
+      });
+      adminAppEl.addEventListener("change", (e) => {
+        if (e.target.id === "adminSectionSearch" || e.target.id === "uiTextSearchInput") return;
+        setUnsavedState(true);
+      });
+    }
+
+    const PRESET_KEY = "kk_saved_style_preset_v1";
+    const savePresetBtn = document.getElementById("ctrlSavePresetBtn");
+    const restorePresetBtn = document.getElementById("ctrlRestorePresetBtn");
+    if (savePresetBtn) {
+      savePresetBtn.addEventListener("click", () => {
+        const snapshot = {
+          defaultTheme: document.getElementById("ctrlDefaultTheme")?.value || "default",
+          layoutMode: document.getElementById("ctrlLayoutMode")?.value || "horizontal",
+          cardStyle: document.getElementById("ctrlCardStyle")?.value || "glass",
+          motionMode: document.getElementById("ctrlMotionMode")?.value || "smooth",
+          hoverPopMode: document.getElementById("ctrlHoverPopMode")?.value || "smooth",
+          motionIntensity: document.getElementById("ctrlMotionIntensity")?.value || "balanced",
+          animeEffect: document.getElementById("ctrlAnimeEffect")?.value || "none",
+          videoStyle: document.getElementById("ctrlVideoStyle")?.value || "none",
+          densityMode: document.getElementById("ctrlDensityMode")?.value || "comfortable",
+          fontScale: document.getElementById("ctrlFontScale")?.value || "normal",
+          cornerStyle: document.getElementById("ctrlCornerStyle")?.value || "rounded",
+          accentColor: document.getElementById("ctrlAccentColor")?.value || ""
+        };
+        try {
+          localStorage.setItem(PRESET_KEY, JSON.stringify(snapshot));
+          updatePublishSummary("💾 Style preset saved! Click 'Restore Saved Preset' anytime to re-apply.");
+        } catch {
+          showFormError("Could not save style preset in browser storage.");
+        }
+      });
+    }
+    if (restorePresetBtn) {
+      restorePresetBtn.addEventListener("click", () => {
+        try {
+          const raw = localStorage.getItem(PRESET_KEY);
+          if (!raw) {
+            updatePublishSummary("No saved style preset found yet. Save one first!", true);
+            return;
+          }
+          const snap = JSON.parse(raw);
+          data.controls = { ...DEFAULT_CONTROLS, ...(data.controls || {}), ...snap };
+          populateDashboardControls();
+          setUnsavedState(true);
+          updatePublishSummary("↺ Saved style preset restored! Click 'Save Effects & Controls' to publish live.");
+        } catch {
+          showFormError("Could not restore saved style preset.");
+        }
+      });
+    }
+  })();
 
   initGoogleAuthenticator2FA();
   initVideoStyleManager();

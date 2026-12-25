@@ -13,8 +13,13 @@
   let activeMenu = null;
   let activeTrigger = null;
   let activeSelect = null;
+  let activeDragCleanup = null;
 
   function closeActiveMenu() {
+    if (activeDragCleanup) {
+      activeDragCleanup();
+      activeDragCleanup = null;
+    }
     if (activeMenu) {
       const m = activeMenu;
       m.classList.remove("is-open");
@@ -243,8 +248,12 @@
       dragMoved = false;
     };
 
-    window.addEventListener("pointerup", endPillDrag, { once: true });
+    window.addEventListener("pointerup", endPillDrag);
     menu.addEventListener("pointerup", endPillDrag);
+    activeDragCleanup = () => {
+      window.removeEventListener("pointerup", endPillDrag);
+      menu.removeEventListener("pointerup", endPillDrag);
+    };
 
     menu.addEventListener("pointerleave", () => {
       const selEl = menu.querySelector(".lg-select-option.is-selected");
@@ -357,8 +366,10 @@
       if (!dragging) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
-      const nextX = origX + dx;
-      const nextY = origY + dy;
+      const maxX = Math.max(120, window.innerWidth * 0.45);
+      const maxY = Math.max(80, window.innerHeight * 0.42);
+      const nextX = Math.max(-maxX, Math.min(maxX, origX + dx));
+      const nextY = Math.max(-maxY, Math.min(maxY, origY + dy));
       panel.dataset.dragX = String(nextX);
       panel.dataset.dragY = String(nextY);
       panel.style.transform = `translate3d(${nextX}px, ${nextY}px, 0) scale(1.01)`;
