@@ -223,7 +223,9 @@
     document.body.classList.remove("pop-mode-smooth", "pop-mode-gentle-pop", "pop-mode-silk-glow", "pop-mode-off");
     const popMode = ["smooth", "gentle-pop", "silk-glow", "off"].includes(ctrl.hoverPopMode) ? ctrl.hoverPopMode : "smooth";
     document.body.classList.add(`pop-mode-${popMode}`);
-    updateTickerAndNextBus(data, ctrl);
+    try {
+      updateTickerAndNextBus(data, ctrl);
+    } catch {}
     document.body.classList.remove("hide-liquid-orbs", "hide-bg-grid");
     document.documentElement.classList.remove("font-large", "font-small");
     if (ctrl.fontScale === "large" || ctrl.fontScale === "small") document.documentElement.classList.add(`font-${ctrl.fontScale}`);
@@ -1490,7 +1492,7 @@
   // =========================================================
   // 📢 LIVE SCROLLING TICKER + 🚌 NEXT BUS SMART COUNTDOWN
   // =========================================================
-  let nextBusTimer = null;
+  var nextBusTimer = null;
 
   function parseTimeToMinutes(raw) {
     const m = String(raw || "").trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
