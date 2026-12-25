@@ -5426,6 +5426,52 @@ body.theme-classic .auth-pwd-toggle {
   }
 }
 
+/* Floating 60fps Draggable Liquid Glass Pill inside Dropdown Popups */
+.lg-option-liquid-pill {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  z-index: 0;
+  border-radius: 13px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(125, 211, 252, 0.14) 55%,
+    rgba(255, 255, 255, 0.1) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.38),
+    0 6px 18px rgba(0, 0, 0, 0.28);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), height 0.2s ease, opacity 0.18s ease;
+  will-change: transform, height;
+}
+
+.lg-select-option {
+  position: relative;
+  z-index: 1;
+}
+
+.lg-select-option.is-selected {
+  background: transparent;
+  border-color: transparent;
+}
+
+.lg-select-option:hover,
+.lg-select-option:focus-visible {
+  background: transparent;
+  border-color: transparent;
+}
+
+body.theme-light .lg-option-liquid-pill,
+body.theme-classic .lg-option-liquid-pill {
+  background: rgba(37, 99, 235, 0.12);
+  border-color: rgba(37, 99, 235, 0.32);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+}
+
 @media (max-width: 1460px) and (min-width: 1100px) {
   .admin-panel-body .topbar {
     flex-wrap: wrap;

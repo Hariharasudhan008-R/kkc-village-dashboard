@@ -126,13 +126,19 @@
     // Sleek drag handle so user can drag & place the popup anywhere
     const dragHandle = document.createElement("div");
     dragHandle.className = "lg-drag-handle";
-    dragHandle.title = "Drag to move";
+    dragHandle.title = "Drag to move popup";
     dragHandle.setAttribute("aria-hidden", "true");
     const grip = document.createElement("span");
     grip.className = "lg-drag-grip";
     dragHandle.appendChild(grip);
     menu.appendChild(dragHandle);
     makeDraggable(menu, dragHandle);
+
+    // Floating 60fps Liquid Glass Pill that glides/drags across options
+    const pill = document.createElement("span");
+    pill.className = "lg-option-liquid-pill";
+    pill.setAttribute("aria-hidden", "true");
+    menu.appendChild(pill);
 
     // Pick a subtle unique popup shape variant based on select id
     const idStr = select.id || "";
@@ -158,10 +164,100 @@
     document.body.appendChild(menu);
     positionMenu(menu, trigger);
 
+    // Wire smooth draggable liquid pill animation inside the popup
+    const optButtons = Array.from(menu.querySelectorAll(".lg-select-option"));
+    let lastPillY = null;
+    function movePillTo(btn, stretch = false) {
+      if (!btn) return;
+      const top = btn.offsetTop;
+      const height = btn.offsetHeight;
+      const dist = lastPillY === null ? 0 : Math.abs(top - lastPillY);
+      const scaleY = stretch && dist > 6 ? Math.min(1.22, 1 + dist / 240) : 1;
+      lastPillY = top;
+      pill.style.opacity = "1";
+      pill.style.height = `${height}px`;
+      pill.style.width = `${btn.offsetWidth}px`;
+      pill.style.left = `${btn.offsetLeft}px`;
+      pill.style.transform = `translate3d(0, ${top}px, 0) scaleY(${scaleY})`;
+      if (stretch && scaleY > 1.01) {
+        clearTimeout(pill._snapTimer);
+        pill._snapTimer = setTimeout(() => {
+          pill.style.transform = `translate3d(0, ${top}px, 0) scaleY(1)`;
+        }, 140);
+      }
+    }
+
+    function optionAtY(clientY) {
+      let best = null;
+      let bestDist = Infinity;
+      for (const b of optButtons) {
+        const r = b.getBoundingClientRect();
+        const center = r.top + r.height * 0.5;
+        const d = Math.abs(clientY - center);
+        if (d < bestDist) {
+          bestDist = d;
+          best = b;
+        }
+      }
+      return best;
+    }
+
+    optButtons.forEach((btn) => {
+      btn.addEventListener("pointerenter", () => movePillTo(btn, true));
+      btn.addEventListener("focus", () => movePillTo(btn, true));
+    });
+
+    let pillDragging = false;
+    let dragStartY = 0;
+    let dragMoved = false;
+    let lastHoveredBtn = null;
+
+    menu.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".lg-drag-handle")) return;
+      if (e.button !== undefined && e.button !== 0) return;
+      const btn = e.target.closest(".lg-select-option");
+      if (!btn || btn.disabled) return;
+      pillDragging = true;
+      dragMoved = false;
+      dragStartY = e.clientY;
+      lastHoveredBtn = btn;
+      movePillTo(btn, true);
+    });
+
+    menu.addEventListener("pointermove", (e) => {
+      if (!pillDragging) return;
+      if (Math.abs(e.clientY - dragStartY) > 6) dragMoved = true;
+      const hit = optionAtY(e.clientY);
+      if (hit && hit !== lastHoveredBtn && !hit.disabled) {
+        lastHoveredBtn = hit;
+        movePillTo(hit, true);
+      }
+    });
+
+    const endPillDrag = () => {
+      if (!pillDragging) return;
+      pillDragging = false;
+      if (dragMoved && lastHoveredBtn && !lastHoveredBtn.disabled) {
+        lastHoveredBtn.click();
+      }
+      dragMoved = false;
+    };
+
+    window.addEventListener("pointerup", endPillDrag, { once: true });
+    menu.addEventListener("pointerup", endPillDrag);
+
+    menu.addEventListener("pointerleave", () => {
+      const selEl = menu.querySelector(".lg-select-option.is-selected");
+      if (selEl) movePillTo(selEl, false);
+    });
+
     requestAnimationFrame(() => {
       menu.classList.add("is-open");
-      const selEl = menu.querySelector(".lg-select-option.is-selected");
-      if (selEl) selEl.scrollIntoView({ block: "nearest" });
+      const selEl = menu.querySelector(".lg-select-option.is-selected") || optButtons[0];
+      if (selEl) {
+        selEl.scrollIntoView({ block: "nearest" });
+        movePillTo(selEl, false);
+      }
     });
 
     trigger.setAttribute("aria-expanded", "true");
