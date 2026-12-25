@@ -1628,22 +1628,36 @@
   }
 
   // =========================================================
-  // v2.8.0: WEATHER ADVISORY, VILLAGE OFFICIALS & QUICK POLL
+  // v2.8.0: LIVE WEATHER, VILLAGE OFFICIALS & QUICK POLL
   // =========================================================
+  var liveWeatherTimer = null;
+  var DEFAULT_VILLAGE_MAP_URL = "https://maps.app.goo.gl/LXjTgxPcFBAu3ACi9";
+  var DEFAULT_VILLAGE_LAT = 10.0668053;
+  var DEFAULT_VILLAGE_LON = 79.0934544;
+
   function renderCommunityFeaturesV28(data) {
-    // 1. Weather & Farming Advisory Card
+    // 1. Weather & Farming Advisory Card + Welcome Open Map Button
     const waWrap = document.getElementById("homeWeatherWrap");
+    const wa = data.weatherAdvisory && typeof data.weatherAdvisory === "object" ? data.weatherAdvisory : {};
+    const mapHref = safeHttpUrl(wa.mapUrl, DEFAULT_VILLAGE_MAP_URL);
+    const heroMapBtn = document.getElementById("heroOpenMapBtn");
+    if (heroMapBtn) heroMapBtn.href = mapHref;
+
     if (waWrap) {
-      const wa = data.weatherAdvisory && typeof data.weatherAdvisory === "object" ? data.weatherAdvisory : null;
-      if (wa && wa.enabled !== false && (wa.temp || wa.tip || wa.meta)) {
+      if (wa.enabled !== false) {
         const titleEl = document.getElementById("homeWeatherSectionTitle");
         const badgeEl = document.getElementById("homeWeatherBadge");
         const tempEl = document.getElementById("homeWeatherTemp");
         const metaEl = document.getElementById("homeWeatherMeta");
         const tipEl = document.getElementById("homeWeatherTip");
-        if (titleEl) titleEl.textContent = wa.title || "🌤️ Weather & Farming Advisory";
+        const iconEl = document.getElementById("homeWeatherIconOrb");
+        const stampEl = document.getElementById("homeWeatherLiveStamp");
+        const refreshBtn = document.getElementById("homeWeatherRefreshBtn");
+        const mapLink = document.getElementById("homeWeatherMapLink");
+
+        if (titleEl) titleEl.textContent = wa.title || "🌤️ Live Weather & Farming Advisory";
         if (badgeEl) badgeEl.textContent = wa.badge || "Village Update";
-        if (tempEl) tempEl.textContent = wa.temp || "";
+        if (tempEl) tempEl.textContent = wa.temp || "Loading live weather…";
         if (metaEl) {
           metaEl.textContent = wa.meta || "";
           metaEl.hidden = !wa.meta;
@@ -1652,9 +1666,73 @@
           tipEl.textContent = wa.tip || "";
           tipEl.hidden = !wa.tip;
         }
+        if (mapLink) mapLink.href = mapHref;
         waWrap.hidden = false;
+
+        const lat = Number.isFinite(Number(wa.lat)) ? Number(wa.lat) : DEFAULT_VILLAGE_LAT;
+        const lon = Number.isFinite(Number(wa.lon)) ? Number(wa.lon) : DEFAULT_VILLAGE_LON;
+
+        const fetchLiveWeather = async (isManual = false) => {
+          if (wa.liveEnabled === false) {
+            if (stampEl) stampEl.textContent = "📍 Karuppukurichi Central • Manual Mode";
+            return;
+          }
+          if (!isManual && document.hidden) return;
+          if (refreshBtn) refreshBtn.disabled = true;
+          try {
+            const resp = await fetch(`/api/weather?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`, {
+              cache: "no-store"
+            });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const live = await resp.json();
+            if (live && typeof live.tempText === "string") {
+              if (badgeEl && live.badge) badgeEl.textContent = `● LIVE • ${live.badge}`;
+              if (tempEl) tempEl.textContent = live.tempText;
+              if (metaEl && live.metaText) {
+                metaEl.textContent = live.metaText;
+                metaEl.hidden = false;
+              }
+              if (tipEl && live.tip) {
+                tipEl.textContent = live.tip;
+                tipEl.hidden = false;
+              }
+              if (iconEl && live.icon) iconEl.textContent = live.icon;
+              if (stampEl) {
+                const nowStr = new Date().toLocaleTimeString("en-IN", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: true,
+                  timeZone: "Asia/Kolkata"
+                });
+                stampEl.textContent = `📍 Karuppukurichi Central • Updated ${nowStr} IST`;
+              }
+            }
+          } catch {
+            if (stampEl) stampEl.textContent = "📍 Karuppukurichi Central • Cached Advisory";
+          } finally {
+            if (refreshBtn) refreshBtn.disabled = false;
+          }
+        };
+
+        if (refreshBtn && !refreshBtn.dataset.bound) {
+          refreshBtn.dataset.bound = "1";
+          refreshBtn.addEventListener("click", () => fetchLiveWeather(true));
+        }
+
+        if (wa.liveEnabled !== false) {
+          fetchLiveWeather(false);
+          if (liveWeatherTimer) clearInterval(liveWeatherTimer);
+          liveWeatherTimer = window.setInterval(() => fetchLiveWeather(false), 10 * 60 * 1000);
+        } else if (liveWeatherTimer) {
+          clearInterval(liveWeatherTimer);
+          liveWeatherTimer = null;
+        }
       } else {
         waWrap.hidden = true;
+        if (liveWeatherTimer) {
+          clearInterval(liveWeatherTimer);
+          liveWeatherTimer = null;
+        }
       }
     }
 

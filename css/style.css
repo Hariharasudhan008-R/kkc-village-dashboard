@@ -6624,6 +6624,29 @@ body.theme-classic .preset-meta {
   opacity: 0.92;
 }
 
+.wa-footer-row {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.wa-live-stamp {
+  font-size: 0.84rem;
+  font-weight: 600;
+  opacity: 0.82;
+}
+
+.wa-refresh-btn,
+.wa-map-btn {
+  padding: 7px 13px;
+  font-size: 0.84rem;
+}
+
 .officials-grid .official-card {
   display: flex;
   flex-direction: column;

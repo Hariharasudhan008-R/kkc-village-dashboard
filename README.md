@@ -60,7 +60,7 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
 
 ## What's New in `v2.8.0` (2026-12-25)
 
-1. **🌤️ Village Weather & Farming Advisory Card (`Section 19`):** Admin-editable Liquid Glass card showing daily condition/temperature, humidity/wind/rain summary, alert badge, and village/farming tips — instant load with zero external API lag.
+1. **🌤️ Live Village Weather & Farming Advisory Card (`Section 19` + `/api/weather`):** Real-time weather auto-updated every 10 minutes via Open-Meteo proxy (`api/weather.js`, zero API key, 5-min CDN cache) for **KARUPPUKKURICHY Central** (`10.0668053, 79.0934544`), paired with a direct **📍 Open Map** button right inside the **Welcome** hero card (`https://maps.app.goo.gl/LXjTgxPcFBAu3ACi9`).
 2. **👥 Village Officials & Key Contacts Directory (`Section 20`):** Dedicated Liquid Glass Bento directory for Panchayat, VAO, EB/TNEB, PHC Nurse, Water Operator, and School contacts with one-tap `tel:` call buttons and full Add/Edit/Cancel/Delete in Admin Studio.
 3. **📊 Interactive Community Quick Poll (`Section 21`):** Smooth GPU-animated Liquid Glass community poll (`transform: scaleX(...)` vote bar, zero lag) with private per-device `localStorage` persistence and full Admin Studio editing (question, 2–6 options, badge, note, show/hide toggle).
 4. **Universal Paste in All Inputs (Copy/Cut Still Blocked):** Fixed duplicate listeners in `js/app.js`, `js/admin.js`, and `js/copy-protect.js` + mobile `-webkit-touch-callout: default` so Paste works in every input box on both Dashboard and Admin Studio while keeping Copy/Cut blocked.

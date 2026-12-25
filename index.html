@@ -147,6 +147,7 @@
             <span id="liveIstClock" class="live-clock-pill" aria-live="off"></span>
             <div class="btn-row">
               <a id="contactPhoneLink" href="#" class="glass-btn share-app-btn" hidden>📞 Call Office</a>
+              <a id="heroOpenMapBtn" href="https://maps.app.goo.gl/LXjTgxPcFBAu3ACi9" target="_blank" rel="noopener noreferrer" class="neon-btn share-app-btn">📍 Open Map</a>
               <button type="button" id="shareDashboardBtn" class="glass-btn share-app-btn" data-i18n="shareAppBtn">📤 Share Dashboard</button>
             </div>
           </div>
@@ -194,7 +195,7 @@
         <div id="villageLinksGrid" class="cards-grid"></div>
       </div>
 
-      <!-- v2.8.0 Feature 1: Weather & Farming Advisory Card -->
+      <!-- v2.8.0 Feature 1: Live Weather & Farming Advisory Card -->
       <div id="homeWeatherWrap" hidden>
         <h3 class="section-label" id="homeWeatherSectionTitle">🌤️ Weather &amp; Farming Advisory</h3>
         <article id="homeWeatherCard" class="glass-5 weather-advisory-card v28-pop-card">
@@ -203,10 +204,17 @@
               <span id="homeWeatherBadge" class="neon-pill wa-badge">Good Field Day</span>
               <h3 id="homeWeatherTemp" class="wa-temp">29°C • Partly Cloudy</h3>
             </div>
-            <div class="wa-icon-orb" aria-hidden="true">🌤️</div>
+            <div id="homeWeatherIconOrb" class="wa-icon-orb" aria-hidden="true">🌤️</div>
           </div>
           <p id="homeWeatherMeta" class="wa-meta">Humidity 68% • Light Breeze • Low Rain Chance</p>
           <p id="homeWeatherTip" class="wa-tip">Suitable weather for regular farming and morning outdoor work.</p>
+          <div class="wa-footer-row">
+            <span id="homeWeatherLiveStamp" class="wa-live-stamp">📍 Karuppukurichi Central</span>
+            <div class="btn-row">
+              <button type="button" id="homeWeatherRefreshBtn" class="glass-btn wa-refresh-btn" title="Refresh live weather">↻ Refresh</button>
+              <a id="homeWeatherMapLink" href="https://maps.app.goo.gl/LXjTgxPcFBAu3ACi9" target="_blank" rel="noopener noreferrer" class="glass-btn wa-map-btn">📍 Open Map</a>
+            </div>
+          </div>
         </article>
       </div>
 

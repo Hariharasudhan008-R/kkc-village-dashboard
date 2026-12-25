@@ -4282,6 +4282,10 @@
     // 19. Weather & Farming Advisory
     const waForm = document.getElementById("weatherAdvisoryForm");
     const waEnabled = document.getElementById("waEnabledCheck");
+    const waLiveEnabled = document.getElementById("waLiveEnabledCheck");
+    const waMapUrl = document.getElementById("waMapUrlInput");
+    const waLat = document.getElementById("waLatInput");
+    const waLon = document.getElementById("waLonInput");
     const waTitle = document.getElementById("waTitleInput");
     const waBadge = document.getElementById("waBadgeInput");
     const waTemp = document.getElementById("waTempInput");
@@ -4292,7 +4296,11 @@
     function populateWeather() {
       const wa = data.weatherAdvisory && typeof data.weatherAdvisory === "object" ? data.weatherAdvisory : {};
       if (waEnabled) waEnabled.checked = wa.enabled !== false;
-      if (waTitle) waTitle.value = wa.title || "🌤️ Weather & Farming Advisory";
+      if (waLiveEnabled) waLiveEnabled.checked = wa.liveEnabled !== false;
+      if (waMapUrl) waMapUrl.value = wa.mapUrl || "https://maps.app.goo.gl/LXjTgxPcFBAu3ACi9";
+      if (waLat) waLat.value = Number.isFinite(Number(wa.lat)) ? String(wa.lat) : "10.0668053";
+      if (waLon) waLon.value = Number.isFinite(Number(wa.lon)) ? String(wa.lon) : "79.0934544";
+      if (waTitle) waTitle.value = wa.title || "🌤️ Live Weather & Farming Advisory";
       if (waBadge) waBadge.value = wa.badge || "Good Field Day";
       if (waTemp) waTemp.value = wa.temp || "";
       if (waMeta) waMeta.value = wa.meta || "";
@@ -4302,17 +4310,23 @@
     if (waForm) {
       waForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const parsedLat = Number(waLat?.value);
+        const parsedLon = Number(waLon?.value);
         data.appVersion = "2.8.0";
         data.weatherAdvisory = {
           enabled: Boolean(waEnabled?.checked),
-          title: cleanText(waTitle?.value || "🌤️ Weather & Farming Advisory"),
+          liveEnabled: Boolean(waLiveEnabled?.checked),
+          mapUrl: safeHttpUrl(waMapUrl?.value || "", "https://maps.app.goo.gl/LXjTgxPcFBAu3ACi9"),
+          lat: Number.isFinite(parsedLat) && parsedLat >= -90 && parsedLat <= 90 ? parsedLat : 10.0668053,
+          lon: Number.isFinite(parsedLon) && parsedLon >= -180 && parsedLon <= 180 ? parsedLon : 79.0934544,
+          title: cleanText(waTitle?.value || "🌤️ Live Weather & Farming Advisory"),
           badge: cleanText(waBadge?.value || "Village Update"),
           temp: cleanText(waTemp?.value || ""),
           meta: cleanText(waMeta?.value || ""),
           tip: cleanText(waTip?.value || "")
         };
         if (waStatus) waStatus.textContent = "Saving Weather Advisory…";
-        await persistLocal("Weather & Farming Advisory updated live!");
+        await persistLocal("Live Weather & Map Pin updated!");
         if (waStatus) waStatus.textContent = "Saved live to Dashboard & Supabase!";
       });
     }
