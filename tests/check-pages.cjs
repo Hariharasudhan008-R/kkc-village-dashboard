@@ -313,7 +313,13 @@ for (const reqId of [
   'swapPhotoB',
   'swapPhotosBtn',
   'adminStatsBar',
-  'adminFilterBar'
+  'adminFilterBar',
+  'adminBusPill',
+  'adminBusTag',
+  'adminBusTitle',
+  'adminBusMapBtnLabel',
+  'adminPoovalurBusTag',
+  'adminPoovalurBusTitle'
 ]) {
   assert.ok(adminHtml.includes(`id="${reqId}"`), `admin.html missing ${reqId}`);
 }

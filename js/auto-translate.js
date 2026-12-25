@@ -1,5 +1,5 @@
 (function () {
-  const CACHE_PREFIX = "kk_tr_cache_";
+  const CACHE_PREFIX = "kk_tr_cache_v2_";
   const CHUNK_SIZE = 90;
   const SKIP_TAGS = new Set([
     "SCRIPT",
@@ -23,6 +23,10 @@
   const originalPlaceholderLang = new WeakMap();
   const appliedPlaceholder = new WeakMap();
 
+  const originalOptionText = new WeakMap();
+  const originalOptionLang = new WeakMap();
+  const appliedOptionText = new WeakMap();
+
   let originalDocTitle = "";
   let appliedDocTitle = "";
   let translateSeq = 0;
@@ -41,9 +45,9 @@
   function saveCache(lang, cache) {
     try {
       const keys = Object.keys(cache);
-      if (keys.length > 800) {
+      if (keys.length > 900) {
         const trimmed = {};
-        keys.slice(-650).forEach((k) => {
+        keys.slice(-700).forEach((k) => {
           trimmed[k] = cache[k];
         });
         localStorage.setItem(CACHE_PREFIX + lang, JSON.stringify(trimmed));
@@ -68,11 +72,10 @@
 
   function shouldTranslateText(trimmed) {
     if (!trimmed || trimmed.length < 2) return false;
-    // Must contain at least one Latin letter (skips already-translated Indic/Urdu text, pure numbers, emojis)
+    // Must contain at least one Latin letter (skips pure numbers/symbols/already-translated text)
     if (!/[A-Za-z]/.test(trimmed)) return false;
     if (/^(https?:\/\/|www\.|mailto:|tel:)/i.test(trimmed)) return false;
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return false;
-    if (/^[\d\s:.\-\/]+(AM|PM|IST)?$/i.test(trimmed)) return false;
     return true;
   }
 
@@ -129,6 +132,7 @@
     const mySeq = ++translateSeq;
     const nodes = collectTextNodes();
     const placeholders = Array.from(document.querySelectorAll("input[placeholder], textarea[placeholder]"));
+    const themeOptions = Array.from(document.querySelectorAll("#themeModeSelect option"));
 
     if (lang === "en") {
       for (const node of nodes) {
@@ -155,6 +159,18 @@
           originalPlaceholderLang.set(el, "en");
         }
       }
+      for (const opt of themeOptions) {
+        if (
+          originalOptionText.has(opt) &&
+          originalOptionLang.get(opt) !== "en" &&
+          appliedOptionText.get(opt) === opt.textContent
+        ) {
+          const restored = originalOptionText.get(opt);
+          opt.textContent = restored;
+          appliedOptionText.set(opt, restored);
+          originalOptionLang.set(opt, "en");
+        }
+      }
       if (originalDocTitle && appliedDocTitle === document.title) {
         document.title = originalDocTitle;
         appliedDocTitle = originalDocTitle;
@@ -166,9 +182,10 @@
     const cache = loadCache(lang);
     const pendingNodes = [];
     const pendingPlaceholders = [];
+    const pendingOptions = [];
     const missingSet = new Set();
 
-    // 1. Collect Text Nodes (preserving true source when switching between non-English languages)
+    // 1. Collect all visible text nodes (including bus routes, bus types, AM/PM times, festival banner, custom labels)
     for (const node of nodes) {
       const currentVal = node.nodeValue || "";
       const savedSource = originalNodeText.get(node);
@@ -176,7 +193,6 @@
 
       let sourceVal = currentVal;
       if (savedSource && lastApplied === currentVal) {
-        // Node still holds our previous translation; keep its true source text!
         sourceVal = savedSource;
       } else {
         originalNodeText.set(node, currentVal);
@@ -225,7 +241,34 @@
       }
     }
 
-    // 3. Collect Document Title
+    // 3. Collect Theme Selector Options (#themeModeSelect)
+    for (const opt of themeOptions) {
+      const currentTxt = opt.textContent || "";
+      const savedTxt = originalOptionText.get(opt);
+      const lastAppliedTxt = appliedOptionText.get(opt);
+
+      let sourceTxt = currentTxt;
+      if (savedTxt && lastAppliedTxt === currentTxt) {
+        sourceTxt = savedTxt;
+      } else {
+        originalOptionText.set(opt, currentTxt);
+        appliedOptionText.set(opt, currentTxt);
+      }
+
+      const trimmed = sourceTxt.trim();
+      if (!shouldTranslateText(trimmed)) continue;
+
+      if (cache[trimmed]) {
+        opt.textContent = cache[trimmed];
+        appliedOptionText.set(opt, cache[trimmed]);
+        originalOptionLang.set(opt, lang);
+      } else {
+        pendingOptions.push({ opt, sourceTxt, trimmed });
+        missingSet.add(trimmed);
+      }
+    }
+
+    // 4. Collect Document Title
     const currentTitle = document.title || "";
     if (!originalDocTitle || appliedDocTitle !== currentTitle) {
       originalDocTitle = currentTitle;
@@ -273,6 +316,14 @@
             item.el.placeholder = tr;
             appliedPlaceholder.set(item.el, tr);
             originalPlaceholderLang.set(item.el, lang);
+          }
+        }
+        for (const item of pendingOptions) {
+          const tr = cache[item.trimmed];
+          if (tr && item.opt.isConnected) {
+            item.opt.textContent = tr;
+            appliedOptionText.set(item.opt, tr);
+            originalOptionLang.set(item.opt, lang);
           }
         }
         if (translateTitle && cache[trimmedTitle]) {

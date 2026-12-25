@@ -93,7 +93,7 @@
       className: "festival-christmas",
       iconLeft: "🎅",
       iconRight: "🎄",
-      badge: "Happy Christmas! • ஹாப்பி கிறிஸ்மஸ்!",
+      badge: "Happy Christmas!",
       message: "Wishing everyone in Karuppukurichi joy, warmth, and peace under the starry winter sky! 🎁❄️",
       lightsCount: 22
     },
@@ -101,7 +101,7 @@
       className: "festival-newyear",
       iconLeft: "🎆",
       iconRight: "🥂",
-      badge: `Happy New Year ${active.year}! • ஹாப்பி நியூ இயர்!`,
+      badge: `Happy New Year ${active.year}!`,
       message: `Wishing Karuppukurichi a bright, healthy, and prosperous ${active.year}! ✨🎉`,
       lightsCount: 22
     },
@@ -109,15 +109,15 @@
       className: "festival-pongal",
       iconLeft: "🌾",
       iconRight: "🏺",
-      badge: "Happy Pongal! • ஹாப்பி பொங்கல்!",
-      message: "பொங்கலோ பொங்கல்! Wishing everyone abundant harvest, sweetness, and happiness! ☀️🎋",
+      badge: "Happy Pongal!",
+      message: "Pongalo Pongal! Wishing everyone abundant harvest, sweetness, and happiness! ☀️🎋",
       lightsCount: 20
     },
     "mattu-pongal": {
       className: "festival-mattu-pongal",
       iconLeft: "🐄",
       iconRight: "🌺",
-      badge: "Happy Mattu Pongal! • ஹாப்பி மாட்டுப் பொங்கல்!",
+      badge: "Happy Mattu Pongal!",
       message: "Honoring our cattle, gratitude, and vibrant village traditions! 🌼🔔",
       lightsCount: 20
     },
@@ -125,7 +125,7 @@
       className: "festival-uzhavar-thirunal",
       iconLeft: "🚜",
       iconRight: "🌾",
-      badge: "ஹாப்பி உழவர் தின நல்வாழ்த்துக்கள்! • Happy Uzhavar Day!",
+      badge: "Happy Uzhavar Day!",
       message: "Saluting our hardworking farmers and celebrating green fields & unity across Karuppukurichi! 🌱☀️",
       lightsCount: 20
     },
@@ -133,7 +133,7 @@
       className: "festival-republic-day",
       iconLeft: "🇮🇳",
       iconRight: "☸️",
-      badge: "Happy Republic Day! • ஹாப்பி குடியரசு தினம்!",
+      badge: "Happy Republic Day!",
       message: "Proudly celebrating freedom, unity, and the spirit of India! 🕊️✨",
       lightsCount: 21
     }
@@ -179,6 +179,13 @@
     navBar.parentNode.insertBefore(banner, navBar);
   } else {
     document.body.prepend(banner);
+  }
+
+  if (typeof window.autoTranslateDynamicContent === "function") {
+    const activeLang = window.getCurrentLang ? window.getCurrentLang() : "en";
+    if (activeLang && activeLang !== "en") {
+      window.autoTranslateDynamicContent(activeLang);
+    }
   }
 
   // 3. Silky-Smooth Delta-Timed Canvas Engine (60Hz / 120Hz consistent)

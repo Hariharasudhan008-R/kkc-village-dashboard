@@ -566,8 +566,12 @@
     ["roadBoardTag", "Road Board Photo Tag", "Village Road Board"],
     ["updatedLabel", "Hero Updated Prefix", "Updated"],
     ["heroHeading", "Hero Welcome Heading", "Welcome to Karuppukurichi"],
+    ["heroDesc", "Hero Welcome Description", "Check daily bus timings, drinking water supply schedules, post office location, and village updates anytime."],
+    ["postName", "Hero Stat 1 Value", "Poovalur"],
     ["postLabel", "Hero Stat 1 Label", "Post Office"],
+    ["talukName", "Hero Stat 2 Value", "Avudaiyarkovil"],
     ["talukLabel", "Hero Stat 2 Label", "Taluk"],
+    ["districtName", "Hero Stat 3 Value", "Pudukkottai"],
     ["districtLabel", "Hero Stat 3 Label", "District"],
     ["shareAppBtn", "Share Button Text", "📤 Share Dashboard"],
     ["quickAccessTitle", "Quick Access Heading", "Quick Village Access"],
@@ -577,9 +581,11 @@
     ["busStopPill", "Bus Stop Pill Badge", "Main Road Bus Stop"],
     ["busStandTag", "Bus Stand Photo Tag", "Karuppukurichi Bus Stand"],
     ["busStandTitle", "Karuppukurichi Bus Stand Title", "Karuppukurichi Bus Stand"],
+    ["busStandDesc", "Karuppukurichi Bus Stand Description", "Located at the Karuppukurichi main road entrance. All daily town and mofussil buses stop here."],
     ["kkcBusTableTitle", "Karuppukurichi Schedule Heading", "Karuppukurichi Daily Bus Schedule"],
     ["poovalurBusStandTag", "Poovalur Bus Photo Tag", "Poovalur Bus Stand"],
     ["poovalurBusStandTitle", "Poovalur Bus Stand Title", "Poovalur Bus Stand"],
+    ["poovalurBusStandDesc", "Poovalur Bus Stand Description", "Located at Poovalur near Karuppukurichi. Daily town and mofussil buses stop here."],
     ["poovalurBusTableTitle", "Poovalur Schedule Heading", "Poovalur Daily Bus Schedule"],
     ["viewOnMap", "Bus Stand Map Button", "Open Bus Stand in Maps"],
     ["busesCountLabel", "Bus Count Word", "Buses"],
@@ -784,11 +790,17 @@
 
     document.getElementById("adminBusImg").value = busSrc;
     updatePreviewElement(document.getElementById("adminBusPreview"), busSrc, "images/bus-stand.png");
+    document.getElementById("adminBusPill").value = data.uiText?.busStopPill || "";
+    document.getElementById("adminBusTag").value = data.uiText?.busStandTag || "";
+    document.getElementById("adminBusTitle").value = data.uiText?.busStandTitle || "";
     document.getElementById("adminBusNote").value = data.busStandNote || "";
+    document.getElementById("adminBusMapBtnLabel").value = data.uiText?.viewOnMap || "";
     document.getElementById("adminBusMapUrl").value = data.busMapUrl || "";
 
     document.getElementById("adminPoovalurBusImg").value = poovalurBusSrc;
     updatePreviewElement(document.getElementById("adminPoovalurBusPreview"), poovalurBusSrc, "images/poovalur-bus-stand.jpg");
+    document.getElementById("adminPoovalurBusTag").value = data.uiText?.poovalurBusStandTag || "";
+    document.getElementById("adminPoovalurBusTitle").value = data.uiText?.poovalurBusStandTitle || "";
     document.getElementById("adminPoovalurBusNote").value = data.poovalurBusStandNote || "";
     document.getElementById("adminPoovalurBusMapUrl").value = data.poovalurBusMapUrl || "";
 
@@ -1391,6 +1403,22 @@
     data.busMapUrl = busMapUrl;
     data.poovalurBusStandNote = cleanText(document.getElementById("adminPoovalurBusNote").value);
     data.poovalurBusMapUrl = poovalurBusMapUrl;
+    const nextUiText = { ...(data.uiText && typeof data.uiText === "object" ? data.uiText : {}) };
+    const directLabelPairs = [
+      ["busStopPill", "adminBusPill"],
+      ["busStandTag", "adminBusTag"],
+      ["busStandTitle", "adminBusTitle"],
+      ["viewOnMap", "adminBusMapBtnLabel"],
+      ["poovalurBusStandTag", "adminPoovalurBusTag"],
+      ["poovalurBusStandTitle", "adminPoovalurBusTitle"]
+    ];
+    directLabelPairs.forEach(([key, inputId]) => {
+      const val = cleanText(document.getElementById(inputId)?.value);
+      if (val) nextUiText[key] = val;
+      else delete nextUiText[key];
+    });
+    data.uiText = nextUiText;
+    populateUiTextFields();
     updatePreviewElement(document.getElementById("adminLogoPreview"), logoImg, "images/logo.png");
     const adminHeaderLogo = document.getElementById("adminBrandLogoImg");
     if (adminHeaderLogo && isSafeUrlOrPath(logoImg)) adminHeaderLogo.src = logoImg;

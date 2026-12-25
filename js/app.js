@@ -266,43 +266,50 @@
 
     const heroEl = document.getElementById("heroAnnouncement");
     if (heroEl) {
+      const uiHeroDesc = typeof uiText.heroDesc === "string" ? uiText.heroDesc.trim() : "";
       const isCustomAnnouncement = Boolean(
-        data.announcement &&
-          data.announcement !== DEFAULT_ANNOUNCEMENT &&
-          data.announcement !== (window.I18N_STRINGS?.en?.heroDesc || "")
+        uiHeroDesc ||
+          (data.announcement &&
+            data.announcement !== DEFAULT_ANNOUNCEMENT &&
+            data.announcement !== (window.I18N_STRINGS?.en?.heroDesc || ""))
       );
       heroEl.dataset.customLocked = isCustomAnnouncement ? "true" : "false";
-      heroEl.textContent = isCustomAnnouncement ? data.announcement : t("heroDesc") || data.announcement;
+      heroEl.textContent = uiHeroDesc || (isCustomAnnouncement ? data.announcement : t("heroDesc") || data.announcement);
     }
 
     const statPostEl = document.getElementById("statPostName");
     const statTalukEl = document.getElementById("statTalukName");
     const statDistrictEl = document.getElementById("statDistrictName");
     if (statPostEl) {
-      const customPost = data.location?.post && data.location.post !== DEFAULT_POST_LABEL;
+      const uiPost = typeof uiText.postName === "string" ? uiText.postName.trim() : "";
+      const customPost = Boolean(uiPost || (data.location?.post && data.location.post !== DEFAULT_POST_LABEL));
       statPostEl.dataset.customLocked = customPost ? "true" : "false";
-      statPostEl.textContent = customPost ? data.location.post : t("postName") || data.location?.post || "";
+      statPostEl.textContent = uiPost || (customPost ? data.location.post : t("postName") || data.location?.post || "");
     }
     if (statTalukEl) {
-      const customTaluk = data.location?.taluk && data.location.taluk !== DEFAULT_TALUK_LABEL;
+      const uiTaluk = typeof uiText.talukName === "string" ? uiText.talukName.trim() : "";
+      const customTaluk = Boolean(uiTaluk || (data.location?.taluk && data.location.taluk !== DEFAULT_TALUK_LABEL));
       statTalukEl.dataset.customLocked = customTaluk ? "true" : "false";
-      statTalukEl.textContent = customTaluk ? data.location.taluk : t("talukName") || data.location?.taluk || "";
+      statTalukEl.textContent = uiTaluk || (customTaluk ? data.location.taluk : t("talukName") || data.location?.taluk || "");
     }
     if (statDistrictEl) {
-      const customDistrict = data.location?.district && data.location.district !== DEFAULT_DISTRICT_LABEL;
+      const uiDist = typeof uiText.districtName === "string" ? uiText.districtName.trim() : "";
+      const customDistrict = Boolean(uiDist || (data.location?.district && data.location.district !== DEFAULT_DISTRICT_LABEL));
       statDistrictEl.dataset.customLocked = customDistrict ? "true" : "false";
-      statDistrictEl.textContent = customDistrict ? data.location.district : t("districtName") || data.location?.district || "";
+      statDistrictEl.textContent = uiDist || (customDistrict ? data.location.district : t("districtName") || data.location?.district || "");
     }
 
     const busNoteEl = document.getElementById("busStandNote");
     if (busNoteEl) {
+      const uiBusDesc = typeof uiText.busStandDesc === "string" ? uiText.busStandDesc.trim() : "";
       const isCustomBusNote = Boolean(
-        data.busStandNote &&
-          data.busStandNote !== DEFAULT_BUS_NOTE &&
-          data.busStandNote !== (window.I18N_STRINGS?.en?.busStandDesc || "")
+        uiBusDesc ||
+          (data.busStandNote &&
+            data.busStandNote !== DEFAULT_BUS_NOTE &&
+            data.busStandNote !== (window.I18N_STRINGS?.en?.busStandDesc || ""))
       );
       busNoteEl.dataset.customLocked = isCustomBusNote ? "true" : "false";
-      busNoteEl.textContent = isCustomBusNote ? data.busStandNote : t("busStandDesc") || data.busStandNote;
+      busNoteEl.textContent = uiBusDesc || (isCustomBusNote ? data.busStandNote : t("busStandDesc") || data.busStandNote);
     }
 
     const mapLink = document.getElementById("busMapLink");
@@ -312,15 +319,16 @@
 
     const poovalurBusNoteEl = document.getElementById("poovalurBusStandNote");
     if (poovalurBusNoteEl) {
+      const uiPoovDesc = typeof uiText.poovalurBusStandDesc === "string" ? uiText.poovalurBusStandDesc.trim() : "";
       const isCustomPoovalurBusNote = Boolean(
-        data.poovalurBusStandNote &&
-          data.poovalurBusStandNote !== DEFAULT_POOVALUR_BUS_NOTE &&
-          data.poovalurBusStandNote !== (window.I18N_STRINGS?.en?.poovalurBusStandDesc || "")
+        uiPoovDesc ||
+          (data.poovalurBusStandNote &&
+            data.poovalurBusStandNote !== DEFAULT_POOVALUR_BUS_NOTE &&
+            data.poovalurBusStandNote !== (window.I18N_STRINGS?.en?.poovalurBusStandDesc || ""))
       );
       poovalurBusNoteEl.dataset.customLocked = isCustomPoovalurBusNote ? "true" : "false";
-      poovalurBusNoteEl.textContent = isCustomPoovalurBusNote
-        ? data.poovalurBusStandNote
-        : t("poovalurBusStandDesc") || data.poovalurBusStandNote;
+      poovalurBusNoteEl.textContent =
+        uiPoovDesc || (isCustomPoovalurBusNote ? data.poovalurBusStandNote : t("poovalurBusStandDesc") || data.poovalurBusStandNote);
     }
 
     const poovalurMapLink = document.getElementById("poovalurBusMapLink");
@@ -806,6 +814,7 @@
 
   window.onLanguageApplied = function (langCode) {
     renderDashboard();
+    updateLiveIstClock();
     requestAnimationFrame(() => moveLiquidPill(document.querySelector(".nav-tab.active")));
     scheduleAutoTranslate(langCode || langSelect.value);
   };
@@ -830,8 +839,10 @@
   const liveClockEl = document.getElementById("liveIstClock");
   function updateLiveIstClock() {
     if (!liveClockEl) return;
+    const activeLang = langSelect?.value || "en";
+    const locale = activeLang === "en" ? "en-IN" : `${activeLang}-IN`;
     try {
-      const formatted = new Intl.DateTimeFormat("en-IN", {
+      const formatted = new Intl.DateTimeFormat(locale, {
         timeZone: "Asia/Kolkata",
         weekday: "short",
         day: "2-digit",
@@ -839,7 +850,7 @@
         hour: "2-digit",
         minute: "2-digit"
       }).format(new Date());
-      liveClockEl.textContent = `🕒 ${formatted} IST`;
+      liveClockEl.textContent = activeLang === "ta" ? `🕒 ${formatted}` : `🕒 ${formatted} IST`;
     } catch {
       liveClockEl.textContent = `🕒 ${new Date().toLocaleTimeString()}`;
     }
