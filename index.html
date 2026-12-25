@@ -82,6 +82,13 @@
     <span class="nav-liquid-pill" id="navLiquidPill" aria-hidden="true"></span>
   </nav>
 
+  <div id="villageTickerBar" class="glass-5 village-ticker-bar" aria-label="Live Village Ticker" hidden>
+    <span class="ticker-live-badge"><span class="ticker-live-dot" aria-hidden="true"></span> LIVE</span>
+    <div class="ticker-viewport">
+      <div id="villageTickerTrack" class="ticker-track"></div>
+    </div>
+  </div>
+
   <main class="dashboard-wrap">
     <!-- HOME SECTION: 1st Photo (Road Board Clearly Visible) -->
     <section id="home" class="page-section active">
@@ -89,6 +96,18 @@
         <span aria-hidden="true">📌</span>
         <strong id="homeNoticeText"></strong>
       </div>
+
+      <button type="button" id="nextBusLiveCard" class="glass-5 next-bus-live-card" hidden>
+        <div class="nbl-left">
+          <span id="liveGreetingChip" class="nbl-greeting">☀️ Welcome to Karuppukurichi</span>
+          <strong id="nextBusRouteText">Next Bus Loading…</strong>
+          <span id="nextBusMetaText" class="nbl-meta">Karuppukurichi &amp; Poovalur Schedules</span>
+        </div>
+        <div class="nbl-right">
+          <span id="nextBusCountdownPill" class="nbl-countdown">--</span>
+          <span class="nbl-arrow" aria-hidden="true">Bus Timings →</span>
+        </div>
+      </button>
 
       <div class="glass-5 hero-card">
         <div class="photo-showcase road-board-frame">

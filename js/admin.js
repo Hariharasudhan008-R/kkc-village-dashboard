@@ -1298,6 +1298,9 @@
     festivalMessage: "",
     enableParticles: true,
     enableVideoStyle: true,
+    showTicker: true,
+    showNextBusCard: true,
+    tickerText: "",
     showLiquidOrbs: true,
     showBgGrid: true,
     showLayoutPicker: true,
@@ -1375,10 +1378,13 @@
     setVal("ctrlCornerStyle", ctrl.cornerStyle || "rounded");
     setVal("ctrlMotionMode", ctrl.motionMode || "smooth");
     setVal("ctrlAccentColor", ctrl.accentColor && /^#[0-9a-f]{6}$/i.test(ctrl.accentColor) ? ctrl.accentColor : "#22f3e8");
+    setVal("ctrlTickerText", ctrl.tickerText || "");
     setVal("ctrlMaintenanceMsg", ctrl.maintenanceMsg || "");
     setVal("ctrlFooterText", ctrl.footerText || "");
     setChk("ctrlEnableParticles", ctrl.enableParticles);
     setChk("ctrlEnableVideoStyle", ctrl.enableVideoStyle !== false);
+    setChk("ctrlShowTicker", ctrl.showTicker !== false);
+    setChk("ctrlShowNextBusCard", ctrl.showNextBusCard !== false);
     setChk("ctrlShowLiquidOrbs", ctrl.showLiquidOrbs);
     setChk("ctrlShowBgGrid", ctrl.showBgGrid);
     setChk("ctrlShowLayoutPicker", ctrl.showLayoutPicker);
@@ -2819,6 +2825,9 @@
       festivalMessage: cleanText(document.getElementById("ctrlFestivalMessage").value),
       enableParticles: document.getElementById("ctrlEnableParticles").checked,
       enableVideoStyle: document.getElementById("ctrlEnableVideoStyle").checked,
+      showTicker: document.getElementById("ctrlShowTicker").checked,
+      showNextBusCard: document.getElementById("ctrlShowNextBusCard").checked,
+      tickerText: cleanText(document.getElementById("ctrlTickerText").value),
       showLiquidOrbs: document.getElementById("ctrlShowLiquidOrbs").checked,
       showBgGrid: document.getElementById("ctrlShowBgGrid").checked,
       showLayoutPicker: document.getElementById("ctrlShowLayoutPicker").checked,

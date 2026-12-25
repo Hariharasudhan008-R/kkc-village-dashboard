@@ -220,6 +220,7 @@
     } else if (window.VideoStyleStudio?.applyWithDefaults) {
       window.VideoStyleStudio.applyWithDefaults(ctrl);
     }
+    updateTickerAndNextBus(data, ctrl);
     document.body.classList.remove("hide-liquid-orbs", "hide-bg-grid");
     document.documentElement.classList.remove("font-large", "font-small");
     if (ctrl.fontScale === "large" || ctrl.fontScale === "small") document.documentElement.classList.add(`font-${ctrl.fontScale}`);
@@ -1475,4 +1476,132 @@
       true
     );
   })();
+
+  // =========================================================
+  // 📢 LIVE SCROLLING TICKER + 🚌 NEXT BUS SMART COUNTDOWN
+  // =========================================================
+  let nextBusTimer = null;
+
+  function parseTimeToMinutes(raw) {
+    const m = String(raw || "").trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+    if (!m) return null;
+    let h = Number(m[1]);
+    const min = Number(m[2]);
+    const ap = (m[3] || "").toUpperCase();
+    if (ap === "PM" && h < 12) h += 12;
+    if (ap === "AM" && h === 12) h = 0;
+    if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+    return h * 60 + min;
+  }
+
+  function getIstNowParts() {
+    try {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).formatToParts(new Date());
+      const h = Number(parts.find((p) => p.type === "hour")?.value || 0);
+      const m = Number(parts.find((p) => p.type === "minute")?.value || 0);
+      return { hour: h, minute: m, totalMinutes: h * 60 + m };
+    } catch {
+      const d = new Date();
+      return { hour: d.getHours(), minute: d.getMinutes(), totalMinutes: d.getHours() * 60 + d.getMinutes() };
+    }
+  }
+
+  function getGreetingByHour(h) {
+    if (h >= 5 && h < 12) return "🌅 Good Morning, Karuppukurichi";
+    if (h >= 12 && h < 17) return "☀️ Good Afternoon, Karuppukurichi";
+    if (h >= 17 && h < 21) return "🌇 Good Evening, Karuppukurichi";
+    return "🌙 Good Night, Karuppukurichi";
+  }
+
+  function updateTickerAndNextBus(data, ctrl) {
+    const tickerBar = document.getElementById("villageTickerBar");
+    const tickerTrack = document.getElementById("villageTickerTrack");
+    if (tickerBar && tickerTrack) {
+      if (ctrl?.showTicker === false) {
+        tickerBar.hidden = true;
+      } else {
+        const customTicker = typeof ctrl?.tickerText === "string" ? ctrl.tickerText.trim() : "";
+        const items = customTicker
+          ? customTicker.split("•").map((s) => s.trim()).filter(Boolean)
+          : [
+              data.villageName || "Karuppukurichi Village Portal",
+              "🚌 Daily Bus Timings for Karuppukurichi & Poovalur",
+              data.water?.morning ? `💧 Morning Water: ${data.water.morning}` : "💧 Daily Water Supply Schedules",
+              data.postOffice?.hours ? `📮 Post Office: ${data.postOffice.hours}` : "📮 Poovalur Post Office",
+              "🚨 Emergency SOS: 112 • Ambulance: 108 • Police: 100"
+            ];
+        const html = items.map((txt) => `<span>${escapeHtml(txt)}</span>`).join("<span>•</span>");
+        tickerTrack.innerHTML = `${html}<span>•</span>${html}`;
+        tickerBar.hidden = false;
+      }
+    }
+
+    const card = document.getElementById("nextBusLiveCard");
+    if (!card) return;
+    if (ctrl?.showNextBusCard === false) {
+      card.hidden = true;
+      return;
+    }
+
+    const renderCountdown = () => {
+      const ist = getIstNowParts();
+      const greetEl = document.getElementById("liveGreetingChip");
+      if (greetEl) greetEl.textContent = getGreetingByHour(ist.hour);
+
+      const allBuses = [
+        ...(Array.isArray(data.buses) ? data.buses.map((b) => ({ ...b, stand: "Karuppukurichi" })) : []),
+        ...(Array.isArray(data.poovalurBuses) ? data.poovalurBuses.map((b) => ({ ...b, stand: "Poovalur" })) : [])
+      ]
+        .map((b) => ({ ...b, mins: parseTimeToMinutes(b.time) }))
+        .filter((b) => b.mins !== null);
+
+      const routeEl = document.getElementById("nextBusRouteText");
+      const metaEl = document.getElementById("nextBusMetaText");
+      const pillEl = document.getElementById("nextBusCountdownPill");
+      if (!allBuses.length) {
+        if (routeEl) routeEl.textContent = "Karuppukurichi & Poovalur Bus Schedules";
+        if (metaEl) metaEl.textContent = "Tap to view all daily bus timings";
+        if (pillEl) pillEl.textContent = "View Live";
+        card.hidden = false;
+        return;
+      }
+
+      const upcoming = allBuses
+        .map((b) => ({
+          ...b,
+          diff: b.mins >= ist.totalMinutes ? b.mins - ist.totalMinutes : b.mins + 1440 - ist.totalMinutes,
+          tomorrow: b.mins < ist.totalMinutes
+        }))
+        .sort((a, b) => a.diff - b.diff)[0];
+
+      const hrs = Math.floor(upcoming.diff / 60);
+      const mins = upcoming.diff % 60;
+      const countdownText = upcoming.diff === 0
+        ? "Departing Now"
+        : hrs > 0
+          ? `in ${hrs}h ${String(mins).padStart(2, "0")}m`
+          : `in ${mins} min`;
+
+      if (routeEl) routeEl.textContent = `${upcoming.time} • ${upcoming.route || "Village Bus"}`;
+      if (metaEl) metaEl.textContent = `${upcoming.stand} Bus Stand${upcoming.type ? ` • ${upcoming.type}` : ""}${upcoming.tomorrow ? " (Tomorrow)" : ""}`;
+      if (pillEl) pillEl.textContent = countdownText;
+      card.hidden = false;
+    };
+
+    renderCountdown();
+    if (!card.dataset.clickBound) {
+      card.dataset.clickBound = "1";
+      card.addEventListener("click", () => {
+        const busTab = document.querySelector('.nav-tab[data-section="bus"]');
+        if (busTab) busTab.click();
+      });
+    }
+    if (nextBusTimer) clearInterval(nextBusTimer);
+    nextBusTimer = window.setInterval(renderCountdown, 30000);
+  }
 })();
