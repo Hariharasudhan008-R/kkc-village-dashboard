@@ -1,7 +1,8 @@
 /* =========================================================
    🛡️ GLOBAL COPY-PASTE PROTECTION + SCROLL PROGRESS & BACK-TO-TOP
    Loaded on BOTH Public Dashboard (index.html) & Admin Studio (admin.html).
-   - Blocks Copy / Cut / Paste / Right-Click / Drag / Ctrl+C,X,V,U,S,P
+   - Blocks Copy / Cut / Drag / Ctrl+C,X,U,S,P (Paste enabled in Admin Studio!)
+   - Public Dashboard keeps full Copy/Cut/Paste/Right-Click protection
    - Smooth 60fps top scroll progress bar
    - Floating Liquid Glass Back-to-Top button
    ========================================================= */
@@ -26,6 +27,9 @@
       evt,
       (e) => {
         if (!isProtectionActive()) return;
+        // Admin Studio: allow Paste everywhere and right-click menu on inputs/textareas
+        if (isAdmin && evt === "paste") return;
+        if (isAdmin && evt === "contextmenu" && isEditable(e.target)) return;
         e.preventDefault();
         return false;
       },
@@ -51,6 +55,8 @@
       const mod = e.ctrlKey || e.metaKey;
       if (!mod) return;
       const key = String(e.key || "").toLowerCase();
+      // Admin Studio: allow Ctrl+V / Cmd+V paste while keeping copy/cut blocked
+      if (key === "v" && isAdmin) return;
       if (key === "c" || key === "x" || key === "v" || key === "u" || key === "s" || key === "p") {
         e.preventDefault();
         return false;

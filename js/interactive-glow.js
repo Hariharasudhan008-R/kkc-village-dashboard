@@ -42,6 +42,14 @@
   let activeZoomCard = null;
   let lastGlowCard = null;
   let lastRect = null;
+  let lastHitX = -999;
+  let lastHitY = -999;
+
+  function isMotionPaused() {
+    if (document.hidden) return true;
+    const motion = document.body?.dataset?.motion;
+    return motion === "eco" || motion === "none";
+  }
 
   function clearZoom() {
     if (longPressTimer) {
@@ -52,6 +60,8 @@
       activeZoomCard.classList.remove("is-liquid-zoom");
       activeZoomCard = null;
     }
+    lastHitX = -999;
+    lastHitY = -999;
   }
 
   function setZoomCard(card) {
@@ -64,6 +74,7 @@
   }
 
   function applyGlow(clientX, clientY, target) {
+    if (isMotionPaused()) return;
     const card = target && target.closest ? target.closest(ALL_SELECTOR) : null;
     if (!card) return;
     if (card !== lastGlowCard || !lastRect) {
@@ -81,6 +92,7 @@
   window.addEventListener("resize", () => { lastRect = null; }, { passive: true });
 
   function scheduleGlow(e) {
+    if (isMotionPaused()) return;
     pendingEvent = e;
     if (rafId) return;
     rafId = requestAnimationFrame(() => {
@@ -90,6 +102,11 @@
       pendingEvent = null;
       applyGlow(ev.clientX, ev.clientY, ev.target);
       if (isPointerDown) {
+        const dx = ev.clientX - lastHitX;
+        const dy = ev.clientY - lastHitY;
+        if (dx * dx + dy * dy < 64) return;
+        lastHitX = ev.clientX;
+        lastHitY = ev.clientY;
         const hit = document.elementFromPoint(ev.clientX, ev.clientY);
         const popTarget = hit && hit.closest ? hit.closest(GLOW_SELECTOR) : null;
         if (popTarget && popTarget !== activeZoomCard) {
@@ -104,29 +121,45 @@
   document.addEventListener("pointermove", scheduleGlow, { passive: true });
 
   document.addEventListener("pointerdown", (e) => {
+    if (isMotionPaused()) return;
     isPointerDown = true;
+    lastHitX = e.clientX;
+    lastHitY = e.clientY;
     applyGlow(e.clientX, e.clientY, e.target);
     const popTarget = e.target && e.target.closest ? e.target.closest(GLOW_SELECTOR) : null;
     if (popTarget) {
       popTarget.classList.add("fx-glow-card", "is-touch-pop");
       clearTimeout(popTarget._popTimer);
-      popTarget._popTimer = setTimeout(() => popTarget.classList.remove("is-touch-pop"), 220);
+      popTarget._popTimer = setTimeout(() => popTarget.classList.remove("is-touch-pop"), 200);
 
-      // Long-press zoom (200ms) for tactile Liquid Glass magnification
+      // Long-press zoom (190ms) for tactile Liquid Glass magnification
       clearTimeout(longPressTimer);
       longPressTimer = setTimeout(() => {
-        if (isPointerDown) setZoomCard(popTarget);
+        if (isPointerDown && !isMotionPaused()) setZoomCard(popTarget);
       }, 190);
     }
   }, { passive: true });
 
   document.addEventListener("pointerup", () => {
     isPointerDown = false;
+    lastGlowCard = null;
+    lastRect = null;
     clearZoom();
   }, { passive: true });
 
   document.addEventListener("pointercancel", () => {
     isPointerDown = false;
+    lastGlowCard = null;
+    lastRect = null;
     clearZoom();
   }, { passive: true });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      isPointerDown = false;
+      lastGlowCard = null;
+      lastRect = null;
+      clearZoom();
+    }
+  });
 })();
