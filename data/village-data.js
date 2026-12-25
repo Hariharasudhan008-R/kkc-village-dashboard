@@ -170,6 +170,27 @@ window.VILLAGE_DATA = {
   },
   "services": [],
   "busMapUrl": "https://www.google.com/maps/search/Karuppukurichi+Pudukkottai+Tamil+Nadu",
+  "officials": [
+    {
+      "name": "Karuppukurichi Panchayat Office",
+      "role": "Village Panchayat",
+      "hours": "Mon–Sat • 10:00 AM – 5:00 PM",
+      "phone": ""
+    },
+    {
+      "name": "Avudaiyarkovil Taluk / VAO",
+      "role": "Revenue & Village Officer",
+      "hours": "Mon–Fri • 10:00 AM – 5:00 PM",
+      "phone": ""
+    },
+    {
+      "name": "Village Drinking Water Operator",
+      "role": "Water Supply Support",
+      "hours": "Morning & Evening Slots",
+      "phone": ""
+    }
+  ],
+  "appVersion": "2.8.0",
   "highlights": [
     {
       "desc": "Green highway board marks the entrance to Karuppukurichi along the main road.",
@@ -202,6 +223,18 @@ window.VILLAGE_DATA = {
   "busStandNote": "Located right at the Karuppukurichi main road entrance. Daily town and mofussil buses stop here.",
   "contactPhone": "",
   "villageLinks": [],
+  "communityPoll": {
+    "note": "Your selection is saved privately on this device.",
+    "badge": "Community Poll",
+    "enabled": true,
+    "options": [
+      "Bus Timing Alerts",
+      "Water Supply Notices",
+      "Festival & Event Updates",
+      "Power Cut & EB Alerts"
+    ],
+    "question": "Which village update matters most to you?"
+  },
   "poovalurBuses": [
     {
       "note": "Daily Runs.",
@@ -290,49 +323,16 @@ window.VILLAGE_DATA = {
   ],
   "villageImages": [],
   "villageVideos": [],
+  "weatherAdvisory": {
+    "tip": "Favourable conditions for morning irrigation and daily village travel.",
+    "meta": "Humidity 68% • Light Breeze • Low Rain Chance",
+    "temp": "29°C • Partly Cloudy",
+    "badge": "Good Field Day",
+    "title": "🌤️ Weather & Farming Advisory",
+    "enabled": true
+  },
   "customVideoStyles": [],
   "poovalurBusMapUrl": "https://www.google.com/maps/search/Poovalur+Bus+Stop+Pudukkottai+Tamil+Nadu",
   "videoStyleOverrides": {},
-  "poovalurBusStandNote": "Located at Poovalur near Karuppukurichi. Daily town and mofussil buses stop here.",
-  "appVersion": "2.8.0",
-  "weatherAdvisory": {
-    "enabled": true,
-    "title": "🌤️ Weather & Farming Advisory",
-    "badge": "Good Field Day",
-    "temp": "29°C • Partly Cloudy",
-    "meta": "Humidity 68% • Light Breeze • Low Rain Chance",
-    "tip": "Favourable conditions for morning irrigation and daily village travel."
-  },
-  "officials": [
-    {
-      "name": "Karuppukurichi Panchayat Office",
-      "role": "Village Panchayat",
-      "phone": "",
-      "hours": "Mon–Sat • 10:00 AM – 5:00 PM"
-    },
-    {
-      "name": "Avudaiyarkovil Taluk / VAO",
-      "role": "Revenue & Village Officer",
-      "phone": "",
-      "hours": "Mon–Fri • 10:00 AM – 5:00 PM"
-    },
-    {
-      "name": "Village Drinking Water Operator",
-      "role": "Water Supply Support",
-      "phone": "",
-      "hours": "Morning & Evening Slots"
-    }
-  ],
-  "communityPoll": {
-    "enabled": true,
-    "badge": "Community Poll",
-    "question": "Which village update matters most to you?",
-    "options": [
-      "Bus Timing Alerts",
-      "Water Supply Notices",
-      "Festival & Event Updates",
-      "Power Cut & EB Alerts"
-    ],
-    "note": "Your selection is saved privately on this device."
-  }
+  "poovalurBusStandNote": "Located at Poovalur near Karuppukurichi. Daily town and mofussil buses stop here."
 };
