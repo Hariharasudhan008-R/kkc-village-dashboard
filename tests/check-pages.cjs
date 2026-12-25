@@ -405,7 +405,7 @@ assert.ok(adminHtml.includes('value="sl-sungjinwoo"'), 'admin.html missing Sung 
 assert.ok(adminHtml.includes('value="vid-aurora"'), 'admin.html missing Aurora video style');
 
 const adminJs = fs.readFileSync('js/admin.js', 'utf8');
-assert.ok(adminJs.includes('IDLE_TIMEOUT_MS = 15 * 60 * 1000'), 'js/admin.js must enforce 15-minute auto-lock');
+assert.ok(adminJs.includes('IDLE_TIMEOUT_MS = 60 * 60 * 1000'), 'js/admin.js must enforce 1-hour auto-lock');
 
 console.log('JavaScript syntax and page element references passed.');
 }

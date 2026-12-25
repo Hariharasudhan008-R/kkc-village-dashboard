@@ -39,7 +39,7 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
 
 ### Admin Studio (`admin.html`)
 - **Balanced Bento Studio UI/UX:** Live KPI strip (counts for buses, photos, videos, voice notes, events, news, services, links, feedback), sticky category filter tabs with **draggable liquid glass pill** (Horizontal & Vertical), **14 admin themes** (including Classic & Anime themes), Style & Animation Studios, and auto-expanding content-aware input boxes (`textarea.auto-grow`).
-- **Single-Admin Auth & 15-Minute Auto-Lock:** Supabase Auth + `site_admin_emails` allowlist + RLS + concurrency-safe `update_site_content` RPC + audit log + **wall-clock 15-minute inactivity auto-lock** with live countdown pill (`🔒 Auto-lock: 15:00`).
+- **Single-Admin Auth & 1-Hour Auto-Lock:** Supabase Auth + `site_admin_emails` allowlist + RLS + concurrency-safe `update_site_content` RPC + audit log + **wall-clock 1-hour inactivity auto-lock** with live countdown pill (`🔒 Auto-lock: 60:00`).
 - **Direct Photo, Video, Logo & Audio Uploads:**
   - Upload/Replace/Reset **Website Logo**, Road Board, Karuppukurichi & Poovalur Bus Stand photos, Village Address, and **Post Office** photo, plus 1-click **Exchange / Swap Any Two Photos**.
   - **Village Images Gallery** & **Village Videos Gallery** cards with direct Upload, Replace, Edit, and Delete.

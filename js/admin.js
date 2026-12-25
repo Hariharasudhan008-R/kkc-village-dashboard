@@ -1,5 +1,5 @@
 (function () {
-  const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
+  const IDLE_TIMEOUT_MS = 60 * 60 * 1000;
   const LAST_ACTIVE_KEY = "kk_admin_last_active";
   let idleTimer = 0;
   let countdownInterval = 0;
@@ -45,7 +45,7 @@
     pill.hidden = false;
   }
 
-  function autoLockAdmin(reason = "Admin panel locked automatically after 15 minutes of inactivity.") {
+  function autoLockAdmin(reason = "Admin panel locked automatically after 1 hour of inactivity.") {
     if (isLockingOut) return;
     isLockingOut = true;
     clearTimeout(idleTimer);
@@ -518,7 +518,7 @@
       if (rawLastActive && Date.now() - rawLastActive >= IDLE_TIMEOUT_MS) {
         await window.VillageContent.signOut().catch(() => {});
         showAuthGate();
-        authStatus.textContent = "Previous admin session expired after 15 minutes of inactivity.";
+        authStatus.textContent = "Previous admin session expired after 1 hour of inactivity.";
         return;
       }
       const session = await window.VillageContent.getSession();
