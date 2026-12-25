@@ -1,8 +1,8 @@
-# Karuppukurichi Village Dashboard `v2.7.0`
+# Karuppukurichi Village Dashboard `v2.8.0`
 
 A fast, mobile-first digital community portal for **Karuppukurichi** village (Poovalur Post, Avudaiyarkovil Taluk, Pudukkottai District, Tamil Nadu). Visitors can access daily village information without logging in, while authorized admins manage every word, photo, video, voice note, effect, and setting live through a Supabase-authenticated **Admin Studio**.
 
-- **Version:** `v2.7.0` (December 2026)
+- **Version:** `v2.8.0` (2026-12-25)
 - **Live Website:** [kkc-village-dashboard-loard.vercel.app](https://kkc-village-dashboard-loard.vercel.app)
 - **Direct Feedback Form:** [kkc-village-dashboard-loard.vercel.app/#feedback](https://kkc-village-dashboard-loard.vercel.app/#feedback)
 - **Admin Studio:** [kkc-village-dashboard-loard.vercel.app/admin.html](https://kkc-village-dashboard-loard.vercel.app/admin.html)
@@ -46,13 +46,36 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
   - Upload/Replace/Reset **Website Logo**, Road Board, Karuppukurichi & Poovalur Bus Stand photos, Village Address, and **Post Office** photo, plus 1-click **Exchange / Swap Any Two Photos**.
   - **Village Images Gallery** & **Village Videos Gallery** cards with direct Upload, Replace, Edit, and Delete.
   - **Admin-Only Voice Notes Manager:** Live microphone recording (`MediaRecorder` with timer & preview — `microphone=(self)` restricted strictly to `/admin.html`) or audio file upload (`MP3/WAV/M4A/OGG/WebM/AAC`), with Replace, Edit, and Delete.
-- **Full Edit Support Across All 18 Sections:** Edit + Cancel Edit on Bus Timings, Events, Images, Videos, Voice Notes, Highlights, SOS Helplines, News & Alerts, Shops & Services, Useful Links, and Location/Post Office.
+- **Full Edit Support Across All 21 Sections:** Edit + Cancel Edit on Bus Timings, Events, Images, Videos, Voice Notes, Highlights, SOS Helplines, News & Alerts, Shops & Services, Useful Links, Location/Post Office, **Weather & Farming Advisory**, **Village Officials Directory**, and **Community Quick Poll**.
 - **Section 15 — Edit Every Dashboard Word (86 Labels):** Searchable editor for every heading, pill (`Main Road Bus Stop`), photo tag, button (`Open Bus Stand in Maps`), Bus Stand card text, table column, placeholder, and Coming Soon note.
 - **Section 16 — Effects, Theme, Layout, Shared Style Presets & Feature Controls:** Control seasonal festival mode/title/message, particles, default theme (14 themes incl. Classic), default language, Horizontal/Vertical layout, 17 card styles, 14 animations, **Admin-only Hover/Drag Pop Mode**, **Motion Performance Mode (`balanced` / `vivid` / `eco`)**, 7 anime auras, live ticker text, Next Bus card toggle, custom Lumina color, density, corner radius, text size, maintenance banner, footer text, background orbs/grid toggles, copy protection, tab visibility, plus **Shared Multi-Preset Style Manager** (Save, Preview, Cancel Preview, Apply/Restore, Rename, Delete & legacy `localStorage` import).
 - **Section 17 — Live Video Style Manager:** Upload custom looping MP4/WebM/OGG videos, add new styles, or edit/customize any of the 23 built-in anime/cinematic video styles and push them live to the public dashboard.
 - **Section 18 — Google Authenticator (Real Supabase TOTP 2FA):** Scan QR code, verify 6-digit rotating code, enforce inline 2FA + offline Canvas CAPTCHA + Caps Lock warning + password Show/Hide + 60s brute-force cooldown + Google Password Manager auto-save on login!
 - **Admin Productivity Tools:** Quick section search (`#adminSectionSearch`), live **Unsaved Changes indicator** (`#adminUnsavedBadge`), and `beforeunload` warning preventing accidental loss of unsaved edits.
 - **Live Sync & GitHub Automation:** Real-time cross-tab refresh (`BroadcastChannel`), 30-second public dashboard auto-refresh, JSON backup download, and automated GitHub snapshot sync (`data/published-content.json` & `data/village-data.js`).
+
+- **Global Paste Enabled & Copy/Cut Protected:** Typing boxes (`<input>`, `<textarea>`, `contenteditable`) allow Paste (`Ctrl+V` / `Cmd+V`, right-click, mobile long-press) on both Public Dashboard and Admin Studio, while Copy/Cut (`Ctrl+C`, `Ctrl+X`), view-source, save, print, and non-editable right-click stay blocked.
+
+---
+
+## What's New in `v2.8.0` (2026-12-25)
+
+1. **🌤️ Village Weather & Farming Advisory Card (`Section 19`):** Admin-editable Liquid Glass card showing daily condition/temperature, humidity/wind/rain summary, alert badge, and village/farming tips — instant load with zero external API lag.
+2. **👥 Village Officials & Key Contacts Directory (`Section 20`):** Dedicated Liquid Glass Bento directory for Panchayat, VAO, EB/TNEB, PHC Nurse, Water Operator, and School contacts with one-tap `tel:` call buttons and full Add/Edit/Cancel/Delete in Admin Studio.
+3. **📊 Interactive Community Quick Poll (`Section 21`):** Smooth GPU-animated Liquid Glass community poll (`transform: scaleX(...)` vote bar, zero lag) with private per-device `localStorage` persistence and full Admin Studio editing (question, 2–6 options, badge, note, show/hide toggle).
+4. **Universal Paste in All Inputs (Copy/Cut Still Blocked):** Fixed duplicate listeners in `js/app.js`, `js/admin.js`, and `js/copy-protect.js` + mobile `-webkit-touch-callout: default` so Paste works in every input box on both Dashboard and Admin Studio while keeping Copy/Cut blocked.
+5. **Interactive Glow Smoothing:** Skipped unnecessary `requestAnimationFrame` loops in hidden tabs / `Eco` motion mode and throttled drag hit-testing (`> 8px`) to eliminate animation lag.
+6. **Version Sync & Supabase Update:** Updated `appVersion` to `"2.8.0"` across `index.html`, `admin.html`, `data/`, and live Supabase (`public.site_content`) via `supabase/migrations/20261225204500_v280_community_features.sql`.
+
+---
+
+## Version History
+
+| Version | Date | Summary of Changes |
+| --- | --- | --- |
+| **`v2.8.0`** | **2026-12-25** | Added **Weather & Farming Advisory**, **Village Officials Directory**, and **Community Quick Poll** (Admin Sections 19–21, smooth GPU Liquid Glass pop effects), enabled Paste across all inputs while keeping Copy/Cut blocked, optimized glow drag lag, and synced `appVersion` to Supabase. |
+| **`v2.7.0`** | **2026-12-25** | Fixed `1280×800` header dropdown truncation (`English`, `Default Theme`, `Horizontal`), increased Admin auto-lock to **1 hour (`60:00`)**, upgraded shared Multi-Preset Style Manager + `beforeunload` guard, fixed Tamil `Native Place` placeholder clipping, added `scripts/local-server.cjs`, Google Search Console indexing (`sitemap.xml` / `robots.txt`), TOTP 2FA, 80+ separate All-India festivals, and 23 live Video Style loops. |
+| **`v2.6.x`** | **2026-12-24** | Launched core Supabase Auth + RLS Admin Studio, 23-language serverless auto-translation (`/api/translate`), direct Web3Forms feedback relay (`/api/feedback`), Voice Notes recorder, Style & Animation Studios, and automated GitHub content sync (`/api/sync-github`). |
 
 ---
 

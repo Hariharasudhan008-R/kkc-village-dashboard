@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; connect-src 'self' https://txslcwsxhgfuxrupolao.supabase.co; form-action 'self'; object-src 'none'; base-uri 'self'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-  <meta name="app-version" content="2.7.0" />
+  <meta name="app-version" content="2.8.0" />
   <title>Admin Studio • Kkc village dashboard</title>
   <link rel="icon" type="image/png" href="images/logo.png" />
   <link rel="stylesheet" href="css/style.css" />
@@ -1247,6 +1247,131 @@
         </div>
       </div>
       <p id="mfaSettingsStatus" class="sub-copy"></p>
+    </section>
+
+    <!-- 19. Village Weather & Farming Advisory (v2.8.0) -->
+    <section id="weatherAdvisorySection" class="glass-5 panel-card panel-wide v28-pop-card" data-admin-cat="content">
+      <div class="section-head-row">
+        <div>
+          <h2>19. 🌤️ Village Weather &amp; Farming Advisory</h2>
+          <p class="sub-copy">Display daily weather conditions and farming/village guidance as a smooth Liquid Glass card on the Home page (zero external API lag).</p>
+        </div>
+        <span class="neon-pill">v2.8.0</span>
+      </div>
+      <form id="weatherAdvisoryForm" class="stack-form">
+        <div class="admin-two-col">
+          <div class="field-group field-span-wide">
+            <label class="control-check-card">
+              <input type="checkbox" id="waEnabledCheck" checked />
+              <span><strong>Show Weather &amp; Farming Advisory Card on Home Page</strong></span>
+            </label>
+          </div>
+          <div class="field-group">
+            <label for="waTitleInput">Card Heading</label>
+            <input type="text" id="waTitleInput" placeholder="e.g., 🌤️ Weather & Farming Advisory" />
+          </div>
+          <div class="field-group">
+            <label for="waBadgeInput">Status / Alert Badge</label>
+            <input type="text" id="waBadgeInput" placeholder="e.g., Good Field Day / Rain Alert" />
+          </div>
+          <div class="field-group">
+            <label for="waTempInput">Temperature &amp; Condition</label>
+            <input type="text" id="waTempInput" placeholder="e.g., 29°C • Partly Cloudy" />
+          </div>
+          <div class="field-group">
+            <label for="waMetaInput">Humidity / Wind / Rain Summary</label>
+            <input type="text" id="waMetaInput" placeholder="e.g., Humidity 68% • Light Breeze • Low Rain Chance" />
+          </div>
+          <div class="field-group field-span-wide">
+            <label for="waTipInput">Farming / Village Advisory Tip</label>
+            <textarea id="waTipInput" class="auto-grow" rows="2" placeholder="e.g., Good morning conditions for irrigation and outdoor village work."></textarea>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="neon-btn">Save Weather Advisory</button>
+        </div>
+        <p id="waSaveStatus" class="sub-copy"></p>
+      </form>
+    </section>
+
+    <!-- 20. Village Officials & Key Contacts (v2.8.0) -->
+    <section id="officialsSection" class="glass-5 panel-card panel-wide v28-pop-card" data-admin-cat="content">
+      <div class="section-head-row">
+        <div>
+          <h2>20. 👥 Village Officials &amp; Key Contacts</h2>
+          <p class="sub-copy">Add, edit, or remove Panchayat, VAO, EB/TNEB, PHC Nurse, Water Operator, or School contacts with one-tap Call buttons.</p>
+        </div>
+        <span class="neon-pill">v2.8.0</span>
+      </div>
+      <form id="officialForm" class="stack-form">
+        <div class="admin-two-col">
+          <div class="field-group">
+            <label for="officialNameInput">Official / Contact Name</label>
+            <input type="text" id="officialNameInput" placeholder="e.g., Village Panchayat Office" required />
+          </div>
+          <div class="field-group">
+            <label for="officialRoleInput">Role / Designation</label>
+            <input type="text" id="officialRoleInput" placeholder="e.g., Panchayat / VAO / EB Lineman" required />
+          </div>
+          <div class="field-group">
+            <label for="officialPhoneInput">Phone Number (Optional — Paste Enabled)</label>
+            <input type="tel" id="officialPhoneInput" placeholder="e.g., +91 98765 43210" />
+          </div>
+          <div class="field-group">
+            <label for="officialHoursInput">Office / Available Hours (Optional)</label>
+            <input type="text" id="officialHoursInput" placeholder="e.g., Mon–Sat • 10:00 AM – 5:00 PM" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" id="officialSubmitBtn" class="neon-btn">Add Official Contact</button>
+          <button type="button" id="officialCancelEditBtn" class="glass-btn" hidden>Cancel Edit</button>
+        </div>
+        <p id="officialSaveStatus" class="sub-copy"></p>
+      </form>
+      <hr class="divider" />
+      <h3>Saved Village Officials</h3>
+      <div id="adminOfficialsList" class="admin-list"></div>
+    </section>
+
+    <!-- 21. Community Quick Poll / Vote (v2.8.0) -->
+    <section id="communityPollSection" class="glass-5 panel-card panel-wide v28-pop-card" data-admin-cat="content">
+      <div class="section-head-row">
+        <div>
+          <h2>21. 📊 Community Quick Poll</h2>
+          <p class="sub-copy">Run an interactive village poll with smooth Liquid Glass vote bars. Votes are stored privately per visitor device (no fake server counts).</p>
+        </div>
+        <span class="neon-pill">v2.8.0</span>
+      </div>
+      <form id="communityPollForm" class="stack-form">
+        <div class="admin-two-col">
+          <div class="field-group field-span-wide">
+            <label class="control-check-card">
+              <input type="checkbox" id="pollEnabledCheck" checked />
+              <span><strong>Show Community Quick Poll on Home Page</strong></span>
+            </label>
+          </div>
+          <div class="field-group">
+            <label for="pollBadgeInput">Poll Badge</label>
+            <input type="text" id="pollBadgeInput" placeholder="e.g., Community Poll" />
+          </div>
+          <div class="field-group">
+            <label for="pollNoteInput">Privacy / Footnote</label>
+            <input type="text" id="pollNoteInput" placeholder="e.g., Your selection is saved privately on this device." />
+          </div>
+          <div class="field-group field-span-wide">
+            <label for="pollQuestionInput">Poll Question</label>
+            <input type="text" id="pollQuestionInput" placeholder="e.g., Which village update matters most to you?" />
+          </div>
+          <div class="field-group field-span-wide">
+            <label for="pollOptionsInput">Poll Options (one per line, 2–6 options)</label>
+            <textarea id="pollOptionsInput" class="auto-grow" rows="4" placeholder="Bus Timing Alerts&#10;Water Supply Notices&#10;Festival & Event Updates&#10;Power Cut Alerts"></textarea>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="neon-btn">Save Community Poll</button>
+        </div>
+        <p id="pollSaveStatus" class="sub-copy"></p>
+      </form>
     </section>
   </main>
 

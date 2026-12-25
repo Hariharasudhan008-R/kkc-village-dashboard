@@ -6558,3 +6558,198 @@ body.theme-classic .preset-meta {
     flex-wrap: wrap;
   }
 }
+
+/* =========================================================
+   v2.8.0: WEATHER ADVISORY, VILLAGE OFFICIALS & QUICK POLL
+   GPU-composited Liquid Glass + silky smooth pop hover (0 lag)
+   ========================================================= */
+.v28-pop-card {
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.v28-pop-card:hover {
+  transform: translate3d(0, -3px, 0) scale(1.008);
+  border-color: color-mix(in srgb, var(--neon-cyan, #22f3e8) 52%, rgba(255, 255, 255, 0.22));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28), 0 0 22px rgba(34, 243, 232, 0.14);
+}
+
+.weather-advisory-card {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wa-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.wa-temp {
+  margin: 8px 0 0;
+  font-size: clamp(1.18rem, 2.2vw, 1.55rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.wa-icon-orb {
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  font-size: 1.7rem;
+  flex-shrink: 0;
+  background: rgba(34, 243, 232, 0.12);
+  border: 1px solid rgba(34, 243, 232, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.wa-meta {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--neon-cyan, #67e8f9);
+}
+
+.wa-tip {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  opacity: 0.92;
+}
+
+.officials-grid .official-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.official-role-pill {
+  font-size: 0.78rem;
+}
+
+.official-card h3 {
+  margin: 0;
+  font-size: 1.06rem;
+}
+
+.official-hours {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.86;
+}
+
+.community-poll-card {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.poll-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.poll-reset-btn {
+  padding: 6px 12px;
+  font-size: 0.82rem;
+}
+
+.poll-question {
+  margin: 0;
+  font-size: clamp(1.05rem, 1.8vw, 1.24rem);
+  font-weight: 700;
+}
+
+.poll-options-list {
+  display: grid;
+  gap: 10px;
+}
+
+.poll-option-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.42);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease;
+}
+
+.poll-option-btn:hover {
+  transform: translate3d(0, -2px, 0) scale(1.008);
+  border-color: rgba(34, 243, 232, 0.56);
+}
+
+.poll-option-btn.is-selected {
+  border-color: rgba(34, 243, 232, 0.78);
+  background: rgba(34, 243, 232, 0.12);
+}
+
+.poll-bar-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: linear-gradient(90deg, rgba(34, 243, 232, 0.22), rgba(56, 189, 248, 0.14));
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.poll-opt-label,
+.poll-opt-tag {
+  position: relative;
+  z-index: 1;
+}
+
+.poll-opt-tag {
+  font-size: 0.8rem;
+  font-weight: 700;
+  opacity: 0.82;
+  white-space: nowrap;
+}
+
+.poll-note {
+  margin: 0;
+  font-size: 0.84rem;
+}
+
+body.motion-intensity-eco .v28-pop-card,
+body.motion-intensity-eco .poll-option-btn,
+body.motion-intensity-eco .poll-bar-fill {
+  transition: none !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v28-pop-card,
+  .poll-option-btn,
+  .poll-bar-fill {
+    transition: none !important;
+  }
+  .v28-pop-card:hover,
+  .poll-option-btn:hover {
+    transform: none !important;
+  }
+}

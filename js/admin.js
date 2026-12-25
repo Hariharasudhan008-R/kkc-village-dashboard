@@ -154,6 +154,17 @@
           news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
           services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
           villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
+          appVersion: parsed.appVersion || base.appVersion || "2.8.0",
+          weatherAdvisory: {
+            ...(base.weatherAdvisory || {}),
+            ...(parsed.weatherAdvisory && typeof parsed.weatherAdvisory === "object" ? parsed.weatherAdvisory : {})
+          },
+          officials: Array.isArray(parsed.officials) ? parsed.officials : base.officials || [],
+          communityPoll: {
+            ...(base.communityPoll || {}),
+            ...(parsed.communityPoll && typeof parsed.communityPoll === "object" ? parsed.communityPoll : {}),
+            options: Array.isArray(parsed.communityPoll?.options) ? parsed.communityPoll.options : base.communityPoll?.options || []
+          },
           uiText: {
             ...(base.uiText || {}),
             ...(parsed.uiText && typeof parsed.uiText === "object" ? parsed.uiText : {})
@@ -272,6 +283,17 @@
       news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
       services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
       villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
+      appVersion: parsed.appVersion || base.appVersion || "2.8.0",
+      weatherAdvisory: {
+        ...(base.weatherAdvisory || {}),
+        ...(parsed.weatherAdvisory && typeof parsed.weatherAdvisory === "object" ? parsed.weatherAdvisory : {})
+      },
+      officials: Array.isArray(parsed.officials) ? parsed.officials : base.officials || [],
+      communityPoll: {
+        ...(base.communityPoll || {}),
+        ...(parsed.communityPoll && typeof parsed.communityPoll === "object" ? parsed.communityPoll : {}),
+        options: Array.isArray(parsed.communityPoll?.options) ? parsed.communityPoll.options : base.communityPoll?.options || []
+      },
       uiText: {
         ...(base.uiText || {}),
         ...(parsed.uiText && typeof parsed.uiText === "object" ? parsed.uiText : {})
@@ -1065,6 +1087,7 @@
       ["📢", data.news?.length || 0, "News & Alerts"],
       ["🏪", data.services?.length || 0, "Shops & Services"],
       ["🔗", data.villageLinks?.length || 0, "Useful Links"],
+      ["👥", data.officials?.length || 0, "Officials"],
       ["💬", fbCount, "Local Feedback"]
     ];
     bar.innerHTML = stats
@@ -1534,6 +1557,7 @@
     populateUiTextFields();
     populateDashboardControls();
     if (typeof window.__renderStylePresets === "function") window.__renderStylePresets();
+    if (typeof window.__refreshCommunityFeaturesV28 === "function") window.__refreshCommunityFeaturesV28();
     syncVideoStyleSelectOptions();
     renderVideoStyleManager();
     renderAdminStats();
@@ -4251,9 +4275,207 @@
     renderStylePresets();
   })();
 
+  // =========================================================
+  // v2.8.0: WEATHER ADVISORY, VILLAGE OFFICIALS & QUICK POLL
+  // =========================================================
+  function initCommunityFeaturesV28() {
+    // 19. Weather & Farming Advisory
+    const waForm = document.getElementById("weatherAdvisoryForm");
+    const waEnabled = document.getElementById("waEnabledCheck");
+    const waTitle = document.getElementById("waTitleInput");
+    const waBadge = document.getElementById("waBadgeInput");
+    const waTemp = document.getElementById("waTempInput");
+    const waMeta = document.getElementById("waMetaInput");
+    const waTip = document.getElementById("waTipInput");
+    const waStatus = document.getElementById("waSaveStatus");
+
+    function populateWeather() {
+      const wa = data.weatherAdvisory && typeof data.weatherAdvisory === "object" ? data.weatherAdvisory : {};
+      if (waEnabled) waEnabled.checked = wa.enabled !== false;
+      if (waTitle) waTitle.value = wa.title || "🌤️ Weather & Farming Advisory";
+      if (waBadge) waBadge.value = wa.badge || "Good Field Day";
+      if (waTemp) waTemp.value = wa.temp || "";
+      if (waMeta) waMeta.value = wa.meta || "";
+      if (waTip) waTip.value = wa.tip || "";
+    }
+
+    if (waForm) {
+      waForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        data.appVersion = "2.8.0";
+        data.weatherAdvisory = {
+          enabled: Boolean(waEnabled?.checked),
+          title: cleanText(waTitle?.value || "🌤️ Weather & Farming Advisory"),
+          badge: cleanText(waBadge?.value || "Village Update"),
+          temp: cleanText(waTemp?.value || ""),
+          meta: cleanText(waMeta?.value || ""),
+          tip: cleanText(waTip?.value || "")
+        };
+        if (waStatus) waStatus.textContent = "Saving Weather Advisory…";
+        await persistLocal("Weather & Farming Advisory updated live!");
+        if (waStatus) waStatus.textContent = "Saved live to Dashboard & Supabase!";
+      });
+    }
+
+    // 20. Village Officials & Key Contacts (Add / Edit / Cancel / Delete)
+    const offForm = document.getElementById("officialForm");
+    const offName = document.getElementById("officialNameInput");
+    const offRole = document.getElementById("officialRoleInput");
+    const offPhone = document.getElementById("officialPhoneInput");
+    const offHours = document.getElementById("officialHoursInput");
+    const offSubmit = document.getElementById("officialSubmitBtn");
+    const offCancel = document.getElementById("officialCancelEditBtn");
+    const offList = document.getElementById("adminOfficialsList");
+    const offStatus = document.getElementById("officialSaveStatus");
+    let editingOfficialIdx = null;
+
+    function resetOfficialForm() {
+      editingOfficialIdx = null;
+      if (offForm) offForm.reset();
+      if (offSubmit) offSubmit.textContent = "Add Official Contact";
+      if (offCancel) offCancel.hidden = true;
+    }
+
+    function renderOfficialsList() {
+      if (!offList) return;
+      const items = Array.isArray(data.officials) ? data.officials : [];
+      if (!items.length) {
+        offList.innerHTML = `<p class="sub-copy">No village officials added yet. Use the form above to add contacts.</p>`;
+        return;
+      }
+      offList.innerHTML = items
+        .map(
+          (item, idx) => `
+          <div class="admin-list-item">
+            <div>
+              <strong>${escapeHtml(item.name || "")}</strong>
+              <span class="muted-tag">${escapeHtml(item.role || "Village Contact")}</span>
+              <p class="sub-copy">${escapeHtml(item.phone || "No phone")}${item.hours ? ` • ${escapeHtml(item.hours)}` : ""}</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="glass-btn" data-edit-official="${idx}">Edit</button>
+              <button type="button" class="delete-btn" data-del-official="${idx}">Delete</button>
+            </div>
+          </div>`
+        )
+        .join("");
+
+      offList.querySelectorAll("[data-edit-official]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.editOfficial);
+          const item = data.officials?.[idx];
+          if (!item) return;
+          editingOfficialIdx = idx;
+          if (offName) offName.value = item.name || "";
+          if (offRole) offRole.value = item.role || "";
+          if (offPhone) offPhone.value = item.phone || "";
+          if (offHours) offHours.value = item.hours || "";
+          if (offSubmit) offSubmit.textContent = "Update Official Contact";
+          if (offCancel) offCancel.hidden = false;
+          offName?.focus();
+        });
+      });
+
+      offList.querySelectorAll("[data-del-official]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const idx = Number(btn.dataset.delOfficial);
+          if (!Array.isArray(data.officials) || !data.officials[idx]) return;
+          data.officials.splice(idx, 1);
+          resetOfficialForm();
+          renderOfficialsList();
+          renderAdminStats();
+          await persistLocal("Official contact removed!");
+          if (offStatus) offStatus.textContent = "Contact deleted and synced live.";
+        });
+      });
+    }
+
+    if (offCancel) offCancel.addEventListener("click", resetOfficialForm);
+    if (offForm) {
+      offForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = cleanText(offName?.value || "");
+        const role = cleanText(offRole?.value || "");
+        if (!name || !role) {
+          if (offStatus) offStatus.textContent = "Please enter both Name and Role.";
+          return;
+        }
+        const entry = {
+          name,
+          role,
+          phone: cleanText(offPhone?.value || ""),
+          hours: cleanText(offHours?.value || "")
+        };
+        data.appVersion = "2.8.0";
+        data.officials = Array.isArray(data.officials) ? data.officials : [];
+        if (editingOfficialIdx !== null && data.officials[editingOfficialIdx]) {
+          data.officials[editingOfficialIdx] = entry;
+        } else {
+          data.officials.push(entry);
+        }
+        resetOfficialForm();
+        renderOfficialsList();
+        renderAdminStats();
+        await persistLocal("Village Official contact saved live!");
+        if (offStatus) offStatus.textContent = "Saved live to Dashboard & Supabase!";
+      });
+    }
+
+    // 21. Community Quick Poll
+    const pollForm = document.getElementById("communityPollForm");
+    const pollEnabled = document.getElementById("pollEnabledCheck");
+    const pollBadge = document.getElementById("pollBadgeInput");
+    const pollNote = document.getElementById("pollNoteInput");
+    const pollQuestion = document.getElementById("pollQuestionInput");
+    const pollOptions = document.getElementById("pollOptionsInput");
+    const pollStatus = document.getElementById("pollSaveStatus");
+
+    function populatePoll() {
+      const p = data.communityPoll && typeof data.communityPoll === "object" ? data.communityPoll : {};
+      if (pollEnabled) pollEnabled.checked = p.enabled !== false;
+      if (pollBadge) pollBadge.value = p.badge || "Community Poll";
+      if (pollNote) pollNote.value = p.note || "Your selection is saved privately on this device.";
+      if (pollQuestion) pollQuestion.value = p.question || "";
+      if (pollOptions) pollOptions.value = Array.isArray(p.options) ? p.options.join("\n") : "";
+    }
+
+    if (pollForm) {
+      pollForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const opts = String(pollOptions?.value || "")
+          .split(/\r?\n/)
+          .map((s) => cleanText(s))
+          .filter(Boolean)
+          .slice(0, 6);
+        if (opts.length < 2) {
+          if (pollStatus) pollStatus.textContent = "Please enter at least 2 poll options (one per line).";
+          return;
+        }
+        data.appVersion = "2.8.0";
+        data.communityPoll = {
+          enabled: Boolean(pollEnabled?.checked),
+          badge: cleanText(pollBadge?.value || "Community Poll"),
+          question: cleanText(pollQuestion?.value || "Which village update matters most to you?"),
+          options: opts,
+          note: cleanText(pollNote?.value || "Your selection is saved privately on this device.")
+        };
+        await persistLocal("Community Quick Poll updated live!");
+        if (pollStatus) pollStatus.textContent = "Poll saved live to Dashboard & Supabase!";
+      });
+    }
+
+    window.__refreshCommunityFeaturesV28 = () => {
+      populateWeather();
+      renderOfficialsList();
+      populatePoll();
+    };
+    window.__refreshCommunityFeaturesV28();
+  }
+
   initGoogleAuthenticator2FA();
   initVideoStyleManager();
   initVoiceNoteControls();
+  initCommunityFeaturesV28();
   initAdminThemeSelector();
   initAdminLayoutSelector();
   initAdminFilterTabs();

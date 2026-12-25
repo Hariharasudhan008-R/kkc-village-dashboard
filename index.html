@@ -7,7 +7,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="robots" content="index, follow" />
-  <meta name="app-version" content="2.7.0" />
+  <meta name="app-version" content="2.8.0" />
   <meta name="description" content="Karuppukurichi Village Dashboard — daily bus timings, water supply, Poovalur post office, emergency helplines, news, events, voice notes, photos, and videos." />
   <link rel="canonical" href="https://kkc-village-dashboard-loard.vercel.app/" />
   <title>Kkc village dashboard</title>
@@ -192,6 +192,42 @@
       <div id="villageLinksWrap" hidden>
         <h3 class="section-label" data-i18n="usefulLinksTitle">Useful Village Links</h3>
         <div id="villageLinksGrid" class="cards-grid"></div>
+      </div>
+
+      <!-- v2.8.0 Feature 1: Weather & Farming Advisory Card -->
+      <div id="homeWeatherWrap" hidden>
+        <h3 class="section-label" id="homeWeatherSectionTitle">🌤️ Weather &amp; Farming Advisory</h3>
+        <article id="homeWeatherCard" class="glass-5 weather-advisory-card v28-pop-card">
+          <div class="wa-head">
+            <div>
+              <span id="homeWeatherBadge" class="neon-pill wa-badge">Good Field Day</span>
+              <h3 id="homeWeatherTemp" class="wa-temp">29°C • Partly Cloudy</h3>
+            </div>
+            <div class="wa-icon-orb" aria-hidden="true">🌤️</div>
+          </div>
+          <p id="homeWeatherMeta" class="wa-meta">Humidity 68% • Light Breeze • Low Rain Chance</p>
+          <p id="homeWeatherTip" class="wa-tip">Suitable weather for regular farming and morning outdoor work.</p>
+        </article>
+      </div>
+
+      <!-- v2.8.0 Feature 2: Village Officials & Key Contacts Directory -->
+      <div id="homeOfficialsWrap" hidden>
+        <h3 class="section-label">👥 Village Officials &amp; Key Contacts</h3>
+        <div id="homeOfficialsGrid" class="cards-grid officials-grid"></div>
+      </div>
+
+      <!-- v2.8.0 Feature 3: Interactive Community Quick Poll -->
+      <div id="homePollWrap" hidden>
+        <h3 class="section-label">📊 Community Quick Poll</h3>
+        <article id="homePollCard" class="glass-5 community-poll-card v28-pop-card">
+          <div class="poll-head">
+            <span id="homePollBadge" class="neon-pill">Community Poll</span>
+            <button type="button" id="homePollResetBtn" class="glass-btn poll-reset-btn" hidden>Change Vote</button>
+          </div>
+          <h3 id="homePollQuestion" class="poll-question"></h3>
+          <div id="homePollOptions" class="poll-options-list" role="radiogroup" aria-label="Community poll options"></div>
+          <p id="homePollNote" class="sub-copy poll-note">Your selection is saved privately on this device.</p>
+        </article>
       </div>
     </section>
 

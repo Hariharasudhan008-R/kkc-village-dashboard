@@ -229,6 +229,9 @@
     try {
       updateTickerAndNextBus(data, ctrl);
     } catch {}
+    try {
+      renderCommunityFeaturesV28(data);
+    } catch {}
     document.body.classList.remove("hide-liquid-orbs", "hide-bg-grid");
     document.documentElement.classList.remove("font-large", "font-small");
     if (ctrl.fontScale === "large" || ctrl.fontScale === "small") document.documentElement.classList.add(`font-${ctrl.fontScale}`);
@@ -1622,5 +1625,133 @@
     }
     if (nextBusTimer) clearInterval(nextBusTimer);
     nextBusTimer = window.setInterval(renderCountdown, 30000);
+  }
+
+  // =========================================================
+  // v2.8.0: WEATHER ADVISORY, VILLAGE OFFICIALS & QUICK POLL
+  // =========================================================
+  function renderCommunityFeaturesV28(data) {
+    // 1. Weather & Farming Advisory Card
+    const waWrap = document.getElementById("homeWeatherWrap");
+    if (waWrap) {
+      const wa = data.weatherAdvisory && typeof data.weatherAdvisory === "object" ? data.weatherAdvisory : null;
+      if (wa && wa.enabled !== false && (wa.temp || wa.tip || wa.meta)) {
+        const titleEl = document.getElementById("homeWeatherSectionTitle");
+        const badgeEl = document.getElementById("homeWeatherBadge");
+        const tempEl = document.getElementById("homeWeatherTemp");
+        const metaEl = document.getElementById("homeWeatherMeta");
+        const tipEl = document.getElementById("homeWeatherTip");
+        if (titleEl) titleEl.textContent = wa.title || "🌤️ Weather & Farming Advisory";
+        if (badgeEl) badgeEl.textContent = wa.badge || "Village Update";
+        if (tempEl) tempEl.textContent = wa.temp || "";
+        if (metaEl) {
+          metaEl.textContent = wa.meta || "";
+          metaEl.hidden = !wa.meta;
+        }
+        if (tipEl) {
+          tipEl.textContent = wa.tip || "";
+          tipEl.hidden = !wa.tip;
+        }
+        waWrap.hidden = false;
+      } else {
+        waWrap.hidden = true;
+      }
+    }
+
+    // 2. Village Officials & Key Contacts Directory
+    const offWrap = document.getElementById("homeOfficialsWrap");
+    const offGrid = document.getElementById("homeOfficialsGrid");
+    if (offWrap && offGrid) {
+      const officials = Array.isArray(data.officials) ? data.officials.filter((o) => o && o.name) : [];
+      if (officials.length > 0) {
+        offWrap.hidden = false;
+        offGrid.innerHTML = officials
+          .map((item) => {
+            const cleanPhone = String(item.phone || "").replace(/[^0-9+]/g, "");
+            return `
+              <article class="glass-5 info-card official-card v28-pop-card">
+                <span class="neon-pill official-role-pill">${escapeHtml(item.role || "Village Contact")}</span>
+                <h3>${escapeHtml(item.name)}</h3>
+                ${item.hours ? `<p class="official-hours">🕒 ${escapeHtml(item.hours)}</p>` : ""}
+                ${cleanPhone ? `<a href="tel:${escapeHtml(cleanPhone)}" class="neon-btn service-call-btn">📞 ${escapeHtml(item.phone)}</a>` : ""}
+              </article>`;
+          })
+          .join("");
+      } else {
+        offWrap.hidden = true;
+        offGrid.innerHTML = "";
+      }
+    }
+
+    // 3. Interactive Community Quick Poll (local device vote persistence)
+    const pollWrap = document.getElementById("homePollWrap");
+    const pollOptionsEl = document.getElementById("homePollOptions");
+    if (pollWrap && pollOptionsEl) {
+      const poll = data.communityPoll && typeof data.communityPoll === "object" ? data.communityPoll : null;
+      const opts = Array.isArray(poll?.options) ? poll.options.map((o) => String(o || "").trim()).filter(Boolean) : [];
+      if (poll && poll.enabled !== false && poll.question && opts.length >= 2) {
+        const badgeEl = document.getElementById("homePollBadge");
+        const qEl = document.getElementById("homePollQuestion");
+        const noteEl = document.getElementById("homePollNote");
+        const resetBtn = document.getElementById("homePollResetBtn");
+        if (badgeEl) badgeEl.textContent = poll.badge || "Community Poll";
+        if (qEl) qEl.textContent = poll.question;
+        if (noteEl) noteEl.textContent = poll.note || "Your selection is saved privately on this device.";
+
+        const voteKey = `kk_poll_vote_v28_${poll.question.slice(0, 48).replace(/\s+/g, "_")}`;
+        let selectedIdx = -1;
+        try {
+          const saved = localStorage.getItem(voteKey);
+          if (saved !== null && Number.isInteger(Number(saved))) {
+            const n = Number(saved);
+            if (n >= 0 && n < opts.length) selectedIdx = n;
+          }
+        } catch {}
+
+        const drawOptions = () => {
+          const voted = selectedIdx >= 0;
+          if (resetBtn) resetBtn.hidden = !voted;
+          pollOptionsEl.innerHTML = opts
+            .map((label, idx) => {
+              const isSelected = idx === selectedIdx;
+              const fillScale = isSelected ? 1 : 0;
+              return `
+                <button type="button" class="poll-option-btn${isSelected ? " is-selected" : ""}" data-poll-idx="${idx}" role="radio" aria-checked="${isSelected ? "true" : "false"}">
+                  <span class="poll-bar-fill" style="transform: scaleX(${fillScale});" aria-hidden="true"></span>
+                  <span class="poll-opt-label">${isSelected ? "✅ " : ""}${escapeHtml(label)}</span>
+                  <span class="poll-opt-tag">${isSelected ? "Voted" : "Tap"}</span>
+                </button>`;
+            })
+            .join("");
+
+          pollOptionsEl.querySelectorAll("[data-poll-idx]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const idx = Number(btn.dataset.pollIdx);
+              if (!Number.isInteger(idx) || idx < 0 || idx >= opts.length) return;
+              selectedIdx = idx;
+              try {
+                localStorage.setItem(voteKey, String(idx));
+              } catch {}
+              drawOptions();
+            });
+          });
+        };
+
+        if (resetBtn) {
+          resetBtn.onclick = () => {
+            selectedIdx = -1;
+            try {
+              localStorage.removeItem(voteKey);
+            } catch {}
+            drawOptions();
+          };
+        }
+
+        drawOptions();
+        pollWrap.hidden = false;
+      } else {
+        pollWrap.hidden = true;
+      }
+    }
   }
 })();
