@@ -1,6 +1,6 @@
 (function () {
   const CACHE_PREFIX = "kk_tr_cache_";
-  const CHUNK_SIZE = 60;
+  const CHUNK_SIZE = 90;
   const SKIP_TAGS = new Set([
     "SCRIPT",
     "STYLE",
@@ -17,6 +17,14 @@
 
   const originalNodeText = new WeakMap();
   const originalNodeLang = new WeakMap();
+  const appliedNodeValue = new WeakMap();
+
+  const originalPlaceholder = new WeakMap();
+  const originalPlaceholderLang = new WeakMap();
+  const appliedPlaceholder = new WeakMap();
+
+  let originalDocTitle = "";
+  let appliedDocTitle = "";
   let translateSeq = 0;
 
   function loadCache(lang) {
@@ -33,9 +41,9 @@
   function saveCache(lang, cache) {
     try {
       const keys = Object.keys(cache);
-      if (keys.length > 600) {
+      if (keys.length > 800) {
         const trimmed = {};
-        keys.slice(-500).forEach((k) => {
+        keys.slice(-650).forEach((k) => {
           trimmed[k] = cache[k];
         });
         localStorage.setItem(CACHE_PREFIX + lang, JSON.stringify(trimmed));
@@ -60,18 +68,21 @@
 
   function shouldTranslateText(trimmed) {
     if (!trimmed || trimmed.length < 2) return false;
-    // Must contain at least one Latin letter (skips already-translated Indic/Urdu text, numbers, emojis)
+    // Must contain at least one Latin letter (skips already-translated Indic/Urdu text, pure numbers, emojis)
     if (!/[A-Za-z]/.test(trimmed)) return false;
-    // Skip URLs and emails
     if (/^(https?:\/\/|www\.|mailto:|tel:)/i.test(trimmed)) return false;
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return false;
-    // Skip short time markers like "AM", "PM", "IST"
     if (/^[\d\s:.\-\/]+(AM|PM|IST)?$/i.test(trimmed)) return false;
     return true;
   }
 
   function collectTextNodes() {
-    const roots = [document.querySelector("header.topbar"), document.querySelector("nav.nav-bar"), document.querySelector("main.dashboard-wrap")].filter(Boolean);
+    const roots = [
+      document.querySelector("header.topbar"),
+      document.querySelector(".festival-banner"),
+      document.querySelector("nav.nav-bar"),
+      document.querySelector("main.dashboard-wrap")
+    ].filter(Boolean);
     const nodes = [];
     for (const root of roots) {
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
@@ -94,7 +105,9 @@
   function replacePreservingWhitespace(node, sourceText, translated) {
     const lead = (sourceText.match(/^\s*/) || [""])[0];
     const trail = (sourceText.match(/\s*$/) || [""])[0];
-    node.nodeValue = `${lead}${translated}${trail}`;
+    const nextVal = `${lead}${translated}${trail}`;
+    node.nodeValue = nextVal;
+    appliedNodeValue.set(node, nextVal);
   }
 
   async function requestTranslations(targetLang, texts) {
@@ -115,34 +128,59 @@
     const lang = String(targetLang || "en").trim().toLowerCase();
     const mySeq = ++translateSeq;
     const nodes = collectTextNodes();
+    const placeholders = Array.from(document.querySelectorAll("input[placeholder], textarea[placeholder]"));
 
     if (lang === "en") {
       for (const node of nodes) {
-        if (originalNodeText.has(node) && originalNodeLang.get(node) !== "en") {
-          node.nodeValue = originalNodeText.get(node);
+        if (
+          originalNodeText.has(node) &&
+          originalNodeLang.get(node) !== "en" &&
+          appliedNodeValue.get(node) === node.nodeValue
+        ) {
+          const restored = originalNodeText.get(node);
+          node.nodeValue = restored;
+          appliedNodeValue.set(node, restored);
           originalNodeLang.set(node, "en");
         }
+      }
+      for (const el of placeholders) {
+        if (
+          originalPlaceholder.has(el) &&
+          originalPlaceholderLang.get(el) !== "en" &&
+          appliedPlaceholder.get(el) === el.placeholder
+        ) {
+          const restored = originalPlaceholder.get(el);
+          el.placeholder = restored;
+          appliedPlaceholder.set(el, restored);
+          originalPlaceholderLang.set(el, "en");
+        }
+      }
+      if (originalDocTitle && appliedDocTitle === document.title) {
+        document.title = originalDocTitle;
+        appliedDocTitle = originalDocTitle;
       }
       return;
     }
 
-    // Only fetch over http/https (local file:// cannot call /api/translate)
     const canFetch = /^https?:$/.test(window.location.protocol);
     const cache = loadCache(lang);
     const pendingNodes = [];
+    const pendingPlaceholders = [];
     const missingSet = new Set();
 
+    // 1. Collect Text Nodes (preserving true source when switching between non-English languages)
     for (const node of nodes) {
       const currentVal = node.nodeValue || "";
       const savedSource = originalNodeText.get(node);
-      const savedLang = originalNodeLang.get(node);
+      const lastApplied = appliedNodeValue.get(node);
 
-      // If node text was externally updated (e.g., renderDashboard or i18n), refresh source
       let sourceVal = currentVal;
-      if (savedSource && savedLang === lang) {
+      if (savedSource && lastApplied === currentVal) {
+        // Node still holds our previous translation; keep its true source text!
         sourceVal = savedSource;
       } else {
         originalNodeText.set(node, currentVal);
+        appliedNodeValue.set(node, currentVal);
       }
 
       const trimmed = sourceVal.trim();
@@ -156,6 +194,52 @@
       } else {
         pendingNodes.push({ node, sourceVal, trimmed });
         missingSet.add(trimmed);
+      }
+    }
+
+    // 2. Collect Input / Textarea Placeholders
+    for (const el of placeholders) {
+      if (el.classList.contains("hp-field")) continue;
+      const currentPh = el.placeholder || "";
+      const savedPh = originalPlaceholder.get(el);
+      const lastAppliedPh = appliedPlaceholder.get(el);
+
+      let sourcePh = currentPh;
+      if (savedPh && lastAppliedPh === currentPh) {
+        sourcePh = savedPh;
+      } else {
+        originalPlaceholder.set(el, currentPh);
+        appliedPlaceholder.set(el, currentPh);
+      }
+
+      const trimmed = sourcePh.trim();
+      if (!shouldTranslateText(trimmed)) continue;
+
+      if (cache[trimmed]) {
+        el.placeholder = cache[trimmed];
+        appliedPlaceholder.set(el, cache[trimmed]);
+        originalPlaceholderLang.set(el, lang);
+      } else {
+        pendingPlaceholders.push({ el, sourcePh, trimmed });
+        missingSet.add(trimmed);
+      }
+    }
+
+    // 3. Collect Document Title
+    const currentTitle = document.title || "";
+    if (!originalDocTitle || appliedDocTitle !== currentTitle) {
+      originalDocTitle = currentTitle;
+      appliedDocTitle = currentTitle;
+    }
+    const trimmedTitle = originalDocTitle.trim();
+    let translateTitle = false;
+    if (shouldTranslateText(trimmedTitle)) {
+      if (cache[trimmedTitle]) {
+        document.title = cache[trimmedTitle];
+        appliedDocTitle = cache[trimmedTitle];
+      } else {
+        translateTitle = true;
+        missingSet.add(trimmedTitle);
       }
     }
 
@@ -176,7 +260,6 @@
             updatedCache = true;
           }
         }
-        // Apply immediately after each chunk so users see translations stream in
         for (const item of pendingNodes) {
           const tr = cache[item.trimmed];
           if (tr && item.node.isConnected) {
@@ -184,8 +267,20 @@
             originalNodeLang.set(item.node, lang);
           }
         }
+        for (const item of pendingPlaceholders) {
+          const tr = cache[item.trimmed];
+          if (tr && item.el.isConnected) {
+            item.el.placeholder = tr;
+            appliedPlaceholder.set(item.el, tr);
+            originalPlaceholderLang.set(item.el, lang);
+          }
+        }
+        if (translateTitle && cache[trimmedTitle]) {
+          document.title = cache[trimmedTitle];
+          appliedDocTitle = cache[trimmedTitle];
+        }
       } catch {
-        // Silently keep source text if translate API is temporarily unavailable
+        // Keep source text if translate API fails
       }
     }
 

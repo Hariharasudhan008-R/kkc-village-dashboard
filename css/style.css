@@ -2,14 +2,14 @@
    5-LAYER LIQUID GLASS + NEON HIGHLIGHT THEME
    ========================================================= */
 :root {
-  --bg-deep: #040814;
-  --bg-mid: #0d1b36;
-  --bg-accent: #092438;
+  --bg-deep: #030716;
+  --bg-mid: #0b183a;
+  --bg-accent: #092c48;
   --glass-bg: rgba(255, 255, 255, 0.1);
-  --glass-rim: rgba(148, 226, 255, 0.28);
-  --neon-cyan: #00f0ff;
-  --neon-pink: #ff3cac;
-  --neon-green: #22c55e;
+  --glass-rim: rgba(165, 243, 252, 0.3);
+  --neon-cyan: #22f3e8;
+  --neon-pink: #e83cff;
+  --neon-green: #10b981;
   --neon-gold: #fbbf24;
   --text-main: #f8fafc;
   --text-soft: #cbd5e1;
@@ -25,9 +25,10 @@
 body {
   min-height: 100vh;
   background:
-    radial-gradient(circle at 12% 10%, var(--bg-accent), transparent 46%),
-    radial-gradient(circle at 88% 18%, #1a103d, transparent 44%),
-    linear-gradient(160deg, var(--bg-mid), var(--bg-deep) 74%);
+    radial-gradient(circle at 10% 8%, rgba(16, 185, 129, 0.24), transparent 44%),
+    radial-gradient(circle at 88% 14%, rgba(232, 60, 255, 0.2), transparent 42%),
+    radial-gradient(circle at 52% 88%, rgba(34, 243, 232, 0.16), transparent 48%),
+    linear-gradient(155deg, #0c1f42 0%, #07112b 46%, #030716 100%);
   color: var(--text-main);
   padding: 18px 16px 32px;
   overflow-x: hidden;
@@ -41,68 +42,93 @@ body::before {
   z-index: -2;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
-  background-size: 42px 42px;
-  mask-image: radial-gradient(circle at 50% 30%, #000 35%, transparent 90%);
-  -webkit-mask-image: radial-gradient(circle at 50% 30%, #000 35%, transparent 90%);
+    linear-gradient(rgba(34, 243, 232, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232, 60, 255, 0.025) 1px, transparent 1px);
+  background-size: 46px 46px;
 }
 
-/* Layer 1: Animated Liquid Orbs */
+/* Layer 1: GPU-Zero-Blur Pre-Feathered Aurora Liquid Orbs */
 .liquid-bg {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
+  contain: strict;
 }
 
 .orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(75px);
-  opacity: 0.45;
-  animation: liquidDrift 14s ease-in-out infinite alternate;
+  will-change: transform;
+  animation: liquidDrift 16s ease-in-out infinite alternate;
 }
 
-.orb-1 { width: 320px; height: 320px; background: var(--neon-cyan); top: -80px; left: -60px; }
-.orb-2 { width: 360px; height: 360px; background: var(--neon-pink); bottom: -100px; right: -70px; animation-delay: 2s; }
-.orb-3 { width: 260px; height: 260px; background: var(--neon-green); top: 45%; left: 55%; animation-delay: 4s; }
-.orb-4 { width: 220px; height: 220px; background: #6366f1; top: 20%; right: 18%; animation-delay: 6s; }
+.orb-1 {
+  width: 520px;
+  height: 520px;
+  top: -160px;
+  left: -140px;
+  background: radial-gradient(circle, rgba(34, 243, 232, 0.34) 0%, rgba(16, 185, 129, 0.14) 40%, transparent 72%);
+}
+.orb-2 {
+  width: 560px;
+  height: 560px;
+  bottom: -180px;
+  right: -150px;
+  animation-delay: 2.5s;
+  background: radial-gradient(circle, rgba(232, 60, 255, 0.3) 0%, rgba(99, 102, 241, 0.14) 42%, transparent 72%);
+}
+.orb-3 {
+  width: 440px;
+  height: 440px;
+  top: 40%;
+  left: 52%;
+  animation-delay: 5s;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.24) 0%, rgba(56, 189, 248, 0.1) 42%, transparent 72%);
+}
+.orb-4 {
+  width: 380px;
+  height: 380px;
+  top: 14%;
+  right: 14%;
+  animation-delay: 7.5s;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.18) 0%, rgba(232, 60, 255, 0.08) 44%, transparent 72%);
+}
 
 @keyframes liquidDrift {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(36px, -28px) scale(1.14); }
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(28px, -22px, 0) scale(1.09); }
 }
 
-/* Layers 2–5: Frosted Glass + Specular Sheen + Neon Rim + Depth Shadow */
+/* Layers 2–5: Crisp Fast Liquid Glass + Specular Sheen + Prism Rim */
 .glass-5 {
   position: relative;
   background: linear-gradient(
-    145deg,
+    142deg,
     rgba(255, 255, 255, 0.14) 0%,
-    rgba(16, 28, 56, 0.56) 58%,
-    rgba(0, 240, 255, 0.07) 100%
+    rgba(13, 27, 58, 0.62) 55%,
+    rgba(34, 243, 232, 0.08) 100%
   );
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
   border: 1px solid var(--glass-rim);
   border-radius: 24px;
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.42),
-    inset 0 -1px 1px rgba(0, 240, 255, 0.1),
-    0 14px 36px rgba(2, 6, 23, 0.48),
-    0 0 24px rgba(0, 240, 255, 0.08);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    inset 0 -1px 1px rgba(34, 243, 232, 0.12),
+    0 12px 30px rgba(2, 6, 23, 0.46),
+    0 0 22px rgba(34, 243, 232, 0.08);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
 .glass-5:hover {
-  border-color: rgba(0, 240, 255, 0.42);
+  border-color: rgba(34, 243, 232, 0.48);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.52),
-    inset 0 -1px 1px rgba(0, 240, 255, 0.18),
-    0 18px 42px rgba(2, 6, 23, 0.56),
-    0 0 30px rgba(0, 240, 255, 0.16);
+    inset 0 1px 1px rgba(255, 255, 255, 0.54),
+    inset 0 -1px 1px rgba(232, 60, 255, 0.18),
+    0 16px 36px rgba(2, 6, 23, 0.54),
+    0 0 28px rgba(34, 243, 232, 0.16);
 }
 
 .topbar,
@@ -1265,11 +1291,43 @@ main.dashboard-wrap {
   100% { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
 }
 
-/* Reduce GPU strain while user scrolls/switches on low-end devices */
+/* Reduce GPU strain while scrolling/switching on mobile devices */
 @media (max-width: 768px) {
-  .orb {
-    filter: blur(55px);
+  .glass-5 {
+    backdrop-filter: blur(10px) saturate(135%);
+    -webkit-backdrop-filter: blur(10px) saturate(135%);
   }
+}
+
+.page-section,
+.photo-showcase {
+  contain: layout style;
+}
+
+.swap-media-bar {
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(34, 243, 232, 0.07);
+  border: 1px solid rgba(34, 243, 232, 0.3);
+  display: grid;
+  gap: 10px;
+}
+
+.swap-media-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.swap-media-controls .glass-select {
+  flex: 1 1 190px;
+}
+
+.timeout-pill-warn {
+  border-color: rgba(250, 204, 21, 0.65) !important;
+  background: rgba(250, 204, 21, 0.18) !important;
+  color: #fef08a !important;
 }
 
 /* Extra styles for News & Alerts and Shops & Services */

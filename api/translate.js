@@ -3,9 +3,9 @@ const ALLOWED_LANGS = new Set([
   "as", "ur", "sa", "kok", "mai", "ne", "ks", "sd", "doi", "mni", "brx", "sat"
 ]);
 
-const MAX_ITEMS = 60;
+const MAX_ITEMS = 90;
 const MAX_TEXT_LENGTH = 500;
-const REQUEST_TIMEOUT_MS = 4500;
+const REQUEST_TIMEOUT_MS = 3500;
 
 function sanitizeText(value) {
   return String(value ?? "")
@@ -82,8 +82,8 @@ module.exports = async function handler(request, response) {
   const fetchImpl = globalThis.fetch;
   const translations = {};
 
-  // Translate in small parallel batches for speed and politeness
-  const batchSize = 8;
+  // Translate in large parallel batches for snappy response time
+  const batchSize = 24;
   for (let i = 0; i < uniqueTexts.length; i += batchSize) {
     const batch = uniqueTexts.slice(i, i + batchSize);
     const results = await Promise.all(

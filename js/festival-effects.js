@@ -197,7 +197,7 @@
   let height = 0;
   let dpr = 1;
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = Math.floor(width * dpr);
@@ -424,13 +424,10 @@
   let lastTime = performance.now();
 
   function tick(now) {
+    rafId = 0;
+    if (document.hidden) return;
     const dt = Math.min(34, Math.max(4, now - lastTime)) / 16.667;
     lastTime = now;
-
-    if (document.hidden) {
-      rafId = requestAnimationFrame(tick);
-      return;
-    }
 
     ctx.clearRect(0, 0, width, height);
 
@@ -581,6 +578,22 @@
     rafId = requestAnimationFrame(tick);
   }
 
-  rafId = requestAnimationFrame(tick);
-  window.addEventListener("beforeunload", () => cancelAnimationFrame(rafId), { once: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    } else if (!rafId) {
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+
+  if (!document.hidden) {
+    rafId = requestAnimationFrame(tick);
+  }
+  window.addEventListener("beforeunload", () => {
+    if (rafId) cancelAnimationFrame(rafId);
+  }, { once: true });
 })();

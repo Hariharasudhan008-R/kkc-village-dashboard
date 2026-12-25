@@ -26,6 +26,7 @@
       </div>
     </div>
     <div class="top-controls">
+      <span id="sessionTimeoutPill" class="live-clock-pill" hidden>🔒 Auto-lock: 05:00</span>
       <button id="lockAdminBtn" class="glass-btn" type="button" hidden>Lock Admin</button>
       <a href="index.html" class="glass-btn">Back to Website</a>
     </div>
@@ -201,6 +202,30 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <div class="swap-media-bar">
+          <strong>🔄 Exchange / Swap Any Two Dashboard Images</strong>
+          <div class="swap-media-controls">
+            <select id="swapPhotoA" class="glass-select" aria-label="First photo to swap">
+              <option value="roadBoard">1. Road Board Photo</option>
+              <option value="busStand">2. Karuppukurichi Bus Stand</option>
+              <option value="poovalurBusStand">3. Poovalur Bus Stand</option>
+              <option value="villageAddress">4. Village Address Photo</option>
+              <option value="postOffice">5. Post Office Photo</option>
+              <option value="logo">6. Website Logo</option>
+            </select>
+            <select id="swapPhotoB" class="glass-select" aria-label="Second photo to swap">
+              <option value="busStand">2. Karuppukurichi Bus Stand</option>
+              <option value="postOffice" selected>5. Post Office Photo</option>
+              <option value="roadBoard">1. Road Board Photo</option>
+              <option value="poovalurBusStand">3. Poovalur Bus Stand</option>
+              <option value="villageAddress">4. Village Address Photo</option>
+              <option value="logo">6. Website Logo</option>
+            </select>
+            <button type="button" id="swapPhotosBtn" class="glass-btn">🔄 Swap Selected Photos</button>
+          </div>
+          <span id="swapPhotoStatus" class="ui-text-default">Instantly exchanges the two selected photos and updates the live dashboard.</span>
         </div>
 
         <p id="coreMediaUploadStatus" class="muted-tag" role="status" aria-live="polite" hidden></p>

@@ -1,6 +1,9 @@
 (function () {
-  const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
+  const IDLE_TIMEOUT_MS = 5 * 60 * 1000;
+  const LAST_ACTIVE_KEY = "kk_admin_last_active";
   let idleTimer = 0;
+  let countdownInterval = 0;
+  let isLockingOut = false;
 
   function isSafeUrlOrPath(value) {
     const trimmed = String(value ?? "").trim();
@@ -22,17 +25,61 @@
     }
   }
 
+  function updateTimeoutPill() {
+    const pill = document.getElementById("sessionTimeoutPill");
+    if (!pill) return;
+    if (!adminApp || adminApp.hidden) {
+      pill.hidden = true;
+      return;
+    }
+    const lastActive = Number(sessionStorage.getItem(LAST_ACTIVE_KEY) || Date.now());
+    const remainingMs = Math.max(0, IDLE_TIMEOUT_MS - (Date.now() - lastActive));
+    const totalSecs = Math.ceil(remainingMs / 1000);
+    const mins = String(Math.floor(totalSecs / 60)).padStart(2, "0");
+    const secs = String(totalSecs % 60).padStart(2, "0");
+    pill.textContent = `🔒 Auto-lock: ${mins}:${secs}`;
+    pill.classList.toggle("timeout-pill-warn", remainingMs <= 60000);
+    pill.hidden = false;
+  }
+
+  function autoLockAdmin(reason = "Admin panel locked automatically after 5 minutes of inactivity.") {
+    if (isLockingOut) return;
+    isLockingOut = true;
+    clearTimeout(idleTimer);
+    clearInterval(countdownInterval);
+    sessionStorage.removeItem(LAST_ACTIVE_KEY);
+    window.VillageContent.signOut()
+      .then(() => {
+        showAuthGate();
+        authStatus.textContent = reason;
+      })
+      .catch((error) => {
+        showAuthGate();
+        authStatus.textContent = `Session locked locally after timeout. Sign-out warning: ${error.message}`;
+      })
+      .finally(() => {
+        isLockingOut = false;
+      });
+  }
+
+  function checkIdleExpiry() {
+    if (!adminApp || adminApp.hidden) return false;
+    const raw = Number(sessionStorage.getItem(LAST_ACTIVE_KEY) || 0);
+    if (raw && Date.now() - raw >= IDLE_TIMEOUT_MS) {
+      autoLockAdmin();
+      return true;
+    }
+    updateTimeoutPill();
+    return false;
+  }
+
   function resetIdleTimer() {
     clearTimeout(idleTimer);
     if (adminApp && !adminApp.hidden) {
+      sessionStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
+      updateTimeoutPill();
       idleTimer = setTimeout(() => {
-        window.VillageContent.signOut().then(() => {
-          showAuthGate();
-          authStatus.textContent = "Admin panel locked after 15 minutes of inactivity.";
-        }).catch((error) => {
-          showAuthGate();
-          authStatus.textContent = `Session ended locally. Sign-out could not reach Supabase: ${error.message}`;
-        });
+        autoLockAdmin();
       }, IDLE_TIMEOUT_MS);
     }
   }
@@ -398,6 +445,10 @@
     adminSession = null;
     updatePublishSummary();
     clearTimeout(idleTimer);
+    clearInterval(countdownInterval);
+    sessionStorage.removeItem(LAST_ACTIVE_KEY);
+    const pill = document.getElementById("sessionTimeoutPill");
+    if (pill) pill.hidden = true;
     adminApp.hidden = true;
     lockAdminBtn.hidden = true;
     authGate.hidden = false;
@@ -412,12 +463,21 @@
     populateFields();
     if (publishBanner) publishBanner.hidden = true;
     resetIdleTimer();
+    clearInterval(countdownInterval);
+    countdownInterval = window.setInterval(checkIdleExpiry, 1000);
     refreshAudit();
   }
 
   async function checkExistingSession() {
     try {
       await window.VillageContent.getConfig();
+      const rawLastActive = Number(sessionStorage.getItem(LAST_ACTIVE_KEY) || 0);
+      if (rawLastActive && Date.now() - rawLastActive >= IDLE_TIMEOUT_MS) {
+        await window.VillageContent.signOut().catch(() => {});
+        showAuthGate();
+        authStatus.textContent = "Previous admin session expired after 5 minutes of inactivity.";
+        return;
+      }
       const session = await window.VillageContent.getSession();
       if (!session) {
         showAuthGate();
@@ -481,6 +541,11 @@
   ["pointerdown", "keydown", "input", "scroll"].forEach((evt) => {
     document.addEventListener(evt, resetIdleTimer, { passive: true });
   });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) checkIdleExpiry();
+  });
+  window.addEventListener("focus", checkIdleExpiry);
 
   const UI_TEXT_CATALOG = [
     ["pageTitle", "Browser Tab Title", "Kkc village dashboard"],
@@ -1370,6 +1435,66 @@
   wireCorePhotoUpload("adminPoovalurBusFile", "adminPoovalurBusImg", "adminPoovalurBusPreview", "poovalurBusStand", "Poovalur Bus Photo");
   wireCorePhotoUpload("adminVillageFile", "adminVillageImg", "adminVillagePreview", "villageAddress", "Village Photo");
   wireCorePhotoUpload("adminPostFile", "adminPostImg", "adminPostPreview", "postOffice", "Post Office Photo");
+
+  const CORE_IMAGE_SLOT_MAP = {
+    logo: { inputId: "adminLogoImg", previewId: "adminLogoPreview", defaultPath: "images/logo.png", label: "Website Logo" },
+    roadBoard: { inputId: "adminRoadImg", previewId: "adminRoadPreview", defaultPath: "images/road-board.png", label: "Road Board Photo" },
+    busStand: { inputId: "adminBusImg", previewId: "adminBusPreview", defaultPath: "images/bus-stand.png", label: "Karuppukurichi Bus Photo" },
+    poovalurBusStand: { inputId: "adminPoovalurBusImg", previewId: "adminPoovalurBusPreview", defaultPath: "images/poovalur-bus-stand.jpg", label: "Poovalur Bus Photo" },
+    villageAddress: { inputId: "adminVillageImg", previewId: "adminVillagePreview", defaultPath: "images/village-address.jpg", label: "Village Address Photo" },
+    postOffice: { inputId: "adminPostImg", previewId: "adminPostPreview", defaultPath: "images/post-office.jpg", label: "Post Office Photo" }
+  };
+
+  const swapPhotosBtn = document.getElementById("swapPhotosBtn");
+  if (swapPhotosBtn) {
+    swapPhotosBtn.addEventListener("click", async () => {
+      const keyA = document.getElementById("swapPhotoA")?.value;
+      const keyB = document.getElementById("swapPhotoB")?.value;
+      const swapStatus = document.getElementById("swapPhotoStatus");
+      if (!keyA || !keyB || keyA === keyB) {
+        if (swapStatus) {
+          swapStatus.className = "error-text";
+          swapStatus.textContent = "Please choose two different photo slots to swap.";
+        }
+        return;
+      }
+      const slotA = CORE_IMAGE_SLOT_MAP[keyA];
+      const slotB = CORE_IMAGE_SLOT_MAP[keyB];
+      if (!slotA || !slotB) return;
+
+      const inputA = document.getElementById(slotA.inputId);
+      const inputB = document.getElementById(slotB.inputId);
+      const valA = cleanText(inputA?.value) || slotA.defaultPath;
+      const valB = cleanText(inputB?.value) || slotB.defaultPath;
+
+      if (!isSafeUrlOrPath(valA) || !isSafeUrlOrPath(valB)) {
+        showFormError("Cannot swap: one of the image paths or URLs is invalid.");
+        return;
+      }
+
+      if (inputA) inputA.value = valB;
+      if (inputB) inputB.value = valA;
+      updatePreviewElement(document.getElementById(slotA.previewId), valB, slotA.defaultPath);
+      updatePreviewElement(document.getElementById(slotB.previewId), valA, slotB.defaultPath);
+
+      data.images = {
+        ...(data.images || {}),
+        [keyA]: valB,
+        [keyB]: valA
+      };
+
+      const adminHeaderLogo = document.getElementById("adminBrandLogoImg");
+      if (adminHeaderLogo && isSafeUrlOrPath(data.images.logo)) {
+        adminHeaderLogo.src = data.images.logo || "images/logo.png";
+      }
+
+      if (swapStatus) {
+        swapStatus.className = "success-text";
+        swapStatus.textContent = `Swapped ${slotA.label} ↔ ${slotB.label}! Saving live…`;
+      }
+      await persistLocal(`Swapped ${slotA.label} and ${slotB.label}!`);
+    });
+  }
 
   const villageImgFileEl = document.getElementById("villageImgFile");
   if (villageImgFileEl) {

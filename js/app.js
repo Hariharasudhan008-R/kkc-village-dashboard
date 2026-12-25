@@ -156,7 +156,7 @@
     clearTimeout(autoTranslateTimer);
     autoTranslateTimer = window.setTimeout(() => {
       window.autoTranslateDynamicContent(langCode || langSelect?.value || "en");
-    }, 60);
+    }, 10);
   }
 
   function renderDashboard() {
@@ -493,7 +493,7 @@
                 ${
                   src
                     ? `<div class="photo-showcase" style="margin-bottom:12px;">
-                        <img src="${escapeHtml(src)}" alt="${escapeHtml(item.title || "Village Image")}" class="media-card-img" />
+                        <img src="${escapeHtml(src)}" alt="${escapeHtml(item.title || "Village Image")}" class="media-card-img" loading="lazy" decoding="async" />
                       </div>`
                     : ""
                 }
@@ -892,7 +892,10 @@
       });
     }
     if (fbRatingText) {
-      fbRatingText.textContent = score ? RATING_LABELS[score] : "Tap a star to rate";
+      const hintOverride = window.VILLAGE_DATA?.uiText?.fbRatingHint;
+      const defaultHint = hintOverride || window.t?.("fbRatingHint") || "Tap a star to rate";
+      fbRatingText.textContent = score ? RATING_LABELS[score] : defaultHint;
+      scheduleAutoTranslate(langSelect?.value);
     }
   }
 

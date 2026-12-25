@@ -301,9 +301,23 @@ assert.ok(indexHtml.includes('id="brandLogoImg"'), 'index.html missing brandLogo
 assert.ok(indexHtml.includes("media-src 'self' https: data: blob:;"), 'index.html missing data/blob media-src CSP');
 
 const adminHtml = fs.readFileSync('admin.html', 'utf8');
-for (const reqId of ['adminLogoImg', 'adminLogoFile', 'villageImgFile', 'villageVidFile', 'uiTextFieldsContainer', 'uiTextSearchInput']) {
+for (const reqId of [
+  'adminLogoImg',
+  'adminLogoFile',
+  'villageImgFile',
+  'villageVidFile',
+  'uiTextFieldsContainer',
+  'uiTextSearchInput',
+  'sessionTimeoutPill',
+  'swapPhotoA',
+  'swapPhotoB',
+  'swapPhotosBtn'
+]) {
   assert.ok(adminHtml.includes(`id="${reqId}"`), `admin.html missing ${reqId}`);
 }
+
+const adminJs = fs.readFileSync('js/admin.js', 'utf8');
+assert.ok(adminJs.includes('IDLE_TIMEOUT_MS = 5 * 60 * 1000'), 'js/admin.js must enforce maximum 5-minute auto-lock');
 
 console.log('JavaScript syntax and page element references passed.');
 }
