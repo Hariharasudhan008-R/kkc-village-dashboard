@@ -6124,6 +6124,48 @@ body.theme-classic .nbl-arrow {
   color: #b45309;
 }
 
+/* Admin-ONLY Box Hover / Drag Pop Modes (applies to both Admin & Public) */
+body.pop-mode-gentle-pop .quick-action-card:hover,
+body.pop-mode-gentle-pop .info-card:hover,
+body.pop-mode-gentle-pop .glass-mini:hover,
+body.pop-mode-gentle-pop .admin-kpi-item:hover,
+body.pop-mode-gentle-pop .voice-note-card:hover,
+body.pop-mode-gentle-pop .media-gallery-card:hover,
+body.pop-mode-gentle-pop .control-check-card:hover,
+body.pop-mode-gentle-pop .sos-list li:hover {
+  transform: translate3d(0, -3px, 0) scale(1.03) !important;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.26s ease !important;
+}
+
+body.pop-mode-silk-glow .quick-action-card:hover,
+body.pop-mode-silk-glow .info-card:hover,
+body.pop-mode-silk-glow .glass-mini:hover,
+body.pop-mode-silk-glow .admin-kpi-item:hover,
+body.pop-mode-silk-glow .voice-note-card:hover,
+body.pop-mode-silk-glow .media-gallery-card:hover,
+body.pop-mode-silk-glow .control-check-card:hover,
+body.pop-mode-silk-glow .sos-list li:hover {
+  transform: none !important;
+  border-color: rgba(165, 243, 252, 0.45) !important;
+}
+
+body.pop-mode-off .quick-action-card:hover,
+body.pop-mode-off .info-card:hover,
+body.pop-mode-off .glass-mini:hover,
+body.pop-mode-off .admin-kpi-item:hover,
+body.pop-mode-off .voice-note-card:hover,
+body.pop-mode-off .media-gallery-card:hover,
+body.pop-mode-off .control-check-card:hover,
+body.pop-mode-off .sos-list li:hover,
+body.pop-mode-off .is-liquid-zoom {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+body.pop-mode-off .fx-glow-card::after {
+  display: none !important;
+}
+
 @media (max-width: 1460px) and (min-width: 1100px) {
   .admin-panel-body .topbar {
     flex-wrap: wrap;

@@ -1313,6 +1313,7 @@
     fontScale: "normal",
     cornerStyle: "rounded",
     motionMode: "smooth",
+    hoverPopMode: "smooth",
     accentColor: "",
     maintenanceMsg: "",
     footerText: "",
@@ -1348,6 +1349,9 @@
     if (c.fontScale === "large" || c.fontScale === "small") document.documentElement.classList.add(`font-${c.fontScale}`);
     if (c.showLiquidOrbs === false) document.body.classList.add("hide-liquid-orbs");
     if (c.showBgGrid === false) document.body.classList.add("hide-bg-grid");
+    document.body.classList.remove("pop-mode-smooth", "pop-mode-gentle-pop", "pop-mode-silk-glow", "pop-mode-off");
+    const pm = ["smooth", "gentle-pop", "silk-glow", "off"].includes(c.hoverPopMode) ? c.hoverPopMode : "smooth";
+    document.body.classList.add(`pop-mode-${pm}`);
   }
 
   function populateDashboardControls() {
@@ -1377,6 +1381,7 @@
     setVal("ctrlFontScale", ctrl.fontScale || "normal");
     setVal("ctrlCornerStyle", ctrl.cornerStyle || "rounded");
     setVal("ctrlMotionMode", ctrl.motionMode || "smooth");
+    setVal("ctrlHoverPopMode", ctrl.hoverPopMode || "smooth");
     setVal("ctrlAccentColor", ctrl.accentColor && /^#[0-9a-f]{6}$/i.test(ctrl.accentColor) ? ctrl.accentColor : "#22f3e8");
     setVal("ctrlTickerText", ctrl.tickerText || "");
     setVal("ctrlMaintenanceMsg", ctrl.maintenanceMsg || "");
@@ -2840,6 +2845,7 @@
       fontScale: document.getElementById("ctrlFontScale").value || "normal",
       cornerStyle: document.getElementById("ctrlCornerStyle").value || "rounded",
       motionMode: document.getElementById("ctrlMotionMode").value || "smooth",
+      hoverPopMode: document.getElementById("ctrlHoverPopMode")?.value || "smooth",
       accentColor,
       maintenanceMsg: cleanText(document.getElementById("ctrlMaintenanceMsg").value),
       footerText: cleanText(document.getElementById("ctrlFooterText").value),

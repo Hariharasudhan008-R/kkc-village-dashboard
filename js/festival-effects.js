@@ -7,6 +7,71 @@
      * effect-3 : Royal Lanterns & Prism Glow (Floating Diyas + Prism Rings)
    ========================================================= */
 (function () {
+  const EXTRA_STATE_FESTIVALS = {
+    "bhogi": { className: "festival-pongal", iconLeft: "🔥", iconRight: "🌾", badge: "Happy Bhogi!", message: "Wishing new beginnings, warmth, and positivity for every home!", lightsCount: 20, palette: ["#fb923c", "#facc15", "#f97316", "#fde047"] },
+    "kaanum-pongal": { className: "festival-pongal", iconLeft: "👨‍👩‍👧‍👦", iconRight: "🌞", badge: "Happy Kaanum Pongal!", message: "Celebrating family bonding, gratitude, and joyful outings!", lightsCount: 20, palette: ["#facc15", "#38bdf8", "#22c55e", "#ffffff"] },
+    "panguni-uthiram": { className: "festival-pongal", iconLeft: "🔱", iconRight: "🌼", badge: "Happy Panguni Uthiram!", message: "Divine blessings of harmony, devotion, and prosperity!", lightsCount: 20, palette: ["#fbbf24", "#fb923c", "#f43f5e", "#fde047"] },
+    "tamil-puthandu": { className: "festival-pongal", iconLeft: "🥭", iconRight: "🌿", badge: "Happy Tamil Puthandu!", message: "Iniya Tamil Puthandu Nalvazhthukkal! Joy, health & success all year!", lightsCount: 22, palette: ["#facc15", "#22c55e", "#fb923c", "#f43f5e"] },
+    "chithirai-festival": { className: "festival-pongal", iconLeft: "🛕", iconRight: "🌺", badge: "Happy Chithirai Festival!", message: "Celebrating Madurai's grand spiritual & cultural heritage!", lightsCount: 22, palette: ["#f43f5e", "#facc15", "#38bdf8", "#fb923c"] },
+    "vaikasi-visakam": { className: "festival-pongal", iconLeft: "🦚", iconRight: "✨", badge: "Happy Vaikasi Visakam!", message: "May wisdom, courage, and grace illuminate your path!", lightsCount: 18, palette: ["#22c55e", "#38bdf8", "#facc15", "#a855f7"] },
+    "aadi-velli": { className: "festival-pongal", iconLeft: "🪔", iconRight: "🌺", badge: "Happy Aadi Velli!", message: "Sacred Friday blessings of strength, peace, and abundance!", lightsCount: 18, palette: ["#f43f5e", "#fb923c", "#facc15", "#ffffff"] },
+    "vinayagar-chaturthi": { className: "festival-pongal", iconLeft: "🐘", iconRight: "🌼", badge: "Happy Vinayagar Chaturthi!", message: "May Lord Vinayagar remove all obstacles and bring wisdom!", lightsCount: 22, palette: ["#fb923c", "#facc15", "#f43f5e", "#22c55e"] },
+    "navratri": { className: "festival-pongal", iconLeft: "🪔", iconRight: "🌺", badge: "Happy Navratri!", message: "Nine nights of devotion, music, Golu displays, and festive joy!", lightsCount: 22, palette: ["#f43f5e", "#a855f7", "#facc15", "#38bdf8"] },
+    "ayudha-pooja": { className: "festival-pongal", iconLeft: "🛠️", iconRight: "🌼", badge: "Happy Ayudha Pooja!", message: "Honoring tools, work, craft, and knowledge with gratitude!", lightsCount: 20, palette: ["#facc15", "#fb923c", "#fde047", "#ffffff"] },
+    "saraswati-pooja": { className: "festival-pongal", iconLeft: "📚", iconRight: "🪷", badge: "Happy Saraswati Pooja!", message: "Blessings of wisdom, learning, arts, and creativity!", lightsCount: 18, palette: ["#f8fafc", "#facc15", "#93c5fd", "#fbcfe8"] },
+    "vijayadashami": { className: "festival-newyear", iconLeft: "🏹", iconRight: "✨", badge: "Happy Vijayadashami!", message: "Victory of light, truth, and new beginnings!", lightsCount: 22, palette: ["#facc15", "#fb923c", "#f43f5e", "#ffffff"] },
+    "dussehra": { className: "festival-newyear", iconLeft: "🏹", iconRight: "🔥", badge: "Happy Dussehra!", message: "Celebrating the triumph of good over evil across India!", lightsCount: 24, palette: ["#fb923c", "#fde047", "#ef4444", "#ffffff"] },
+    "vaikunta-ekadashi": { className: "festival-winter", iconLeft: "🙏", iconRight: "✨", badge: "Happy Vaikunta Ekadashi!", message: "Wishing spiritual serenity, peace, and blessings to all!", lightsCount: 18, palette: ["#bae6fd", "#facc15", "#ffffff", "#c4b5fd"] },
+    "margazhi-kolam": { className: "festival-winter", iconLeft: "🌸", iconRight: "❄️", badge: "Margazhi Morning Blessings!", message: "Celebrating Tamil Nadu's sacred Margazhi music & kolam art!", lightsCount: 18, palette: ["#f8fafc", "#f472b6", "#38bdf8", "#fde047"] },
+    "vishu": { className: "festival-pongal", iconLeft: "🌼", iconRight: "✨", badge: "Happy Vishu!", message: "Kerala New Year wishes filled with golden Vishukkani blessings!", lightsCount: 20, palette: ["#facc15", "#fde047", "#22c55e", "#ffffff"] },
+    "thrissur-pooram": { className: "festival-newyear", iconLeft: "🥁", iconRight: "🎆", badge: "Happy Thrissur Pooram!", message: "Celebrating Kerala's vibrant temple festival & percussive splendor!", lightsCount: 24, palette: ["#f43f5e", "#facc15", "#fb923c", "#38bdf8"] },
+    "thiruvathira": { className: "festival-winter", iconLeft: "🌺", iconRight: "🪔", badge: "Happy Thiruvathira!", message: "Warm festive wishes of harmony, grace, and tradition!", lightsCount: 18, palette: ["#f9a8d4", "#fde047", "#e0f2fe", "#ffffff"] },
+    "attukal-pongala": { className: "festival-pongal", iconLeft: "🏺", iconRight: "🔥", badge: "Happy Attukal Pongala!", message: "Devotion, unity, and blessings for every family!", lightsCount: 20, palette: ["#fb923c", "#facc15", "#f43f5e", "#fde047"] },
+    "ugadi": { className: "festival-pongal", iconLeft: "🌿", iconRight: "🥭", badge: "Happy Ugadi!", message: "Wishing a prosperous New Year across Andhra, Telangana & Karnataka!", lightsCount: 20, palette: ["#22c55e", "#facc15", "#fb923c", "#f43f5e"] },
+    "makar-sankranti": { className: "festival-pongal", iconLeft: "🪁", iconRight: "☀️", badge: "Happy Makar Sankranti!", message: "Soaring kites, warm harvests, and sweet moments!", lightsCount: 22, palette: ["#38bdf8", "#facc15", "#fb923c", "#f43f5e"] },
+    "bathukamma": { className: "festival-pongal", iconLeft: "🌸", iconRight: "🌼", badge: "Happy Bathukamma!", message: "Celebrating Telangana's vibrant festival of flowers!", lightsCount: 22, palette: ["#f472b6", "#facc15", "#a855f7", "#22c55e"] },
+    "bonalu": { className: "festival-pongal", iconLeft: "🌺", iconRight: "🪔", badge: "Happy Bonalu!", message: "Joy, devotion, and gratitude across Telangana!", lightsCount: 20, palette: ["#f43f5e", "#facc15", "#fb923c", "#ffffff"] },
+    "mysuru-dasara": { className: "festival-newyear", iconLeft: "👑", iconRight: "✨", badge: "Happy Mysuru Dasara!", message: "Royal lights and timeless cultural celebrations of Karnataka!", lightsCount: 24, palette: ["#facc15", "#fb923c", "#f43f5e", "#a855f7"] },
+    "varalakshmi-vratham": { className: "festival-pongal", iconLeft: "🪷", iconRight: "🪔", badge: "Happy Varalakshmi Vratham!", message: "Blessings of peace, health, and abundance!", lightsCount: 18, palette: ["#f472b6", "#fde047", "#fb923c", "#ffffff"] },
+    "hanuman-jayanti": { className: "festival-pongal", iconLeft: "🙏", iconRight: "🔥", badge: "Happy Hanuman Jayanti!", message: "Wishing strength, courage, devotion, and positivity!", lightsCount: 18, palette: ["#fb923c", "#ef4444", "#facc15", "#ffffff"] },
+    "gudi-padwa": { className: "festival-pongal", iconLeft: "🚩", iconRight: "🌼", badge: "Happy Gudi Padwa!", message: "Warm Marathi New Year wishes for prosperity and joy!", lightsCount: 20, palette: ["#fb923c", "#facc15", "#22c55e", "#f43f5e"] },
+    "garba-night": { className: "festival-newyear", iconLeft: "💃", iconRight: "✨", badge: "Happy Garba Night!", message: "Rhythm, colors, and joyful festive energy from Gujarat!", lightsCount: 24, palette: ["#ec4899", "#facc15", "#38bdf8", "#a855f7"] },
+    "uttarayan": { className: "festival-pongal", iconLeft: "🪁", iconRight: "🌈", badge: "Happy Uttarayan!", message: "Skies full of colorful kites and festive cheer!", lightsCount: 22, palette: ["#38bdf8", "#f43f5e", "#facc15", "#22c55e"] },
+    "sharad-purnima": { className: "festival-winter", iconLeft: "🌕", iconRight: "✨", badge: "Happy Sharad Purnima!", message: "Wishing calm moonlight, health, and serenity!", lightsCount: 18, palette: ["#e0f2fe", "#fef08a", "#ffffff", "#c4b5fd"] },
+    "rann-utsav": { className: "festival-newyear", iconLeft: "🏕️", iconRight: "✨", badge: "Rann Utsav Celebration!", message: "Colors, music, and magic of the white desert of Kutch!", lightsCount: 22, palette: ["#f472b6", "#38bdf8", "#facc15", "#fb923c"] },
+    "shigmo": { className: "festival-pongal", iconLeft: "🎭", iconRight: "🌸", badge: "Happy Shigmo!", message: "Celebrating Goa's lively spring folk festival!", lightsCount: 22, palette: ["#f43f5e", "#facc15", "#22c55e", "#38bdf8"] },
+    "lohri": { className: "festival-pongal", iconLeft: "🔥", iconRight: "🌾", badge: "Happy Lohri!", message: "Warm bonfires, music, and harvest joy from Punjab!", lightsCount: 22, palette: ["#fb923c", "#facc15", "#ef4444", "#fde047"] },
+    "basant-panchami": { className: "festival-pongal", iconLeft: "🌼", iconRight: "📚", badge: "Happy Basant Panchami!", message: "Welcoming spring, yellow blooms, and knowledge!", lightsCount: 20, palette: ["#facc15", "#fde047", "#fbbf24", "#ffffff"] },
+    "holika-dahan": { className: "festival-pongal", iconLeft: "🔥", iconRight: "✨", badge: "Happy Holika Dahan!", message: "Burning away negativity and welcoming color and hope!", lightsCount: 20, palette: ["#f97316", "#facc15", "#ef4444", "#fde047"] },
+    "karwa-chauth": { className: "festival-winter", iconLeft: "🌙", iconRight: "🪔", badge: "Happy Karwa Chauth!", message: "Wishing love, blessings, and lifelong togetherness!", lightsCount: 18, palette: ["#f43f5e", "#facc15", "#fb923c", "#fef08a"] },
+    "dhanteras": { className: "festival-newyear", iconLeft: "🪙", iconRight: "🪔", badge: "Happy Dhanteras!", message: "Wishing good health, fortune, and golden beginnings!", lightsCount: 22, palette: ["#facc15", "#fbbf24", "#fb923c", "#ffffff"] },
+    "govardhan-pooja": { className: "festival-pongal", iconLeft: "🌸", iconRight: "🪔", badge: "Happy Govardhan Pooja!", message: "Gratitude for nature, abundance, and peace!", lightsCount: 20, palette: ["#22c55e", "#facc15", "#fb923c", "#fde047"] },
+    "bhai-dooj": { className: "festival-pongal", iconLeft: "💖", iconRight: "🪔", badge: "Happy Bhai Dooj!", message: "Celebrating the timeless bond of brothers and sisters!", lightsCount: 18, palette: ["#f472b6", "#facc15", "#fb923c", "#ffffff"] },
+    "chhath-puja": { className: "festival-pongal", iconLeft: "🌅", iconRight: "🪔", badge: "Happy Chhath Puja!", message: "Reverence to the Sun God for health, purity, and light!", lightsCount: 22, palette: ["#fb923c", "#facc15", "#f43f5e", "#fef08a"] },
+    "teej": { className: "festival-pongal", iconLeft: "🌿", iconRight: "🌸", badge: "Happy Teej!", message: "Celebrating monsoon greenery, joy, and tradition!", lightsCount: 18, palette: ["#22c55e", "#f472b6", "#facc15", "#38bdf8"] },
+    "baisakhi": { className: "festival-pongal", iconLeft: "🌾", iconRight: "🥁", badge: "Happy Baisakhi!", message: "Golden harvest joy and prosperity from Punjab!", lightsCount: 22, palette: ["#facc15", "#fb923c", "#22c55e", "#ffffff"] },
+    "durga-puja": { className: "festival-newyear", iconLeft: "🌺", iconRight: "🪔", badge: "Happy Durga Puja!", message: "Shubho Sharodiya! Joy, art, and devotion from Bengal!", lightsCount: 24, palette: ["#ef4444", "#facc15", "#fb923c", "#ffffff"] },
+    "kali-puja": { className: "festival-newyear", iconLeft: "🪔", iconRight: "✨", badge: "Happy Kali Puja!", message: "Strength, protection, and luminous festive nights!", lightsCount: 22, palette: ["#a855f7", "#f43f5e", "#facc15", "#38bdf8"] },
+    "pohela-boishakh": { className: "festival-pongal", iconLeft: "🌺", iconRight: "🥁", badge: "Shubho Noboborsho!", message: "Happy Bengali New Year filled with joy and culture!", lightsCount: 20, palette: ["#ef4444", "#ffffff", "#facc15", "#fb923c"] },
+    "rath-yatra": { className: "festival-pongal", iconLeft: "🛕", iconRight: "🌼", badge: "Happy Rath Yatra!", message: "Divine blessings from Odisha's grand chariot festival!", lightsCount: 22, palette: ["#facc15", "#ef4444", "#38bdf8", "#22c55e"] },
+    "bihu": { className: "festival-pongal", iconLeft: "🥁", iconRight: "🌿", badge: "Happy Bihu!", message: "Celebrating Assam's joyful harvest, dance, and music!", lightsCount: 22, palette: ["#ef4444", "#22c55e", "#facc15", "#ffffff"] },
+    "hornbill-festival": { className: "festival-newyear", iconLeft: "🪶", iconRight: "🥁", badge: "Hornbill Festival!", message: "Celebrating the rich tribal heritage of Nagaland!", lightsCount: 22, palette: ["#ef4444", "#facc15", "#38bdf8", "#22c55e"] },
+    "losar": { className: "festival-winter", iconLeft: "🏳️", iconRight: "✨", badge: "Happy Losar!", message: "Himalayan New Year wishes of peace and good fortune!", lightsCount: 20, palette: ["#38bdf8", "#facc15", "#ef4444", "#22c55e"] },
+    "chapchar-kut": { className: "festival-pongal", iconLeft: "🎋", iconRight: "🌸", badge: "Happy Chapchar Kut!", message: "Spring dance and joy from Mizoram!", lightsCount: 20, palette: ["#22c55e", "#f472b6", "#facc15", "#ffffff"] },
+    "wangala": { className: "festival-pongal", iconLeft: "🥁", iconRight: "🌞", badge: "Happy Wangala!", message: "Festival of 100 Drums celebrating harvest in Meghalaya!", lightsCount: 22, palette: ["#fb923c", "#facc15", "#ef4444", "#22c55e"] },
+    "saga-dawa": { className: "festival-winter", iconLeft: "🪷", iconRight: "✨", badge: "Happy Saga Dawa!", message: "Peace, compassion, and spiritual blessings from Sikkim!", lightsCount: 18, palette: ["#fde047", "#38bdf8", "#f472b6", "#ffffff"] },
+    "sangai-festival": { className: "festival-newyear", iconLeft: "🦌", iconRight: "🌺", badge: "Sangai Festival!", message: "Celebrating the vibrant spirit and art of Manipur!", lightsCount: 20, palette: ["#f472b6", "#38bdf8", "#facc15", "#22c55e"] },
+    "gandhi-jayanti": { className: "festival-winter", iconLeft: "🕊️", iconRight: "🇮🇳", badge: "Gandhi Jayanti!", message: "Remembering peace, truth, and non-violence!", lightsCount: 18, palette: ["#fb923c", "#ffffff", "#22c55e", "#38bdf8"] },
+    "childrens-day": { className: "festival-newyear", iconLeft: "🎈", iconRight: "⭐", badge: "Happy Children's Day!", message: "Wishing every child joy, curiosity, and bright dreams!", lightsCount: 24, palette: ["#f43f5e", "#38bdf8", "#facc15", "#22c55e", "#a855f7"] },
+    "eid-al-fitr": { className: "festival-winter", iconLeft: "🌙", iconRight: "⭐", badge: "Eid al-Fitr Mubarak!", message: "Wishing peace, gratitude, feasts, and joy to every family!", lightsCount: 20, palette: ["#4ade80", "#fde047", "#bae6fd", "#ffffff"] },
+    "eid-al-adha": { className: "festival-winter", iconLeft: "🌙", iconRight: "✨", badge: "Eid al-Adha Mubarak!", message: "Blessings of compassion, generosity, and harmony!", lightsCount: 20, palette: ["#34d399", "#facc15", "#e0f2fe", "#ffffff"] },
+    "muharram": { className: "festival-winter", iconLeft: "🌙", iconRight: "🕯️", badge: "Muharram — Peace & Reflection", message: "Remembering sacrifice, unity, and spiritual reflection.", lightsCount: 16, palette: ["#94a3b8", "#38bdf8", "#e2e8f0"] },
+    "milad-un-nabi": { className: "festival-winter", iconLeft: "🌙", iconRight: "💚", badge: "Eid Milad-un-Nabi!", message: "Wishing kindness, compassion, and peace for all!", lightsCount: 18, palette: ["#22c55e", "#fde047", "#e0f2fe", "#ffffff"] },
+    "mahavir-jayanti": { className: "festival-winter", iconLeft: "🕊️", iconRight: "🪷", badge: "Happy Mahavir Jayanti!", message: "Wishing peace, ahimsa, and inner light!", lightsCount: 18, palette: ["#facc15", "#fde047", "#f8fafc", "#fb923c"] },
+    "good-friday": { className: "festival-winter", iconLeft: "✝️", iconRight: "🕯️", badge: "Good Friday", message: "A day of peace, reflection, grace, and hope.", lightsCount: 16, palette: ["#cbd5e1", "#bae6fd", "#ffffff"] },
+    "easter": { className: "festival-pongal", iconLeft: "🥚", iconRight: "🌸", badge: "Happy Easter!", message: "Celebrating hope, renewal, and springtime joy!", lightsCount: 22, palette: ["#f9a8d4", "#a5f3fc", "#fde047", "#bbf7d0"] }
+  };
+
   const ALL_FESTIVAL_IDS = [
     "winter",
     "christmas",
@@ -32,7 +97,8 @@
     "karthigai-deepam",
     "diwali",
     "guru-nanak-jayanti",
-    "farmers-harvest"
+    "farmers-harvest",
+    ...Object.keys(EXTRA_STATE_FESTIVALS)
   ];
 
   function getIstMonthDay(date) {
@@ -331,7 +397,7 @@
       }
     };
 
-    const cfg = CATALOG[active.id];
+    const cfg = CATALOG[active.id] || EXTRA_STATE_FESTIVALS[active.id];
     if (!cfg) return;
 
     const customTitle = typeof ctrl.festivalTitle === "string" ? ctrl.festivalTitle.trim() : "";

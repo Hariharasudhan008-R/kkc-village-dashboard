@@ -759,35 +759,108 @@
       <form id="dashboardControlsForm" class="stack-form">
         <div class="admin-two-col">
           <div class="field-group">
-            <label for="ctrlFestivalMode">Seasonal / Indian Festival Effect (25+ Festivals)</label>
+            <label for="ctrlFestivalMode">Seasonal / All-India State Festivals (Separate Entries)</label>
             <select id="ctrlFestivalMode" class="glass-select">
               <option value="auto">Automatic (IST Calendar Schedule)</option>
               <option value="off">Off (Normal Dashboard)</option>
-              <option value="winter">❄️ Winter Season</option>
-              <option value="christmas">🎄 Christmas</option>
-              <option value="newyear">🎆 New Year</option>
-              <option value="pongal">🏺 Thai Pongal</option>
-              <option value="mattu-pongal">🐄 Mattu Pongal</option>
-              <option value="uzhavar-thirunal">🌾 Uzhavar Thirunal</option>
-              <option value="republic-day">🇮🇳 Republic Day (Jan 26)</option>
-              <option value="thaipusam">🔱 Thaipusam</option>
-              <option value="mahashivratri">🕉️ Maha Shivaratri</option>
-              <option value="holi">🎨 Holi (Festival of Colors)</option>
-              <option value="ugadi-puthandu">🌿 Tamil Puthandu / Ugadi / Vishu</option>
-              <option value="ram-navami">🏹 Sri Rama Navami</option>
-              <option value="eid">🌙 Eid Mubarak</option>
-              <option value="buddha-purnima">🪷 Buddha Purnima</option>
-              <option value="aadi-perukku">🌊 Aadi Perukku</option>
-              <option value="independence-day">🇮🇳 Independence Day (Aug 15)</option>
-              <option value="raksha-bandhan">🧵 Raksha Bandhan</option>
-              <option value="krishna-janmashtami">🦚 Krishna Janmashtami</option>
-              <option value="ganesh-chaturthi">🐘 Vinayagar / Ganesh Chaturthi</option>
-              <option value="onam">🌼 Onam</option>
-              <option value="navratri-dussehra">🪔 Navratri / Ayudha Pooja / Dussehra</option>
-              <option value="karthigai-deepam">🪔 Karthigai Deepam</option>
-              <option value="diwali">🎇 Diwali / Deepavali</option>
-              <option value="guru-nanak-jayanti">✨ Guru Nanak Jayanti</option>
-              <option value="farmers-harvest">🎪 Village Thiruvizha &amp; Harvest</option>
+              <optgroup label="Tamil Nadu &amp; Puducherry">
+                <option value="bhogi">🔥 Bhogi</option>
+                <option value="pongal">🏺 Thai Pongal</option>
+                <option value="mattu-pongal">🐄 Mattu Pongal</option>
+                <option value="kaanum-pongal">👨‍👩‍👧‍👦 Kaanum Pongal</option>
+                <option value="uzhavar-thirunal">🌾 Uzhavar Thirunal</option>
+                <option value="thaipusam">🔱 Thaipusam</option>
+                <option value="panguni-uthiram">🔱 Panguni Uthiram</option>
+                <option value="tamil-puthandu">🥭 Tamil Puthandu</option>
+                <option value="chithirai-festival">🛕 Chithirai Festival (Madurai)</option>
+                <option value="vaikasi-visakam">🦚 Vaikasi Visakam</option>
+                <option value="aadi-perukku">🌊 Aadi Perukku</option>
+                <option value="aadi-velli">🪔 Aadi Velli</option>
+                <option value="vinayagar-chaturthi">🐘 Vinayagar Chaturthi</option>
+                <option value="navratri">🪔 Navratri</option>
+                <option value="ayudha-pooja">🛠️ Ayudha Pooja</option>
+                <option value="saraswati-pooja">📚 Saraswati Pooja</option>
+                <option value="vijayadashami">🏹 Vijayadashami</option>
+                <option value="karthigai-deepam">🪔 Karthigai Deepam</option>
+                <option value="vaikunta-ekadashi">🙏 Vaikunta Ekadashi</option>
+                <option value="margazhi-kolam">🌸 Margazhi Kolam</option>
+                <option value="farmers-harvest">🎪 Village Thiruvizha</option>
+              </optgroup>
+              <optgroup label="Kerala">
+                <option value="vishu">🌼 Vishu</option>
+                <option value="thrissur-pooram">🥁 Thrissur Pooram</option>
+                <option value="onam">🌼 Onam</option>
+                <option value="thiruvathira">🌺 Thiruvathira</option>
+                <option value="attukal-pongala">🏺 Attukal Pongala</option>
+              </optgroup>
+              <optgroup label="Andhra, Telangana &amp; Karnataka">
+                <option value="ugadi">🌿 Ugadi</option>
+                <option value="makar-sankranti">🪁 Makar Sankranti</option>
+                <option value="bathukamma">🌸 Bathukamma</option>
+                <option value="bonalu">🌺 Bonalu</option>
+                <option value="mysuru-dasara">👑 Mysuru Dasara</option>
+                <option value="varalakshmi-vratham">🪷 Varalakshmi Vratham</option>
+                <option value="hanuman-jayanti">🙏 Hanuman Jayanti</option>
+              </optgroup>
+              <optgroup label="Maharashtra, Gujarat &amp; Goa">
+                <option value="gudi-padwa">🚩 Gudi Padwa</option>
+                <option value="ganesh-chaturthi">🐘 Ganesh Chaturthi</option>
+                <option value="garba-night">💃 Garba Night</option>
+                <option value="uttarayan">🪁 Uttarayan (Kite Festival)</option>
+                <option value="sharad-purnima">🌕 Sharad Purnima</option>
+                <option value="rann-utsav">🏕️ Rann Utsav</option>
+                <option value="shigmo">🎭 Shigmo</option>
+              </optgroup>
+              <optgroup label="North, West &amp; Central India">
+                <option value="lohri">🔥 Lohri</option>
+                <option value="basant-panchami">🌼 Basant Panchami</option>
+                <option value="mahashivratri">🕉️ Maha Shivaratri</option>
+                <option value="holika-dahan">🔥 Holika Dahan</option>
+                <option value="holi">🎨 Holi</option>
+                <option value="ram-navami">🏹 Sri Rama Navami</option>
+                <option value="raksha-bandhan">🧵 Raksha Bandhan</option>
+                <option value="krishna-janmashtami">🦚 Krishna Janmashtami</option>
+                <option value="dussehra">🏹 Dussehra</option>
+                <option value="karwa-chauth">🌙 Karwa Chauth</option>
+                <option value="dhanteras">🪙 Dhanteras</option>
+                <option value="diwali">🎇 Diwali</option>
+                <option value="govardhan-pooja">🌸 Govardhan Pooja</option>
+                <option value="bhai-dooj">💖 Bhai Dooj</option>
+                <option value="chhath-puja">🌅 Chhath Puja</option>
+                <option value="teej">🌿 Teej</option>
+                <option value="baisakhi">🌾 Baisakhi</option>
+                <option value="guru-nanak-jayanti">✨ Guru Nanak Jayanti</option>
+              </optgroup>
+              <optgroup label="East &amp; North-East India">
+                <option value="durga-puja">🌺 Durga Puja</option>
+                <option value="kali-puja">🪔 Kali Puja</option>
+                <option value="pohela-boishakh">🌺 Pohela Boishakh</option>
+                <option value="rath-yatra">🛕 Rath Yatra</option>
+                <option value="bihu">🥁 Bihu</option>
+                <option value="hornbill-festival">🪶 Hornbill Festival</option>
+                <option value="losar">🏳️ Losar</option>
+                <option value="chapchar-kut">🎋 Chapchar Kut</option>
+                <option value="wangala">🥁 Wangala</option>
+                <option value="saga-dawa">🪷 Saga Dawa</option>
+                <option value="sangai-festival">🦌 Sangai Festival</option>
+              </optgroup>
+              <optgroup label="National, Seasonal &amp; Multi-Faith">
+                <option value="winter">❄️ Winter Season</option>
+                <option value="christmas">🎄 Christmas</option>
+                <option value="newyear">🎆 New Year</option>
+                <option value="republic-day">🇮🇳 Republic Day</option>
+                <option value="independence-day">🇮🇳 Independence Day</option>
+                <option value="gandhi-jayanti">🕊️ Gandhi Jayanti</option>
+                <option value="childrens-day">🎈 Children's Day</option>
+                <option value="eid-al-fitr">🌙 Eid al-Fitr</option>
+                <option value="eid-al-adha">🌙 Eid al-Adha</option>
+                <option value="muharram">🌙 Muharram</option>
+                <option value="milad-un-nabi">🌙 Eid Milad-un-Nabi</option>
+                <option value="buddha-purnima">🪷 Buddha Purnima</option>
+                <option value="mahavir-jayanti">🕊️ Mahavir Jayanti</option>
+                <option value="good-friday">✝️ Good Friday</option>
+                <option value="easter">🥚 Easter</option>
+              </optgroup>
             </select>
           </div>
           <div class="field-group">
@@ -912,6 +985,15 @@
               <option value="sukuna-cleave">Sukuna Dismantle &amp; Cleave Slash</option>
               <option value="gojo-infinity">Gojo Unlimited Void Expansion</option>
               <option value="off">Minimal / No Motion</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="ctrlHoverPopMode">Box Hover / Drag Pop Animation (Admin Only)</label>
+            <select id="ctrlHoverPopMode" class="glass-select">
+              <option value="smooth">Smooth Subtle Lift (1.01× Default)</option>
+              <option value="gentle-pop">Liquid Glass Soft Pop (1.03×)</option>
+              <option value="silk-glow">Silk Glow Only (No Lift)</option>
+              <option value="off">Off (Static Flat Boxes)</option>
             </select>
           </div>
           <div class="field-group">

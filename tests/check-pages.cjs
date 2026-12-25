@@ -344,6 +344,7 @@ for (const reqId of [
   'ctrlFontScale',
   'ctrlCornerStyle',
   'ctrlMotionMode',
+  'ctrlHoverPopMode',
   'ctrlAccentColor',
   'ctrlAnimeEffect',
   'ctrlShowStyleButton',

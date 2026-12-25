@@ -220,6 +220,9 @@
     } else if (window.VideoStyleStudio?.applyWithDefaults) {
       window.VideoStyleStudio.applyWithDefaults(ctrl);
     }
+    document.body.classList.remove("pop-mode-smooth", "pop-mode-gentle-pop", "pop-mode-silk-glow", "pop-mode-off");
+    const popMode = ["smooth", "gentle-pop", "silk-glow", "off"].includes(ctrl.hoverPopMode) ? ctrl.hoverPopMode : "smooth";
+    document.body.classList.add(`pop-mode-${popMode}`);
     updateTickerAndNextBus(data, ctrl);
     document.body.classList.remove("hide-liquid-orbs", "hide-bg-grid");
     document.documentElement.classList.remove("font-large", "font-small");
