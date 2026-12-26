@@ -190,7 +190,17 @@ window.VILLAGE_DATA = {
       "phone": ""
     }
   ],
-  "appVersion": "2.8.0",
+  "appVersion": "2.9.0",
+  "securityPolicy": {
+    "enabled": true,
+    "supportedVersion": "2.9.x",
+    "unsupportedVersion": "< 2.9.0",
+    "ackTimeline": "Within 48 hours",
+    "planTimeline": "Within 5 business days",
+    "advisoryUrl": "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/security/advisories/new",
+    "license": "GPL-3.0",
+    "licenseUrl": "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/blob/main/LICENSE"
+  },
   "highlights": [
     {
       "desc": "Green highway board marks the entrance to Karuppukurichi along the main road.",
