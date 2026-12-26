@@ -289,6 +289,17 @@
       return customVal || rawT(key);
     };
 
+    // Live App Version pill next to brand title (auto-syncs from Supabase / data / meta)
+    const verBadgeEl = document.getElementById("liveAppVersionBadge");
+    if (verBadgeEl) {
+      const metaVer = document.querySelector('meta[name="app-version"]')?.getAttribute("content") || "";
+      const liveVer = String(data.appVersion || metaVer || "4.1.0").trim().replace(/^v/i, "");
+      if (liveVer) {
+        verBadgeEl.textContent = `v${liveVer}`;
+        verBadgeEl.title = `Karuppukurichi Village Dashboard v${liveVer}`;
+      }
+    }
+
     // Browser title override (or default i18n)
     const customPageTitle = typeof uiText.pageTitle === "string" ? uiText.pageTitle.trim() : "";
     if (customPageTitle) {
