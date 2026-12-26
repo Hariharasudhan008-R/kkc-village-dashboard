@@ -10,18 +10,18 @@ for (const file of ['js/admin.js', 'js/app.js', 'js/content-api.js', 'js/i18n.js
 const published = JSON.parse(fs.readFileSync('data/published-content.json', 'utf8'));
 assert.ok(published.content && typeof published.content === 'object' && !Array.isArray(published.content));
 assert.ok(Number.isFinite(Date.parse(published.updated_at)));
-assert.equal(published.content.appVersion, '4.0.0', 'published-content.json must match v4.0.0');
+assert.equal(published.content.appVersion, '4.1.0', 'published-content.json must match v4.1.0');
 assert.ok(published.content.weatherAdvisory && typeof published.content.weatherAdvisory === 'object', 'weatherAdvisory missing');
 assert.ok(Array.isArray(published.content.officials), 'officials array missing');
 assert.ok(published.content.communityPoll && Array.isArray(published.content.communityPoll.options), 'communityPoll missing');
 assert.ok(published.content.securityPolicy && published.content.securityPolicy.license === 'GPL-3.0', 'securityPolicy GPL-3.0 missing');
-assert.equal(published.content.securityPolicy.supportedVersion, '4.0.x', 'supportedVersion must be 4.0.x');
+assert.equal(published.content.securityPolicy.supportedVersion, '4.1.x', 'supportedVersion must be 4.1.x');
 assert.ok(fs.existsSync('LICENSE'), 'LICENSE file missing');
 assert.ok(fs.existsSync('SECURITY.md'), 'SECURITY.md file missing');
 assert.ok(fs.existsSync('TERMS.md'), 'TERMS.md file missing');
 for (const page of ['index.html', 'admin.html']) {
   const html = fs.readFileSync(page, 'utf8');
-  assert.ok(html.includes('<meta name="app-version" content="4.0.0" />'), `${page} must declare app-version 4.0.0`);
+  assert.ok(html.includes('<meta name="app-version" content="4.1.0" />'), `${page} must declare app-version 4.1.0`);
 }
 
 for (const [page, script] of [['admin.html', 'js/admin.js'], ['index.html', 'js/app.js']]) {

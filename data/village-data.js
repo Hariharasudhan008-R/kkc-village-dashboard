@@ -190,11 +190,11 @@ window.VILLAGE_DATA = {
       "phone": ""
     }
   ],
-  "appVersion": "4.0.0",
+  "appVersion": "4.1.0",
   "securityPolicy": {
     "enabled": true,
-    "supportedVersion": "4.0.x",
-    "unsupportedVersion": "< 4.0.0",
+    "supportedVersion": "4.1.x",
+    "unsupportedVersion": "< 4.1.0",
     "ackTimeline": "Within 48 hours",
     "planTimeline": "Within 5 business days",
     "advisoryUrl": "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/security/advisories/new",

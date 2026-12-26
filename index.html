@@ -7,7 +7,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="robots" content="index, follow" />
-  <meta name="app-version" content="4.0.0" />
+  <meta name="app-version" content="4.1.0" />
   <meta name="description" content="Karuppukurichi Village Dashboard — daily bus timings, water supply, Poovalur post office, emergency helplines, news, events, voice notes, photos, and videos." />
   <link rel="canonical" href="https://kkc-village-dashboard-loard.vercel.app/" />
   <title>Kkc village dashboard</title>
@@ -238,6 +238,43 @@
           <h3 id="homePollQuestion" class="poll-question"></h3>
           <div id="homePollOptions" class="poll-options-list" role="radiogroup" aria-label="Community poll options"></div>
           <p id="homePollNote" class="sub-copy poll-note">Your selection is saved privately on this device.</p>
+        </article>
+      </div>
+
+      <!-- v4.1.0: Home Screen Security Policy, GPL-3.0 License & Terms Summary -->
+      <div id="homeScreenSecurityWrap">
+        <h3 class="section-label">🛡️ Security Policy, License &amp; Terms</h3>
+        <article class="glass-5 security-policy-card v28-pop-card">
+          <div class="sec-policy-head">
+            <div>
+              <span id="homeSecBadge" class="neon-pill">GPL-3.0 • Supported: 4.1.x</span>
+              <h3 class="sec-policy-title">Security Policy &amp; Open-Source License</h3>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="neon-btn sec-policy-btn" data-jump-section="security-policy">View Full Policy &amp; Terms →</button>
+              <a href="https://github.com/Hariharasudhan008-R/kkc-village-dashboard/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="glass-btn sec-policy-btn">GPL v3.0</a>
+            </div>
+          </div>
+          <div class="sec-policy-grid">
+            <div class="sec-policy-box">
+              <h4>Supported Versions</h4>
+              <table class="sec-version-table">
+                <thead><tr><th>Version</th><th>Supported</th></tr></thead>
+                <tbody>
+                  <tr><td id="homeSecSupCell">4.1.x</td><td><span class="sec-yes">Yes</span></td></tr>
+                  <tr><td id="homeSecUnsupCell">&lt; 4.1.0</td><td><span class="sec-no">No</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="sec-policy-box">
+              <h4>Response Timeline</h4>
+              <ul class="sec-list">
+                <li><strong>Acknowledgment:</strong> Within 48 hours</li>
+                <li><strong>Mitigation plan:</strong> Within 5 business days</li>
+                <li><strong>License:</strong> GNU GPL v3.0 (Open Source)</li>
+              </ul>
+            </div>
+          </div>
         </article>
       </div>
     </section>
@@ -613,9 +650,9 @@
         <article id="homeSecurityPolicyCard" class="glass-5 security-policy-card v28-pop-card">
           <div class="sec-policy-head">
             <div>
-              <span id="secPolicyBadge" class="neon-pill">GPL-3.0 • Supported: 4.0.x</span>
+              <span id="secPolicyBadge" class="neon-pill">GPL-3.0 • Supported: 4.1.x</span>
               <h2 id="secPolicyTitle" class="sec-policy-title">🛡️ Security Policy, License &amp; Terms</h2>
-              <p class="sub-copy">Karuppukurichi Village Dashboard (v4.0.0) — Security guidelines, GNU GPL v3.0 license details, and community terms of use.</p>
+              <p class="sub-copy">Karuppukurichi Village Dashboard (v4.1.0) — Security guidelines, GNU GPL v3.0 license details, and community terms of use.</p>
             </div>
             <div class="btn-row">
               <a id="secAdvisoryLink" href="https://github.com/Hariharasudhan008-R/kkc-village-dashboard/security/advisories/new" target="_blank" rel="noopener noreferrer" class="neon-btn sec-policy-btn">Report Privately ↗</a>
@@ -632,8 +669,8 @@
                   <tr><th>Version</th><th>Supported</th></tr>
                 </thead>
                 <tbody>
-                  <tr><td id="secSupportedVerCell">4.0.x</td><td><span class="sec-yes">Yes</span></td></tr>
-                  <tr><td id="secUnsupportedVerCell">&lt; 4.0.0</td><td><span class="sec-no">No</span></td></tr>
+                  <tr><td id="secSupportedVerCell">4.1.x</td><td><span class="sec-yes">Yes</span></td></tr>
+                  <tr><td id="secUnsupportedVerCell">&lt; 4.1.0</td><td><span class="sec-no">No</span></td></tr>
                 </tbody>
               </table>
             </div>

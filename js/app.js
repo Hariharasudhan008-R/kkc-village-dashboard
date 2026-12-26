@@ -1858,31 +1858,41 @@
       }
     }
 
-    // 4. Security Policy, GPL-3.0 License & Terms Tab (v2.10.0)
+    // 4. Security Policy, GPL-3.0 License & Terms (both Home Screen & dedicated tab, v4.1.0)
     const secWrap = document.getElementById("homeSecurityPolicyWrap");
+    const homeSecWrap = document.getElementById("homeScreenSecurityWrap");
     const secTab = document.querySelector('.nav-tab[data-section="security-policy"]');
     if (secWrap) {
       const sp = data.securityPolicy && typeof data.securityPolicy === "object" ? data.securityPolicy : {};
       if (sp.enabled === false) {
         secWrap.hidden = true;
+        if (homeSecWrap) homeSecWrap.hidden = true;
         if (secTab) secTab.hidden = true;
       } else {
         secWrap.hidden = false;
+        if (homeSecWrap) homeSecWrap.hidden = false;
         if (secTab && !hiddenSet.has("security-policy")) secTab.hidden = false;
-        const supVer = sp.supportedVersion || "4.0.x";
-        const unsupVer = sp.unsupportedVersion || "< 4.0.0";
+        const supVer = sp.supportedVersion || "4.1.x";
+        const unsupVer = sp.unsupportedVersion || "< 4.1.0";
         const badgeEl = document.getElementById("secPolicyBadge");
+        const homeBadgeEl = document.getElementById("homeSecBadge");
         const supCell = document.getElementById("secSupportedVerCell");
         const unsupCell = document.getElementById("secUnsupportedVerCell");
+        const homeSupCell = document.getElementById("homeSecSupCell");
+        const homeUnsupCell = document.getElementById("homeSecUnsupCell");
         const ackEl = document.getElementById("secAckTime");
         const planEl = document.getElementById("secPlanTime");
         const advLink = document.getElementById("secAdvisoryLink");
         const licLink = document.getElementById("secLicenseLink");
         const termsEl = document.getElementById("secTermsSummary");
         const termsLink = document.getElementById("secTermsLink");
-        if (badgeEl) badgeEl.textContent = `${sp.license || "GPL-3.0"} • Supported: ${supVer}`;
+        const badgeText = `${sp.license || "GPL-3.0"} • Supported: ${supVer}`;
+        if (badgeEl) badgeEl.textContent = badgeText;
+        if (homeBadgeEl) homeBadgeEl.textContent = badgeText;
         if (supCell) supCell.textContent = supVer;
         if (unsupCell) unsupCell.textContent = unsupVer;
+        if (homeSupCell) homeSupCell.textContent = supVer;
+        if (homeUnsupCell) homeUnsupCell.textContent = unsupVer;
         if (ackEl) ackEl.textContent = sp.ackTimeline || "Within 48 hours";
         if (planEl) planEl.textContent = sp.planTimeline || "Within 5 business days";
         if (advLink) advLink.href = safeHttpUrl(sp.advisoryUrl, "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/security/advisories/new");

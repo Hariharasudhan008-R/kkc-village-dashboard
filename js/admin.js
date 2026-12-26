@@ -158,7 +158,7 @@
           news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
           services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
           villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
-          appVersion: parsed.appVersion || base.appVersion || "4.0.0",
+          appVersion: parsed.appVersion || base.appVersion || "4.1.0",
           securityPolicy: {
             ...(base.securityPolicy || {}),
             ...(parsed.securityPolicy && typeof parsed.securityPolicy === "object" ? parsed.securityPolicy : {})
@@ -295,7 +295,7 @@
       news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
       services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
       villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
-      appVersion: parsed.appVersion || base.appVersion || "4.0.0",
+      appVersion: parsed.appVersion || base.appVersion || "4.1.0",
       securityPolicy: {
         ...(base.securityPolicy || {}),
         ...(parsed.securityPolicy && typeof parsed.securityPolicy === "object" ? parsed.securityPolicy : {})
@@ -4591,8 +4591,8 @@
     function populateSecurityPolicy() {
       const sp = data.securityPolicy && typeof data.securityPolicy === "object" ? data.securityPolicy : {};
       if (secEnabled) secEnabled.checked = sp.enabled !== false;
-      if (secSup) secSup.value = sp.supportedVersion || "4.0.x";
-      if (secUnsup) secUnsup.value = sp.unsupportedVersion || "< 4.0.0";
+      if (secSup) secSup.value = sp.supportedVersion || "4.1.x";
+      if (secUnsup) secUnsup.value = sp.unsupportedVersion || "< 4.1.0";
       if (secAck) secAck.value = sp.ackTimeline || "Within 48 hours";
       if (secPlan) secPlan.value = sp.planTimeline || "Within 5 business days";
       if (secAdvUrl) secAdvUrl.value = sp.advisoryUrl || "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/security/advisories/new";
@@ -4602,11 +4602,11 @@
     if (secForm) {
       secForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        data.appVersion = "4.0.0";
+        data.appVersion = "4.1.0";
         data.securityPolicy = {
           enabled: Boolean(secEnabled?.checked),
-          supportedVersion: cleanText(secSup?.value || "4.0.x"),
-          unsupportedVersion: cleanText(secUnsup?.value || "< 4.0.0"),
+          supportedVersion: cleanText(secSup?.value || "4.1.x"),
+          unsupportedVersion: cleanText(secUnsup?.value || "< 4.1.0"),
           ackTimeline: cleanText(secAck?.value || "Within 48 hours"),
           planTimeline: cleanText(secPlan?.value || "Within 5 business days"),
           advisoryUrl: safeHttpUrl(secAdvUrl?.value || "", "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/security/advisories/new"),

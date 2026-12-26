@@ -1,8 +1,8 @@
-# Karuppukurichi Village Dashboard `v4.0.0`
+# Karuppukurichi Village Dashboard `v4.1.0`
 
 A fast, mobile-first digital community portal for **Karuppukurichi** village (Poovalur Post, Avudaiyarkovil Taluk, Pudukkottai District, Tamil Nadu). Visitors can access daily village information without logging in, while authorized admins manage every word, photo, video, voice note, effect, and setting live through a Supabase-authenticated **Admin Studio**.
 
-- **Version:** `v4.0.0` (2026-12-26)
+- **Version:** `v4.1.0` (2026-12-26)
 - **License:** [GNU General Public License v3.0 (GPL-3.0)](LICENSE)
 - **Security Policy:** [`SECURITY.md`](SECURITY.md)
 - **Terms & Conditions:** [`TERMS.md`](TERMS.md)
@@ -61,6 +61,13 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
 
 ---
 
+## What's New in `v4.1.0` (2026-12-26)
+
+1. **🛡️ Security Policy on Both Home Screen & Dedicated Tab:** Added a compact Liquid Glass Security Policy, Supported Versions (`4.1.x` Yes / `< 4.1.0` No), and GPL-3.0 License card right on the **Home Screen** with a **`View Full Policy & Terms →`** button jumping straight to the full **`Security Policy`** tab.
+2. **Full Version & Database Sync (`v4.1.0`):** Updated `appVersion` and `securityPolicy` (`4.1.x` / `< 4.1.0`) across `index.html`, `admin.html`, `SECURITY.md`, `TERMS.md`, `data/`, `README.md`, `tests/check-pages.cjs`, live Supabase, GitHub Release `v4.1.0`, and Vercel Production.
+
+---
+
 ## What's New in `v4.0.0` (2026-12-26)
 
 1. **⚡ Non-Blocking Admin Save & GitHub Sync Fix:** Moved GitHub auto-sync out of the Supabase `saveQueue` lock into a debounced background queue (`scheduleGitHubSync`, `900ms`), parallelized blob/SHA calls in `api/sync-github.js`, and stopped `js/content-api.js` from clearing sessions on transient network errors — rapid Admin edits now save instantly without stalling or dropping login.
@@ -101,6 +108,7 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
 
 | Version | Date | Summary of Changes |
 | --- | --- | --- |
+| **`v4.1.0`** | **2026-12-26** | Added Security Policy & GPL-3.0 License card to the **Home Screen** alongside the dedicated **`Security Policy`** tab (`4.1.x` Yes / `< 4.1.0` No) and synced across GitHub, Supabase & Vercel. |
 | **`v4.0.0`** | **2026-12-26** | Fixed Admin rapid-edit save/sync lag (non-blocking debounced GitHub sync + parallel blob/SHA uploads + resilient session refresh) and upgraded Security Policy supported versions to **`4.0.x`** (`< 4.0.0` unsupported). |
 | **`v2.10.0`** | **2026-12-26** | Added dedicated **`Security Policy`** dashboard tab (`2.10.x` Yes / `< 2.10.0` No) containing **GNU GPL v3.0 License** details & custom **Terms & Conditions** (`TERMS.md`), editable in Admin Studio Section 22, and synced across GitHub, Supabase & Vercel. |
 | **`v2.9.0`** | **2026-12-26** | Added official **`SECURITY.md` Security Policy** (Dashboard card + Admin Section 22, `2.9.x` supported, private reporting, 48h/5d SLAs), **GNU GPL v3.0 `LICENSE`**, lazy-loading & preconnect speed optimizations, stale `formsubmit.co` cleanup, and full Supabase/GitHub `v2.9.0` release sync. |

@@ -6,8 +6,8 @@ Security fixes are provided for the latest stable release of **Karuppukurichi Vi
 
 | Version | Supported |
 | --- | --- |
-| `4.0.x` | :white_check_mark: Yes |
-| `< 4.0.0` | :x: No |
+| `4.1.x` | :white_check_mark: Yes |
+| `< 4.1.0` | :x: No |
 
 ## Reporting a Vulnerability
 
