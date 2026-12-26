@@ -1,0 +1,46 @@
+{
+  "name": "@hariharasudhan008-r/kkc-village-dashboard",
+  "version": "4.1.0",
+  "description": "Karuppukurichi Village Dashboard — fast, mobile-first digital community portal with live bus timings, water supply, weather, news, media gallery, 23-language translation, and secured Admin Studio.",
+  "homepage": "https://kkc-village-dashboard-loard.vercel.app/",
+  "license": "GPL-3.0-only",
+  "author": "Hariharasudhan R",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hariharasudhan008-R/kkc-village-dashboard.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "keywords": [
+    "karuppukurichi",
+    "village-dashboard",
+    "tamil-nadu",
+    "pudukkottai",
+    "community-portal",
+    "vercel",
+    "supabase"
+  ],
+  "files": [
+    "index.html",
+    "admin.html",
+    "css/",
+    "js/",
+    "data/",
+    "images/",
+    "api/",
+    "robots.txt",
+    "sitemap.xml",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md",
+    "TERMS.md"
+  ],
+  "scripts": {
+    "check": "node tests/check-pages.cjs",
+    "test": "node tests/check-pages.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

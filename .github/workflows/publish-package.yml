@@ -1,0 +1,45 @@
+name: Publish GitHub Package
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+  push:
+    branches: [main]
+    paths:
+      - "package.json"
+      - ".github/workflows/publish-package.yml"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish-npm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js for GitHub Packages
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          registry-url: "https://npm.pkg.github.com"
+          scope: "@hariharasudhan008-r"
+
+      - name: Validate dashboard
+        run: node tests/check-pages.cjs
+
+      - name: Publish package if version is not yet published
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PKG_NAME="$(node -p "require('./package.json').name")"
+          PKG_VER="$(node -p "require('./package.json').version")"
+          if npm view "${PKG_NAME}@${PKG_VER}" version >/dev/null 2>&1; then
+            echo "${PKG_NAME}@${PKG_VER} is already published on GitHub Packages."
+          else
+            npm publish
+            echo "Published ${PKG_NAME}@${PKG_VER} to GitHub Packages!"
+          fi
