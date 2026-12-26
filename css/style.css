@@ -6877,3 +6877,73 @@ body.motion-intensity-eco .poll-bar-fill {
   font-weight: 600;
   color: #a5f3fc;
 }
+
+/* =========================================================
+   📱 AUTO-DETECTED MOBILE PERFORMANCE MODE
+   Applied ONLY on .is-mobile-device (Windows/Desktop untouched!)
+   Eliminates stacked backdrop-filter GPU readbacks & orb lag
+   while preserving the Liquid Glass translucent look.
+   ========================================================= */
+.is-mobile-device .orb {
+  animation: none !important;
+  will-change: auto !important;
+  opacity: 0.34;
+}
+
+.is-mobile-device .glass-5,
+.is-mobile-device .topbar,
+.is-mobile-device .nav-bar,
+.is-mobile-device .info-card,
+.is-mobile-device .panel-card,
+.is-mobile-device .hero-card,
+.is-mobile-device .bus-hero-card,
+.is-mobile-device .quick-action-card,
+.is-mobile-device .village-ticker-bar,
+.is-mobile-device .next-bus-live-card,
+.is-mobile-device .v28-pop-card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: rgba(10, 18, 36, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 8px 20px rgba(2, 6, 23, 0.34);
+}
+
+.is-mobile-device.theme-light .glass-5,
+.is-mobile-device .theme-light .glass-5,
+.is-mobile-device .theme-light .topbar,
+.is-mobile-device .theme-light .nav-bar,
+.is-mobile-device .theme-light .info-card,
+.is-mobile-device .theme-light .panel-card,
+.is-mobile-device .theme-light .hero-card,
+.is-mobile-device .theme-light .bus-hero-card {
+  background-color: rgba(255, 255, 255, 0.9);
+}
+
+.is-mobile-device .glass-btn,
+.is-mobile-device .neon-btn,
+.is-mobile-device .nav-tab {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.is-mobile-device .page-section:not(.active) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+}
+
+.is-mobile-device .table-scroll,
+.is-mobile-device .nav-bar {
+  -webkit-overflow-scrolling: touch;
+}
+
+.is-mobile-device .glass-5:hover,
+.is-mobile-device .quick-action-card:hover,
+.is-mobile-device .next-bus-live-card:hover {
+  transform: none;
+}
+
+.is-mobile-device .page-section.active .cards-grid > * {
+  animation-duration: 0.2s !important;
+  animation-delay: 0s !important;
+}

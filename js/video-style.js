@@ -992,9 +992,13 @@
     bgCanvas.setAttribute("aria-hidden", "true");
     document.body.prepend(bgCanvas);
     bgCtx = bgCanvas.getContext("2d");
+    const isMobilePerf = () =>
+      Boolean(window.KK_IS_MOBILE) ||
+      window.innerWidth <= 900 ||
+      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
     const resize = () => {
       if (!bgCanvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobilePerf() ? 1 : 1.5);
       bgCanvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
       bgCanvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
       if (bgCtx) bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1037,9 +1041,18 @@
 
   function loopBg(ts) {
     if (!lastTs) lastTs = ts;
-    const dt = Math.min(0.05, (ts - lastTs) / 1000);
-    lastTs = ts;
+    const isMob =
+      Boolean(window.KK_IS_MOBILE) ||
+      window.innerWidth <= 900 ||
+      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+    const elapsed = ts - lastTs;
     const preset = getPreset(bgActiveId);
+    if (isMob && elapsed < 50 && bgActiveId !== "none" && !preset?.videoUrl && !REDUCED_MOTION) {
+      bgRaf = requestAnimationFrame(loopBg);
+      return;
+    }
+    const dt = Math.min(0.05, elapsed / 1000);
+    lastTs = ts;
     if (!bgPaused && !document.hidden && bgActiveId !== "none" && !preset?.videoUrl && bgCtx) {
       tAccum += dt * bgSpeed;
       renderFrame(bgCtx, window.innerWidth, window.innerHeight, bgActiveId, tAccum);

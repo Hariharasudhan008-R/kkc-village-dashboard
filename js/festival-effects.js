@@ -480,10 +480,16 @@
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
+    const isMobilePerf = () =>
+      Boolean(window.KK_IS_MOBILE) ||
+      window.innerWidth <= 900 ||
+      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+
     let width = 0;
     let height = 0;
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      const maxDpr = isMobilePerf() ? 1 : 1.25;
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = Math.floor(width * dpr);
@@ -718,6 +724,11 @@
     function tick(now) {
       rafId = 0;
       if (document.hidden) return;
+      const minFrameMs = isMobilePerf() ? 42 : 0;
+      if (minFrameMs > 0 && now - lastTime < minFrameMs) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
       const dt = Math.min(34, Math.max(4, now - lastTime)) / 16.667;
       lastTime = now;
 

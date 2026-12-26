@@ -1,4 +1,27 @@
 (function () {
+  // Auto-detect Mobile vs Desktop/Windows to apply mobile-only performance optimizations
+  function detectIsMobileDevice() {
+    const ua = navigator.userAgent || "";
+    const isMobileUA = /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile|BlackBerry/i.test(ua);
+    const isCoarse = Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+    const isNarrow = window.innerWidth <= 900;
+    return isMobileUA || (isCoarse && isNarrow) || isNarrow;
+  }
+
+  function applyDeviceModeClass() {
+    const isMobile = detectIsMobileDevice();
+    window.KK_IS_MOBILE = isMobile;
+    document.documentElement.classList.toggle("is-mobile-device", isMobile);
+    document.documentElement.classList.toggle("is-desktop-device", !isMobile);
+    if (document.body) {
+      document.body.classList.toggle("is-mobile-device", isMobile);
+      document.body.classList.toggle("is-desktop-device", !isMobile);
+    }
+  }
+  applyDeviceModeClass();
+  window.addEventListener("resize", applyDeviceModeClass, { passive: true });
+  window.addEventListener("orientationchange", applyDeviceModeClass, { passive: true });
+
   const DEFAULT_ANNOUNCEMENT =
     "Daily bus timings, drinking water supply schedules, post office details, and village updates — all in one place.";
   const DEFAULT_BUS_NOTE =

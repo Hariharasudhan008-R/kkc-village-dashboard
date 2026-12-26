@@ -6,6 +6,11 @@
    ========================================================= */
 (function () {
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const isTouchMobile =
+    Boolean(window.KK_IS_MOBILE) ||
+    (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+  if (isTouchMobile) return;
 
   const GLOW_SELECTOR = [
     ".quick-action-card",
