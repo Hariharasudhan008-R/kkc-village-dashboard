@@ -102,12 +102,12 @@ window.VILLAGE_DATA = {
     "slots": [
       {
         "area": "All Village Streets",
-        "time": "Coming soon...........",
+        "time": "Coming soon.",
         "title": "Morning Supply"
       },
       {
         "area": "All Village Streets",
-        "time": "Coming soon.........",
+        "time": "Coming soon.",
         "title": "Evening Supply"
       }
     ],
@@ -126,7 +126,7 @@ window.VILLAGE_DATA = {
     "busStandDesc": "Located at the Karuppukurichi main road entrance. All daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands.",
     "poovalurBusStandDesc": "Located at Poovalur near Karuppukurichi. Daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands."
   },
-  "savedAt": "2026-12-25T15:37:32.751Z",
+  "savedAt": "2026-12-26T05:00:41.238Z",
   "controls": {
     "cardStyle": "classic",
     "fontScale": "normal",
@@ -134,6 +134,8 @@ window.VILLAGE_DATA = {
     "layoutMode": "horizontal",
     "motionMode": "smooth",
     "showBgGrid": true,
+    "showTicker": true,
+    "tickerText": "",
     "videoStyle": "none",
     "accentColor": "",
     "animeEffect": "none",
@@ -141,7 +143,8 @@ window.VILLAGE_DATA = {
     "defaultLang": "en",
     "densityMode": "comfortable",
     "defaultTheme": "liquid-glass",
-    "festivalMode": "christmas",
+    "festivalMode": "winter",
+    "hoverPopMode": "smooth",
     "festivalTitle": "",
     "showLiveClock": true,
     "hiddenSections": [],
@@ -149,15 +152,18 @@ window.VILLAGE_DATA = {
     "showLiquidOrbs": true,
     "enableParticles": true,
     "festivalMessage": "",
+    "motionIntensity": "balanced",
+    "showNextBusCard": true,
     "showQuickAccess": true,
     "showShareButton": true,
     "showStyleButton": true,
     "showThemePicker": true,
+    "enableVideoStyle": true,
     "showLayoutPicker": true,
     "enableCopyProtect": true,
     "showFeedbackRating": true,
     "showLanguagePicker": true,
-    "festivalEffectStyle": "effect-1",
+    "festivalEffectStyle": "effect-2",
     "showDirectFeedbackLink": true
   },
   "location": {
@@ -191,18 +197,6 @@ window.VILLAGE_DATA = {
     }
   ],
   "appVersion": "4.1.0",
-  "securityPolicy": {
-    "enabled": true,
-    "supportedVersion": "4.1.x",
-    "unsupportedVersion": "< 4.1.0",
-    "ackTimeline": "Within 48 hours",
-    "planTimeline": "Within 5 business days",
-    "advisoryUrl": "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/security/advisories/new",
-    "license": "GPL-3.0",
-    "licenseUrl": "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/blob/main/LICENSE",
-    "termsUrl": "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/blob/main/TERMS.md",
-    "termsSummary": "By using Karuppukurichi Village Dashboard, you agree to these community terms:"
-  },
   "highlights": [
     {
       "desc": "Green highway board marks the entrance to Karuppukurichi along the main road.",
@@ -229,7 +223,7 @@ window.VILLAGE_DATA = {
     "feedbackLinkUrl": "",
     "feedbackLinkLabel": "Open Feedback Link"
   },
-  "lastUpdated": "2026-12-25",
+  "lastUpdated": "2026-12-26",
   "quickNotice": "",
   "talukOffice": {
     "name": "Avudaiyarkovil Taluk / VAO",
@@ -345,6 +339,18 @@ window.VILLAGE_DATA = {
   ],
   "villageImages": [],
   "villageVideos": [],
+  "securityPolicy": {
+    "enabled": true,
+    "license": "GPL-3.0",
+    "termsUrl": "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/blob/main/TERMS.md",
+    "licenseUrl": "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/blob/main/LICENSE",
+    "ackTimeline": "Within 48 hours",
+    "advisoryUrl": "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/security/advisories/new",
+    "planTimeline": "Within 5 business days",
+    "termsSummary": "By using Karuppukurichi Village Dashboard, you agree to these community terms:",
+    "supportedVersion": "4.1.x",
+    "unsupportedVersion": "< 4.1.0"
+  },
   "weatherAdvisory": {
     "lat": 10.0668053,
     "lon": 79.0934544,
