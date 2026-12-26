@@ -190,16 +190,18 @@ window.VILLAGE_DATA = {
       "phone": ""
     }
   ],
-  "appVersion": "2.9.0",
+  "appVersion": "2.10.0",
   "securityPolicy": {
     "enabled": true,
-    "supportedVersion": "2.9.x",
-    "unsupportedVersion": "< 2.9.0",
+    "supportedVersion": "2.10.x",
+    "unsupportedVersion": "< 2.10.0",
     "ackTimeline": "Within 48 hours",
     "planTimeline": "Within 5 business days",
     "advisoryUrl": "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/security/advisories/new",
     "license": "GPL-3.0",
-    "licenseUrl": "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/blob/main/LICENSE"
+    "licenseUrl": "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/blob/main/LICENSE",
+    "termsUrl": "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/blob/main/TERMS.md",
+    "termsSummary": "By using Karuppukurichi Village Dashboard, you agree to these community terms:"
   },
   "highlights": [
     {

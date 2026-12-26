@@ -6812,6 +6812,10 @@ body.motion-intensity-eco .poll-bar-fill {
   gap: 14px;
 }
 
+.sec-policy-lower {
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+}
+
 .sec-policy-box {
   padding: 14px 16px;
   border-radius: 16px;

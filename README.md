@@ -1,10 +1,11 @@
-# Karuppukurichi Village Dashboard `v2.9.0`
+# Karuppukurichi Village Dashboard `v2.10.0`
 
 A fast, mobile-first digital community portal for **Karuppukurichi** village (Poovalur Post, Avudaiyarkovil Taluk, Pudukkottai District, Tamil Nadu). Visitors can access daily village information without logging in, while authorized admins manage every word, photo, video, voice note, effect, and setting live through a Supabase-authenticated **Admin Studio**.
 
-- **Version:** `v2.9.0` (2026-12-26)
+- **Version:** `v2.10.0` (2026-12-26)
 - **License:** [GNU General Public License v3.0 (GPL-3.0)](LICENSE)
 - **Security Policy:** [`SECURITY.md`](SECURITY.md)
+- **Terms & Conditions:** [`TERMS.md`](TERMS.md)
 - **Live Website:** [kkc-village-dashboard-loard.vercel.app](https://kkc-village-dashboard-loard.vercel.app)
 - **Direct Feedback Form:** [kkc-village-dashboard-loard.vercel.app/#feedback](https://kkc-village-dashboard-loard.vercel.app/#feedback)
 - **Admin Studio:** [kkc-village-dashboard-loard.vercel.app/admin.html](https://kkc-village-dashboard-loard.vercel.app/admin.html)
@@ -60,6 +61,14 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
 
 ---
 
+## What's New in `v2.10.0` (2026-12-26)
+
+1. **🛡️ Dedicated `Security Policy` Dashboard Tab (`#security-policy`):** Moved Security Policy into its own clean top-level navigation tab inside the dashboard with **Supported Versions (`2.10.x` Yes / `< 2.10.0` No)**, Reporting Guidelines, and **Response Timeline** (`48 hours` / `5 business days`).
+2. **📜 Embedded GPL-3.0 License & Custom Terms (`TERMS.md`):** Added **License — GNU GPL v3.0** details and **Terms & Conditions** tailored specifically for Karuppukurichi Village Dashboard inside the Security Policy tab, plus a new [`TERMS.md`](TERMS.md) file and Admin Studio `Section 22` editing for the Terms summary.
+3. **Full Version & Database Sync (`v2.10.0`):** Updated `appVersion` and `securityPolicy` (`2.10.x` / `< 2.10.0`) across `index.html`, `admin.html`, `SECURITY.md`, `TERMS.md`, `data/`, `README.md`, `tests/check-pages.cjs`, live Supabase, GitHub Release `v2.10.0`, and Vercel Production.
+
+---
+
 ## What's New in `v2.9.0` (2026-12-26)
 
 1. **🛡️ Security Policy (`SECURITY.md` + Public Dashboard + Admin `Section 22`):** Published official Security Policy for **Karuppukurichi Village Dashboard** (`2.9.x` supported, `< 2.9.0` unsupported), private GitHub Security Advisory reporting, **48-hour acknowledgment** & **5 business-day mitigation plan** SLAs, editable right inside Admin Studio.
@@ -85,6 +94,7 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
 
 | Version | Date | Summary of Changes |
 | --- | --- | --- |
+| **`v2.10.0`** | **2026-12-26** | Added dedicated **`Security Policy`** dashboard tab (`2.10.x` Yes / `< 2.10.0` No) containing **GNU GPL v3.0 License** details & custom **Terms & Conditions** (`TERMS.md`), editable in Admin Studio Section 22, and synced across GitHub, Supabase & Vercel. |
 | **`v2.9.0`** | **2026-12-26** | Added official **`SECURITY.md` Security Policy** (Dashboard card + Admin Section 22, `2.9.x` supported, private reporting, 48h/5d SLAs), **GNU GPL v3.0 `LICENSE`**, lazy-loading & preconnect speed optimizations, stale `formsubmit.co` cleanup, and full Supabase/GitHub `v2.9.0` release sync. |
 | **`v2.8.0`** | **2026-12-25** | Added **Live Weather & Farming Advisory** (`/api/weather` Open-Meteo proxy + Welcome **`Open Map`** pin for `KARUPPUKKURICHY Central`), **Village Officials Directory**, **Community Quick Poll** (Admin Sections 19–21), **Avudaiyarkovil Taluk / VAO Office card** (`Location & Post` + Admin Section 10, exact Maps pin & `614618` address), enabled Paste across all inputs (Copy/Cut blocked), optimized glow drag lag, and synced `appVersion` to Supabase. |
 | **`v2.7.0`** | **2026-12-25** | Fixed `1280×800` header dropdown truncation (`English`, `Default Theme`, `Horizontal`), increased Admin auto-lock to **1 hour (`60:00`)**, upgraded shared Multi-Preset Style Manager + `beforeunload` guard, fixed Tamil `Native Place` placeholder clipping, added `scripts/local-server.cjs`, Google Search Console indexing (`sitemap.xml` / `robots.txt`), TOTP 2FA, 80+ separate All-India festivals, and 23 live Video Style loops. |

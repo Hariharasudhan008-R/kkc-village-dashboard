@@ -7,7 +7,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="robots" content="index, follow" />
-  <meta name="app-version" content="2.9.0" />
+  <meta name="app-version" content="2.10.0" />
   <meta name="description" content="Karuppukurichi Village Dashboard — daily bus timings, water supply, Poovalur post office, emergency helplines, news, events, voice notes, photos, and videos." />
   <link rel="canonical" href="https://kkc-village-dashboard-loard.vercel.app/" />
   <title>Kkc village dashboard</title>
@@ -80,6 +80,7 @@
     <button class="nav-tab" data-section="village-news" data-i18n="navNews">News & Alerts</button>
     <button class="nav-tab" data-section="voice-notes" data-i18n="navVoiceNotes">Voice Notes</button>
     <button class="nav-tab" data-section="services" data-i18n="navServices">Shops & Services</button>
+    <button class="nav-tab" data-section="security-policy" data-i18n="navSecurityPolicy">Security Policy</button>
     <span class="nav-liquid-pill" id="navLiquidPill" aria-hidden="true"></span>
   </nav>
 
@@ -237,60 +238,6 @@
           <h3 id="homePollQuestion" class="poll-question"></h3>
           <div id="homePollOptions" class="poll-options-list" role="radiogroup" aria-label="Community poll options"></div>
           <p id="homePollNote" class="sub-copy poll-note">Your selection is saved privately on this device.</p>
-        </article>
-      </div>
-
-      <!-- v2.9.0: Security Policy & GPL-3.0 License Card -->
-      <div id="homeSecurityPolicyWrap">
-        <h3 class="section-label">🛡️ Security Policy &amp; Open-Source License</h3>
-        <article id="homeSecurityPolicyCard" class="glass-5 security-policy-card v28-pop-card">
-          <div class="sec-policy-head">
-            <div>
-              <span id="secPolicyBadge" class="neon-pill">GPL-3.0 • Supported: 2.9.x</span>
-              <h3 id="secPolicyTitle" class="sec-policy-title">Karuppukurichi Village Dashboard — Security Policy</h3>
-            </div>
-            <div class="btn-row">
-              <a id="secAdvisoryLink" href="https://github.com/Hariharasudhan008-R/kkc-village-dashboard/security/advisories/new" target="_blank" rel="noopener noreferrer" class="neon-btn sec-policy-btn">Report Privately ↗</a>
-              <a id="secLicenseLink" href="https://github.com/Hariharasudhan008-R/kkc-village-dashboard/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="glass-btn sec-policy-btn">GPL v3.0 License</a>
-            </div>
-          </div>
-
-          <div class="sec-policy-grid">
-            <div class="sec-policy-box">
-              <h4>Supported Versions</h4>
-              <p class="sub-copy">Security fixes are provided for the latest stable release.</p>
-              <table class="sec-version-table">
-                <thead>
-                  <tr><th>Version</th><th>Supported</th></tr>
-                </thead>
-                <tbody>
-                  <tr><td id="secSupportedVerCell">2.9.x</td><td><span class="sec-yes">Yes</span></td></tr>
-                  <tr><td id="secUnsupportedVerCell">&lt; 2.9.0</td><td><span class="sec-no">No</span></td></tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="sec-policy-box">
-              <h4>Reporting a Vulnerability</h4>
-              <p class="sub-copy">Please report privately instead of opening a public issue. Include:</p>
-              <ul class="sec-list">
-                <li>Description of the vulnerability</li>
-                <li>Affected versions and components</li>
-                <li>Steps to reproduce or proof-of-concept</li>
-                <li>Potential impact assessment</li>
-              </ul>
-            </div>
-
-            <div class="sec-policy-box">
-              <h4>Response Timeline</h4>
-              <ul class="sec-list">
-                <li><strong>Initial acknowledgment:</strong> <span id="secAckTime">Within 48 hours</span></li>
-                <li><strong>Assessment &amp; mitigation plan:</strong> <span id="secPlanTime">Within 5 business days</span></li>
-                <li><strong>Public disclosure:</strong> Coordinated after a patched release is published</li>
-              </ul>
-              <p class="sec-thanks">Thank you for helping keep Karuppukurichi Village Dashboard secure for all users.</p>
-            </div>
-          </div>
         </article>
       </div>
     </section>
@@ -657,6 +604,88 @@
           Local shops, ration store, school, hospital, electrician, plumber, and essential village contacts will be listed here.
         </p>
         <div id="servicesGrid" class="cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- SECURITY POLICY, LICENSE & TERMS SECTION (v2.10.0) -->
+    <section id="security-policy" class="page-section">
+      <div id="homeSecurityPolicyWrap">
+        <article id="homeSecurityPolicyCard" class="glass-5 security-policy-card v28-pop-card">
+          <div class="sec-policy-head">
+            <div>
+              <span id="secPolicyBadge" class="neon-pill">GPL-3.0 • Supported: 2.10.x</span>
+              <h2 id="secPolicyTitle" class="sec-policy-title">🛡️ Security Policy, License &amp; Terms</h2>
+              <p class="sub-copy">Karuppukurichi Village Dashboard (v2.10.0) — Security guidelines, GNU GPL v3.0 license details, and community terms of use.</p>
+            </div>
+            <div class="btn-row">
+              <a id="secAdvisoryLink" href="https://github.com/Hariharasudhan008-R/kkc-village-dashboard/security/advisories/new" target="_blank" rel="noopener noreferrer" class="neon-btn sec-policy-btn">Report Privately ↗</a>
+              <a id="secLicenseLink" href="https://github.com/Hariharasudhan008-R/kkc-village-dashboard/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="glass-btn sec-policy-btn">GPL v3.0 License</a>
+            </div>
+          </div>
+
+          <div class="sec-policy-grid">
+            <div class="sec-policy-box">
+              <h4>Supported Versions</h4>
+              <p class="sub-copy">Security fixes are provided for the latest stable release.</p>
+              <table class="sec-version-table">
+                <thead>
+                  <tr><th>Version</th><th>Supported</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td id="secSupportedVerCell">2.10.x</td><td><span class="sec-yes">Yes</span></td></tr>
+                  <tr><td id="secUnsupportedVerCell">&lt; 2.10.0</td><td><span class="sec-no">No</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="sec-policy-box">
+              <h4>Reporting a Vulnerability</h4>
+              <p class="sub-copy">Please report privately instead of opening a public issue. Include:</p>
+              <ul class="sec-list">
+                <li>Description of the vulnerability</li>
+                <li>Affected versions and components</li>
+                <li>Steps to reproduce or proof-of-concept</li>
+                <li>Potential impact assessment</li>
+              </ul>
+            </div>
+
+            <div class="sec-policy-box">
+              <h4>Response Timeline</h4>
+              <ul class="sec-list">
+                <li><strong>Initial acknowledgment:</strong> <span id="secAckTime">Within 48 hours</span></li>
+                <li><strong>Assessment &amp; mitigation plan:</strong> <span id="secPlanTime">Within 5 business days</span></li>
+                <li><strong>Public disclosure:</strong> Coordinated after a patched release is published</li>
+              </ul>
+              <p class="sec-thanks">Thank you for helping keep Karuppukurichi Village Dashboard secure for all users.</p>
+            </div>
+          </div>
+
+          <div class="sec-policy-grid sec-policy-lower">
+            <div class="sec-policy-box">
+              <h4>📜 License — GNU GPL v3.0</h4>
+              <p class="sub-copy">This open-source project is distributed under the <strong>GNU General Public License v3.0 (GPL-3.0)</strong>.</p>
+              <ul class="sec-list">
+                <li><strong>Freedom to use &amp; study:</strong> Anyone may inspect, run, and learn from the source code.</li>
+                <li><strong>Share-alike (copyleft):</strong> Modified or derivative distributions must remain open-source under GPL-3.0.</li>
+                <li><strong>Attribution &amp; notice:</strong> Keep copyright, license notices, and source-change disclosures intact.</li>
+                <li><strong>No warranty:</strong> Software is provided “as is” without warranty of any kind.</li>
+              </ul>
+            </div>
+
+            <div class="sec-policy-box">
+              <h4>📋 Terms &amp; Conditions</h4>
+              <p id="secTermsSummary" class="sub-copy">By using Karuppukurichi Village Dashboard, you agree to these community terms:</p>
+              <ul class="sec-list">
+                <li><strong>Informational service:</strong> Bus timings, water supply schedules, weather, and office hours are community updates and may change without prior notice.</li>
+                <li><strong>Weather &amp; maps:</strong> Live weather is fetched from Open-Meteo and map pins link to Google Maps as convenience references.</li>
+                <li><strong>Acceptable use:</strong> Do not attempt unauthorized access to Admin Studio, spam the feedback form, or misuse village contacts.</li>
+                <li><strong>Privacy &amp; polls:</strong> Feedback submissions are sent only to the village admin email. Quick Poll votes stay privately on your own device.</li>
+                <li><strong>Content &amp; copy rules:</strong> Input boxes allow Paste for convenience; unauthorized scraping or copying of protected village content is prohibited.</li>
+              </ul>
+              <a id="secTermsLink" href="https://github.com/Hariharasudhan008-R/kkc-village-dashboard/blob/main/TERMS.md" target="_blank" rel="noopener noreferrer" class="glass-btn sec-policy-btn" style="align-self:flex-start;margin-top:6px;">Read Full TERMS.md ↗</a>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
   </main>

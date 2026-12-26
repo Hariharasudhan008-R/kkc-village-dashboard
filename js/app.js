@@ -1858,16 +1858,19 @@
       }
     }
 
-    // 4. Security Policy & GPL-3.0 License Card (v2.9.0)
+    // 4. Security Policy, GPL-3.0 License & Terms Tab (v2.10.0)
     const secWrap = document.getElementById("homeSecurityPolicyWrap");
+    const secTab = document.querySelector('.nav-tab[data-section="security-policy"]');
     if (secWrap) {
       const sp = data.securityPolicy && typeof data.securityPolicy === "object" ? data.securityPolicy : {};
       if (sp.enabled === false) {
         secWrap.hidden = true;
+        if (secTab) secTab.hidden = true;
       } else {
         secWrap.hidden = false;
-        const supVer = sp.supportedVersion || "2.9.x";
-        const unsupVer = sp.unsupportedVersion || "< 2.9.0";
+        if (secTab && !hiddenSet.has("security-policy")) secTab.hidden = false;
+        const supVer = sp.supportedVersion || "2.10.x";
+        const unsupVer = sp.unsupportedVersion || "< 2.10.0";
         const badgeEl = document.getElementById("secPolicyBadge");
         const supCell = document.getElementById("secSupportedVerCell");
         const unsupCell = document.getElementById("secUnsupportedVerCell");
@@ -1875,6 +1878,8 @@
         const planEl = document.getElementById("secPlanTime");
         const advLink = document.getElementById("secAdvisoryLink");
         const licLink = document.getElementById("secLicenseLink");
+        const termsEl = document.getElementById("secTermsSummary");
+        const termsLink = document.getElementById("secTermsLink");
         if (badgeEl) badgeEl.textContent = `${sp.license || "GPL-3.0"} • Supported: ${supVer}`;
         if (supCell) supCell.textContent = supVer;
         if (unsupCell) unsupCell.textContent = unsupVer;
@@ -1882,6 +1887,8 @@
         if (planEl) planEl.textContent = sp.planTimeline || "Within 5 business days";
         if (advLink) advLink.href = safeHttpUrl(sp.advisoryUrl, "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/security/advisories/new");
         if (licLink) licLink.href = safeHttpUrl(sp.licenseUrl, "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/blob/main/LICENSE");
+        if (termsEl && sp.termsSummary) termsEl.textContent = sp.termsSummary;
+        if (termsLink) termsLink.href = safeHttpUrl(sp.termsUrl, "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/blob/main/TERMS.md");
       }
     }
   }

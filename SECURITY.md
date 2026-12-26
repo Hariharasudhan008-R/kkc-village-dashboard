@@ -6,8 +6,8 @@ Security fixes are provided for the latest stable release of **Karuppukurichi Vi
 
 | Version | Supported |
 | --- | --- |
-| `2.9.x` | :white_check_mark: Yes |
-| `< 2.9.0` | :x: No |
+| `2.10.x` | :white_check_mark: Yes |
+| `< 2.10.0` | :x: No |
 
 ## Reporting a Vulnerability
 
@@ -33,3 +33,7 @@ Thank you for helping keep **Karuppukurichi Village Dashboard** secure for all u
 ## License
 
 This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see [`LICENSE`](LICENSE) for full details.
+
+## Terms & Conditions
+
+Usage terms and disclaimers for Karuppukurichi Village Dashboard are documented in [`TERMS.md`](TERMS.md).
