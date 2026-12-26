@@ -1869,8 +1869,8 @@
       } else {
         secWrap.hidden = false;
         if (secTab && !hiddenSet.has("security-policy")) secTab.hidden = false;
-        const supVer = sp.supportedVersion || "2.10.x";
-        const unsupVer = sp.unsupportedVersion || "< 2.10.0";
+        const supVer = sp.supportedVersion || "4.0.x";
+        const unsupVer = sp.unsupportedVersion || "< 4.0.0";
         const badgeEl = document.getElementById("secPolicyBadge");
         const supCell = document.getElementById("secSupportedVerCell");
         const unsupCell = document.getElementById("secUnsupportedVerCell");

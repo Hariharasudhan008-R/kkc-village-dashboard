@@ -111,19 +111,26 @@ async function commitFilesToGitHub(fetchImpl, token, repo, branch, files, messag
   if (!baseTreeSha) throw new Error("Unable to resolve base Git tree.");
 
   const treeItems = [];
-  for (const file of files) {
-    const blob = await githubRequest(fetchImpl, token, `/repos/${repo}/git/blobs`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content: file.content, encoding: "utf-8" })
-    });
-    const existingSha = await getExistingBlobSha(fetchImpl, token, repo, branch, file.path);
-    if (existingSha !== blob.sha) {
+  const prepared = await Promise.all(
+    files.map(async (file) => {
+      const [blob, existingSha] = await Promise.all([
+        githubRequest(fetchImpl, token, `/repos/${repo}/git/blobs`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: file.content, encoding: "utf-8" })
+        }),
+        getExistingBlobSha(fetchImpl, token, repo, branch, file.path)
+      ]);
+      return { path: file.path, blobSha: blob.sha, existingSha };
+    })
+  );
+  for (const item of prepared) {
+    if (item.existingSha !== item.blobSha) {
       treeItems.push({
-        path: file.path,
+        path: item.path,
         mode: "100644",
         type: "blob",
-        sha: blob.sha
+        sha: item.blobSha
       });
     }
   }

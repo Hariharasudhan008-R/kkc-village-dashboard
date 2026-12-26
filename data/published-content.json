@@ -191,11 +191,11 @@
         "phone": ""
       }
     ],
-    "appVersion": "2.10.0",
+    "appVersion": "4.0.0",
     "securityPolicy": {
       "enabled": true,
-      "supportedVersion": "2.10.x",
-      "unsupportedVersion": "< 2.10.0",
+      "supportedVersion": "4.0.x",
+      "unsupportedVersion": "< 4.0.0",
       "ackTimeline": "Within 48 hours",
       "planTimeline": "Within 5 business days",
       "advisoryUrl": "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/security/advisories/new",

@@ -75,7 +75,10 @@
       });
       return storeSession(refreshed);
     } catch (error) {
-      sessionStorage.removeItem(SESSION_KEY);
+      // Only wipe session if auth server explicitly rejects the refresh token
+      if (error.status === 400 || error.status === 401 || error.status === 403) {
+        sessionStorage.removeItem(SESSION_KEY);
+      }
       throw error;
     }
   }

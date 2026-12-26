@@ -1,6 +1,6 @@
 # Terms & Conditions — Karuppukurichi Village Dashboard
 
-**Effective Version:** `v2.10.0`  
+**Effective Version:** `v4.0.0`  
 **Last Updated:** `2026-12-26`  
 **License:** GNU General Public License v3.0 (`GPL-3.0`)
 

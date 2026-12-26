@@ -158,7 +158,7 @@
           news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
           services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
           villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
-          appVersion: parsed.appVersion || base.appVersion || "2.10.0",
+          appVersion: parsed.appVersion || base.appVersion || "4.0.0",
           securityPolicy: {
             ...(base.securityPolicy || {}),
             ...(parsed.securityPolicy && typeof parsed.securityPolicy === "object" ? parsed.securityPolicy : {})
@@ -295,7 +295,7 @@
       news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
       services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
       villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
-      appVersion: parsed.appVersion || base.appVersion || "2.10.0",
+      appVersion: parsed.appVersion || base.appVersion || "4.0.0",
       securityPolicy: {
         ...(base.securityPolicy || {}),
         ...(parsed.securityPolicy && typeof parsed.securityPolicy === "object" ? parsed.securityPolicy : {})
@@ -406,6 +406,37 @@
     }
   }
 
+  let ghSyncTimer = null;
+  let ghSyncInFlight = false;
+  let ghSyncQueued = false;
+
+  function scheduleGitHubSync(session) {
+    if (!window.VillageContent?.syncToGitHub) return;
+    if (githubSyncStatus) {
+      githubSyncStatus.className = "muted-tag";
+      githubSyncStatus.textContent = "Queued GitHub sync…";
+    }
+    if (ghSyncTimer) clearTimeout(ghSyncTimer);
+    ghSyncTimer = setTimeout(async () => {
+      ghSyncTimer = null;
+      if (ghSyncInFlight) {
+        ghSyncQueued = true;
+        return;
+      }
+      ghSyncInFlight = true;
+      try {
+        const activeSession = (await window.VillageContent.getSession().catch(() => null)) || session || adminSession;
+        if (activeSession) await runGitHubSync(activeSession);
+      } finally {
+        ghSyncInFlight = false;
+        if (ghSyncQueued) {
+          ghSyncQueued = false;
+          scheduleGitHubSync(adminSession);
+        }
+      }
+    }, 900);
+  }
+
   async function persistLocal(msg, showPublishReminder = true) {
     if (typeof renderAdminStats === "function") renderAdminStats();
     const sequence = ++editSequence;
@@ -443,14 +474,9 @@
         if (databaseStatus) databaseStatus.textContent = `Last saved to Supabase: ${new Date(saved.updated_at).toLocaleString()}`;
         if (publishBanner) publishBanner.hidden = true;
 
-        const ghSync = await runGitHubSync(session);
-        const ghSummary = ghSync.ok
-          ? ghSync.result?.status === "unchanged"
-            ? "GitHub already up to date."
-            : "Auto-synced to GitHub!"
-          : ghSync.notConfigured
-            ? "Saved to Supabase (add GITHUB_TOKEN in Vercel for instant GitHub commit)."
-            : `Saved to Supabase (GitHub sync failed: ${ghSync.error?.message || "error"}).`;
+        // Non-blocking debounced GitHub sync so rapid Admin edits never stall saveQueue!
+        scheduleGitHubSync(session);
+        const ghSummary = "GitHub sync queued in background.";
 
         if (statusEl) {
           statusEl.className = draftError || localError ? "error-text" : "success-text";
@@ -458,7 +484,7 @@
         }
         updatePublishSummary(`${msg || "Changes saved."} ${ghSummary}`);
         setUnsavedState(false);
-        await refreshAudit();
+        refreshAudit().catch(() => {});
         return true;
       } catch (error) {
         const conflict = error.code === "40001" || /changed on the server/i.test(error.message);
@@ -4565,8 +4591,8 @@
     function populateSecurityPolicy() {
       const sp = data.securityPolicy && typeof data.securityPolicy === "object" ? data.securityPolicy : {};
       if (secEnabled) secEnabled.checked = sp.enabled !== false;
-      if (secSup) secSup.value = sp.supportedVersion || "2.10.x";
-      if (secUnsup) secUnsup.value = sp.unsupportedVersion || "< 2.10.0";
+      if (secSup) secSup.value = sp.supportedVersion || "4.0.x";
+      if (secUnsup) secUnsup.value = sp.unsupportedVersion || "< 4.0.0";
       if (secAck) secAck.value = sp.ackTimeline || "Within 48 hours";
       if (secPlan) secPlan.value = sp.planTimeline || "Within 5 business days";
       if (secAdvUrl) secAdvUrl.value = sp.advisoryUrl || "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/security/advisories/new";
@@ -4576,11 +4602,11 @@
     if (secForm) {
       secForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        data.appVersion = "2.10.0";
+        data.appVersion = "4.0.0";
         data.securityPolicy = {
           enabled: Boolean(secEnabled?.checked),
-          supportedVersion: cleanText(secSup?.value || "2.10.x"),
-          unsupportedVersion: cleanText(secUnsup?.value || "< 2.10.0"),
+          supportedVersion: cleanText(secSup?.value || "4.0.x"),
+          unsupportedVersion: cleanText(secUnsup?.value || "< 4.0.0"),
           ackTimeline: cleanText(secAck?.value || "Within 48 hours"),
           planTimeline: cleanText(secPlan?.value || "Within 5 business days"),
           advisoryUrl: safeHttpUrl(secAdvUrl?.value || "", "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/security/advisories/new"),
