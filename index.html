@@ -7,12 +7,12 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="robots" content="index, follow" />
-  <meta name="app-version" content="2.8.0" />
+  <meta name="app-version" content="2.9.0" />
   <meta name="description" content="Karuppukurichi Village Dashboard — daily bus timings, water supply, Poovalur post office, emergency helplines, news, events, voice notes, photos, and videos." />
   <link rel="canonical" href="https://kkc-village-dashboard-loard.vercel.app/" />
   <title>Kkc village dashboard</title>
-  <link rel="preconnect" href="https://formsubmit.co" crossorigin />
-  <link rel="dns-prefetch" href="https://formsubmit.co" />
+  <link rel="preconnect" href="https://api.web3forms.com" crossorigin />
+  <link rel="dns-prefetch" href="https://api.open-meteo.com" />
   <link rel="icon" type="image/png" href="images/logo.png" />
   <link rel="apple-touch-icon" href="images/logo.png" />
   <link rel="stylesheet" href="css/style.css" />
@@ -117,6 +117,8 @@
             src="images/road-board.png"
             alt="Karuppukurichi Road Name Board"
             class="road-board-img"
+            decoding="async"
+            fetchpriority="high"
           />
           <span class="photo-tag" data-i18n="roadBoardTag">Village Road Board</span>
         </div>
@@ -237,6 +239,60 @@
           <p id="homePollNote" class="sub-copy poll-note">Your selection is saved privately on this device.</p>
         </article>
       </div>
+
+      <!-- v2.9.0: Security Policy & GPL-3.0 License Card -->
+      <div id="homeSecurityPolicyWrap">
+        <h3 class="section-label">🛡️ Security Policy &amp; Open-Source License</h3>
+        <article id="homeSecurityPolicyCard" class="glass-5 security-policy-card v28-pop-card">
+          <div class="sec-policy-head">
+            <div>
+              <span id="secPolicyBadge" class="neon-pill">GPL-3.0 • Supported: 2.9.x</span>
+              <h3 id="secPolicyTitle" class="sec-policy-title">Karuppukurichi Village Dashboard — Security Policy</h3>
+            </div>
+            <div class="btn-row">
+              <a id="secAdvisoryLink" href="https://github.com/Hariharasudhan008-R/kkc-village-dashboard/security/advisories/new" target="_blank" rel="noopener noreferrer" class="neon-btn sec-policy-btn">Report Privately ↗</a>
+              <a id="secLicenseLink" href="https://github.com/Hariharasudhan008-R/kkc-village-dashboard/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="glass-btn sec-policy-btn">GPL v3.0 License</a>
+            </div>
+          </div>
+
+          <div class="sec-policy-grid">
+            <div class="sec-policy-box">
+              <h4>Supported Versions</h4>
+              <p class="sub-copy">Security fixes are provided for the latest stable release.</p>
+              <table class="sec-version-table">
+                <thead>
+                  <tr><th>Version</th><th>Supported</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td id="secSupportedVerCell">2.9.x</td><td><span class="sec-yes">Yes</span></td></tr>
+                  <tr><td id="secUnsupportedVerCell">&lt; 2.9.0</td><td><span class="sec-no">No</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="sec-policy-box">
+              <h4>Reporting a Vulnerability</h4>
+              <p class="sub-copy">Please report privately instead of opening a public issue. Include:</p>
+              <ul class="sec-list">
+                <li>Description of the vulnerability</li>
+                <li>Affected versions and components</li>
+                <li>Steps to reproduce or proof-of-concept</li>
+                <li>Potential impact assessment</li>
+              </ul>
+            </div>
+
+            <div class="sec-policy-box">
+              <h4>Response Timeline</h4>
+              <ul class="sec-list">
+                <li><strong>Initial acknowledgment:</strong> <span id="secAckTime">Within 48 hours</span></li>
+                <li><strong>Assessment &amp; mitigation plan:</strong> <span id="secPlanTime">Within 5 business days</span></li>
+                <li><strong>Public disclosure:</strong> Coordinated after a patched release is published</li>
+              </ul>
+              <p class="sec-thanks">Thank you for helping keep Karuppukurichi Village Dashboard secure for all users.</p>
+            </div>
+          </div>
+        </article>
+      </div>
     </section>
 
     <!-- BUS TIMINGS SECTION: 2nd Photo (Bus Stand Place) -->
@@ -248,6 +304,8 @@
             src="images/bus-stand.png"
             alt="Karuppukurichi Bus Stand Place"
             class="bus-stand-img"
+            loading="lazy"
+            decoding="async"
           />
           <span class="photo-tag" data-i18n="busStandTag">Karuppukurichi Bus Stand</span>
         </div>
@@ -298,6 +356,8 @@
             src="images/poovalur-bus-stand.jpg"
             alt="Poovalur Bus Stand Place"
             class="bus-stand-img"
+            loading="lazy"
+            decoding="async"
           />
           <span class="photo-tag" data-i18n="poovalurBusStandTag">Poovalur Bus Stand</span>
         </div>
@@ -362,6 +422,8 @@
               src="images/village-address.jpg"
               alt="Karuppukurichi Village"
               class="village-address-img"
+              loading="lazy"
+              decoding="async"
             />
             <span class="photo-tag" data-i18n="villageTitle">Karuppukurichi</span>
           </div>
@@ -376,6 +438,8 @@
               src="images/post-office.jpg"
               alt="Poovalur Post Office"
               class="post-office-img"
+              loading="lazy"
+              decoding="async"
             />
             <span class="photo-tag" data-i18n="postOfficeTag">Poovalur Post Office</span>
           </div>
@@ -390,6 +454,8 @@
               src="images/taluk-office.jpg"
               alt="Avudaiyarkovil Taluk Office"
               class="post-office-img"
+              loading="lazy"
+              decoding="async"
             />
             <span class="photo-tag" id="talukOfficePhotoTag">Revenue &amp; Village Officer</span>
           </div>

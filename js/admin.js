@@ -158,7 +158,11 @@
           news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
           services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
           villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
-          appVersion: parsed.appVersion || base.appVersion || "2.8.0",
+          appVersion: parsed.appVersion || base.appVersion || "2.9.0",
+          securityPolicy: {
+            ...(base.securityPolicy || {}),
+            ...(parsed.securityPolicy && typeof parsed.securityPolicy === "object" ? parsed.securityPolicy : {})
+          },
           weatherAdvisory: {
             ...(base.weatherAdvisory || {}),
             ...(parsed.weatherAdvisory && typeof parsed.weatherAdvisory === "object" ? parsed.weatherAdvisory : {})
@@ -291,7 +295,11 @@
       news: Array.isArray(parsed.news) ? parsed.news : base.news || [],
       services: Array.isArray(parsed.services) ? parsed.services : base.services || [],
       villageLinks: Array.isArray(parsed.villageLinks) ? parsed.villageLinks : base.villageLinks || [],
-      appVersion: parsed.appVersion || base.appVersion || "2.8.0",
+      appVersion: parsed.appVersion || base.appVersion || "2.9.0",
+      securityPolicy: {
+        ...(base.securityPolicy || {}),
+        ...(parsed.securityPolicy && typeof parsed.securityPolicy === "object" ? parsed.securityPolicy : {})
+      },
       weatherAdvisory: {
         ...(base.weatherAdvisory || {}),
         ...(parsed.weatherAdvisory && typeof parsed.weatherAdvisory === "object" ? parsed.weatherAdvisory : {})
@@ -4540,7 +4548,48 @@
       populateWeather();
       renderOfficialsList();
       populatePoll();
+      populateSecurityPolicy();
     };
+
+    // 22. Security Policy & GPL-3.0 License (v2.9.0)
+    const secForm = document.getElementById("securityPolicyForm");
+    const secEnabled = document.getElementById("secEnabledCheck");
+    const secSup = document.getElementById("secSupportedVerInput");
+    const secUnsup = document.getElementById("secUnsupportedVerInput");
+    const secAck = document.getElementById("secAckInput");
+    const secPlan = document.getElementById("secPlanInput");
+    const secAdvUrl = document.getElementById("secAdvisoryUrlInput");
+    const secStatus = document.getElementById("secPolicySaveStatus");
+
+    function populateSecurityPolicy() {
+      const sp = data.securityPolicy && typeof data.securityPolicy === "object" ? data.securityPolicy : {};
+      if (secEnabled) secEnabled.checked = sp.enabled !== false;
+      if (secSup) secSup.value = sp.supportedVersion || "2.9.x";
+      if (secUnsup) secUnsup.value = sp.unsupportedVersion || "< 2.9.0";
+      if (secAck) secAck.value = sp.ackTimeline || "Within 48 hours";
+      if (secPlan) secPlan.value = sp.planTimeline || "Within 5 business days";
+      if (secAdvUrl) secAdvUrl.value = sp.advisoryUrl || "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/security/advisories/new";
+    }
+
+    if (secForm) {
+      secForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        data.appVersion = "2.9.0";
+        data.securityPolicy = {
+          enabled: Boolean(secEnabled?.checked),
+          supportedVersion: cleanText(secSup?.value || "2.9.x"),
+          unsupportedVersion: cleanText(secUnsup?.value || "< 2.9.0"),
+          ackTimeline: cleanText(secAck?.value || "Within 48 hours"),
+          planTimeline: cleanText(secPlan?.value || "Within 5 business days"),
+          advisoryUrl: safeHttpUrl(secAdvUrl?.value || "", "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/security/advisories/new"),
+          license: "GPL-3.0",
+          licenseUrl: "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/blob/main/LICENSE"
+        };
+        await persistLocal("Security Policy & GPL-3.0 License updated live!");
+        if (secStatus) secStatus.textContent = "Saved live to Dashboard & Supabase!";
+      });
+    }
+
     window.__refreshCommunityFeaturesV28();
   }
 

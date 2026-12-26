@@ -6776,3 +6776,92 @@ body.motion-intensity-eco .poll-bar-fill {
     transform: none !important;
   }
 }
+
+/* =========================================================
+   v2.9.0: SECURITY POLICY & GPL-3.0 LICENSE CARD
+   ========================================================= */
+.security-policy-card {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sec-policy-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.sec-policy-title {
+  margin: 8px 0 0;
+  font-size: clamp(1.06rem, 1.9vw, 1.32rem);
+  font-weight: 800;
+}
+
+.sec-policy-btn {
+  padding: 8px 14px;
+  font-size: 0.86rem;
+}
+
+.sec-policy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.sec-policy-box {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.42);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sec-policy-box h4 {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--neon-cyan, #67e8f9);
+}
+
+.sec-version-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.sec-version-table th,
+.sec-version-table td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.sec-yes {
+  color: #6ee7b7;
+  font-weight: 700;
+}
+
+.sec-no {
+  color: #fca5a5;
+  font-weight: 700;
+}
+
+.sec-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  opacity: 0.92;
+}
+
+.sec-thanks {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #a5f3fc;
+}

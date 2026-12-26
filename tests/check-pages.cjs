@@ -10,13 +10,16 @@ for (const file of ['js/admin.js', 'js/app.js', 'js/content-api.js', 'js/i18n.js
 const published = JSON.parse(fs.readFileSync('data/published-content.json', 'utf8'));
 assert.ok(published.content && typeof published.content === 'object' && !Array.isArray(published.content));
 assert.ok(Number.isFinite(Date.parse(published.updated_at)));
-assert.equal(published.content.appVersion, '2.8.0', 'published-content.json must match v2.8.0');
+assert.equal(published.content.appVersion, '2.9.0', 'published-content.json must match v2.9.0');
 assert.ok(published.content.weatherAdvisory && typeof published.content.weatherAdvisory === 'object', 'weatherAdvisory missing');
 assert.ok(Array.isArray(published.content.officials), 'officials array missing');
 assert.ok(published.content.communityPoll && Array.isArray(published.content.communityPoll.options), 'communityPoll missing');
+assert.ok(published.content.securityPolicy && published.content.securityPolicy.license === 'GPL-3.0', 'securityPolicy GPL-3.0 missing');
+assert.ok(fs.existsSync('LICENSE'), 'LICENSE file missing');
+assert.ok(fs.existsSync('SECURITY.md'), 'SECURITY.md file missing');
 for (const page of ['index.html', 'admin.html']) {
   const html = fs.readFileSync(page, 'utf8');
-  assert.ok(html.includes('<meta name="app-version" content="2.8.0" />'), `${page} must declare app-version 2.8.0`);
+  assert.ok(html.includes('<meta name="app-version" content="2.9.0" />'), `${page} must declare app-version 2.9.0`);
 }
 
 for (const [page, script] of [['admin.html', 'js/admin.js'], ['index.html', 'js/app.js']]) {

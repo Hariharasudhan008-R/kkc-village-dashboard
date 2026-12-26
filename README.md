@@ -1,8 +1,10 @@
-# Karuppukurichi Village Dashboard `v2.8.0`
+# Karuppukurichi Village Dashboard `v2.9.0`
 
 A fast, mobile-first digital community portal for **Karuppukurichi** village (Poovalur Post, Avudaiyarkovil Taluk, Pudukkottai District, Tamil Nadu). Visitors can access daily village information without logging in, while authorized admins manage every word, photo, video, voice note, effect, and setting live through a Supabase-authenticated **Admin Studio**.
 
-- **Version:** `v2.8.0` (2026-12-25)
+- **Version:** `v2.9.0` (2026-12-26)
+- **License:** [GNU General Public License v3.0 (GPL-3.0)](LICENSE)
+- **Security Policy:** [`SECURITY.md`](SECURITY.md)
 - **Live Website:** [kkc-village-dashboard-loard.vercel.app](https://kkc-village-dashboard-loard.vercel.app)
 - **Direct Feedback Form:** [kkc-village-dashboard-loard.vercel.app/#feedback](https://kkc-village-dashboard-loard.vercel.app/#feedback)
 - **Admin Studio:** [kkc-village-dashboard-loard.vercel.app/admin.html](https://kkc-village-dashboard-loard.vercel.app/admin.html)
@@ -46,7 +48,7 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
   - Upload/Replace/Reset **Website Logo**, Road Board, Karuppukurichi & Poovalur Bus Stand photos, Village Address, and **Post Office** photo, plus 1-click **Exchange / Swap Any Two Photos**.
   - **Village Images Gallery** & **Village Videos Gallery** cards with direct Upload, Replace, Edit, and Delete.
   - **Admin-Only Voice Notes Manager:** Live microphone recording (`MediaRecorder` with timer & preview — `microphone=(self)` restricted strictly to `/admin.html`) or audio file upload (`MP3/WAV/M4A/OGG/WebM/AAC`), with Replace, Edit, and Delete.
-- **Full Edit Support Across All 21 Sections:** Edit + Cancel Edit on Bus Timings, Events, Images, Videos, Voice Notes, Highlights, SOS Helplines, News & Alerts, Shops & Services, Useful Links, Location/Post Office, **Weather & Farming Advisory**, **Village Officials Directory**, and **Community Quick Poll**.
+- **Full Edit Support Across All 22 Sections:** Edit + Cancel Edit on Bus Timings, Events, Images, Videos, Voice Notes, Highlights, SOS Helplines, News & Alerts, Shops & Services, Useful Links, Location/Post/Taluk Office, **Weather & Farming Advisory**, **Village Officials Directory**, **Community Quick Poll**, and **Security Policy & GPL-3.0 License**.
 - **Section 15 — Edit Every Dashboard Word (86 Labels):** Searchable editor for every heading, pill (`Main Road Bus Stop`), photo tag, button (`Open Bus Stand in Maps`), Bus Stand card text, table column, placeholder, and Coming Soon note.
 - **Section 16 — Effects, Theme, Layout, Shared Style Presets & Feature Controls:** Control seasonal festival mode/title/message, particles, default theme (14 themes incl. Classic), default language, Horizontal/Vertical layout, 17 card styles, 14 animations, **Admin-only Hover/Drag Pop Mode**, **Motion Performance Mode (`balanced` / `vivid` / `eco`)**, 7 anime auras, live ticker text, Next Bus card toggle, custom Lumina color, density, corner radius, text size, maintenance banner, footer text, background orbs/grid toggles, copy protection, tab visibility, plus **Shared Multi-Preset Style Manager** (Save, Preview, Cancel Preview, Apply/Restore, Rename, Delete & legacy `localStorage` import).
 - **Section 17 — Live Video Style Manager:** Upload custom looping MP4/WebM/OGG videos, add new styles, or edit/customize any of the 23 built-in anime/cinematic video styles and push them live to the public dashboard.
@@ -55,6 +57,15 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
 - **Live Sync & GitHub Automation:** Real-time cross-tab refresh (`BroadcastChannel`), 30-second public dashboard auto-refresh, JSON backup download, and automated GitHub snapshot sync (`data/published-content.json` & `data/village-data.js`).
 
 - **Global Paste Enabled & Copy/Cut Protected:** Typing boxes (`<input>`, `<textarea>`, `contenteditable`) allow Paste (`Ctrl+V` / `Cmd+V`, right-click, mobile long-press) on both Public Dashboard and Admin Studio, while Copy/Cut (`Ctrl+C`, `Ctrl+X`), view-source, save, print, and non-editable right-click stay blocked.
+
+---
+
+## What's New in `v2.9.0` (2026-12-26)
+
+1. **🛡️ Security Policy (`SECURITY.md` + Public Dashboard + Admin `Section 22`):** Published official Security Policy for **Karuppukurichi Village Dashboard** (`2.9.x` supported, `< 2.9.0` unsupported), private GitHub Security Advisory reporting, **48-hour acknowledgment** & **5 business-day mitigation plan** SLAs, editable right inside Admin Studio.
+2. **📜 GNU General Public License v3.0 (`LICENSE`):** Added the official verbatim GPL-3.0 license recognized automatically by GitHub and linked from both the Public Dashboard and Admin Studio.
+3. **⚡ Performance & Bug Fixes:** Added `loading="lazy" decoding="async"` on below-the-fold landmark photos, `fetchpriority="high"` on the hero Road Board image, and replaced stale `formsubmit.co` preconnect tags with active `api.web3forms.com` & `api.open-meteo.com` hints.
+4. **Full Version & Database Sync:** Bumped `appVersion` to `"2.9.0"` across `index.html`, `admin.html`, `data/`, `README.md`, `tests/check-pages.cjs`, GitHub Release `v2.9.0`, and live Supabase (`public.site_content`).
 
 ---
 
@@ -74,6 +85,7 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
 
 | Version | Date | Summary of Changes |
 | --- | --- | --- |
+| **`v2.9.0`** | **2026-12-26** | Added official **`SECURITY.md` Security Policy** (Dashboard card + Admin Section 22, `2.9.x` supported, private reporting, 48h/5d SLAs), **GNU GPL v3.0 `LICENSE`**, lazy-loading & preconnect speed optimizations, stale `formsubmit.co` cleanup, and full Supabase/GitHub `v2.9.0` release sync. |
 | **`v2.8.0`** | **2026-12-25** | Added **Live Weather & Farming Advisory** (`/api/weather` Open-Meteo proxy + Welcome **`Open Map`** pin for `KARUPPUKKURICHY Central`), **Village Officials Directory**, **Community Quick Poll** (Admin Sections 19–21), **Avudaiyarkovil Taluk / VAO Office card** (`Location & Post` + Admin Section 10, exact Maps pin & `614618` address), enabled Paste across all inputs (Copy/Cut blocked), optimized glow drag lag, and synced `appVersion` to Supabase. |
 | **`v2.7.0`** | **2026-12-25** | Fixed `1280×800` header dropdown truncation (`English`, `Default Theme`, `Horizontal`), increased Admin auto-lock to **1 hour (`60:00`)**, upgraded shared Multi-Preset Style Manager + `beforeunload` guard, fixed Tamil `Native Place` placeholder clipping, added `scripts/local-server.cjs`, Google Search Console indexing (`sitemap.xml` / `robots.txt`), TOTP 2FA, 80+ separate All-India festivals, and 23 live Video Style loops. |
 | **`v2.6.x`** | **2026-12-24** | Launched core Supabase Auth + RLS Admin Studio, 23-language serverless auto-translation (`/api/translate`), direct Web3Forms feedback relay (`/api/feedback`), Voice Notes recorder, Style & Animation Studios, and automated GitHub content sync (`/api/sync-github`). |
