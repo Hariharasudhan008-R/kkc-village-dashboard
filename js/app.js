@@ -320,8 +320,8 @@
     const poovalurBusImg = document.getElementById("poovalurBusStandImg");
     const villageImg = document.getElementById("villageAddressImg");
     const postImg = document.getElementById("postOfficeImg");
-    const roadSrc = safeMediaSrc(data.images?.roadBoard);
-    const busSrc = safeMediaSrc(data.images?.busStand);
+    const roadSrc = safeMediaSrc(data.images?.roadBoard).replace("images/road-board.png", "images/road-board.jpg");
+    const busSrc = safeMediaSrc(data.images?.busStand).replace("images/bus-stand.png", "images/bus-stand.jpg");
     const poovalurBusSrc = safeMediaSrc(data.images?.poovalurBusStand);
     const villageSrc = safeMediaSrc(data.images?.villageAddress);
     const postSrc = safeMediaSrc(data.images?.postOffice);
@@ -855,9 +855,13 @@
   function activateSection(tab, event, scrollTab = true) {
     if (!tab) return;
     const sectionId = tab.dataset.section;
-    navTabs.forEach((t) => t.classList.remove("active"));
+    navTabs.forEach((t) => {
+      t.classList.remove("active");
+      t.setAttribute("aria-selected", "false");
+    });
     document.querySelectorAll(".page-section").forEach((s) => s.classList.remove("active"));
     tab.classList.add("active");
+    tab.setAttribute("aria-selected", "true");
     moveLiquidPill(tab);
     spawnTabRipple(tab, event);
     if (scrollTab) {
@@ -1657,6 +1661,9 @@
   // v2.8.0: LIVE WEATHER, VILLAGE OFFICIALS & QUICK POLL
   // =========================================================
   var liveWeatherTimer = null;
+  var liveWeatherInFlight = null;
+  var liveWeatherLastAt = 0;
+  var liveWeatherLastKey = "";
   var DEFAULT_VILLAGE_MAP_URL = "https://maps.app.goo.gl/LXjTgxPcFBAu3ACi9";
   var DEFAULT_VILLAGE_LAT = 10.0668053;
   var DEFAULT_VILLAGE_LON = 79.0934544;
@@ -1698,46 +1705,57 @@
         const lat = Number.isFinite(Number(wa.lat)) ? Number(wa.lat) : DEFAULT_VILLAGE_LAT;
         const lon = Number.isFinite(Number(wa.lon)) ? Number(wa.lon) : DEFAULT_VILLAGE_LON;
 
+        const coordKey = `${lat},${lon}`;
         const fetchLiveWeather = async (isManual = false) => {
           if (wa.liveEnabled === false) {
             if (stampEl) stampEl.textContent = "📍 Karuppukurichi Central • Manual Mode";
             return;
           }
           if (!isManual && document.hidden) return;
-          if (refreshBtn) refreshBtn.disabled = true;
-          try {
-            const resp = await fetch(`/api/weather?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`, {
-              cache: "no-store"
-            });
-            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-            const live = await resp.json();
-            if (live && typeof live.tempText === "string") {
-              if (badgeEl && live.badge) badgeEl.textContent = `● LIVE • ${live.badge}`;
-              if (tempEl) tempEl.textContent = live.tempText;
-              if (metaEl && live.metaText) {
-                metaEl.textContent = live.metaText;
-                metaEl.hidden = false;
-              }
-              if (tipEl && live.tip) {
-                tipEl.textContent = live.tip;
-                tipEl.hidden = false;
-              }
-              if (iconEl && live.icon) iconEl.textContent = live.icon;
-              if (stampEl) {
-                const nowStr = new Date().toLocaleTimeString("en-IN", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  hour12: true,
-                  timeZone: "Asia/Kolkata"
-                });
-                stampEl.textContent = `📍 Karuppukurichi Central • Updated ${nowStr} IST`;
-              }
-            }
-          } catch {
-            if (stampEl) stampEl.textContent = "📍 Karuppukurichi Central • Cached Advisory";
-          } finally {
-            if (refreshBtn) refreshBtn.disabled = false;
+          if (!isManual && liveWeatherInFlight) return liveWeatherInFlight;
+          if (!isManual && liveWeatherLastKey === coordKey && Date.now() - liveWeatherLastAt < 60 * 1000) {
+            return;
           }
+          if (refreshBtn) refreshBtn.disabled = true;
+          liveWeatherInFlight = (async () => {
+            try {
+              const resp = await fetch(`/api/weather?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`, {
+                cache: "no-store"
+              });
+              if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+              const live = await resp.json();
+              if (live && typeof live.tempText === "string") {
+                liveWeatherLastAt = Date.now();
+                liveWeatherLastKey = coordKey;
+                if (badgeEl && live.badge) badgeEl.textContent = `● LIVE • ${live.badge}`;
+                if (tempEl) tempEl.textContent = live.tempText;
+                if (metaEl && live.metaText) {
+                  metaEl.textContent = live.metaText;
+                  metaEl.hidden = false;
+                }
+                if (tipEl && live.tip) {
+                  tipEl.textContent = live.tip;
+                  tipEl.hidden = false;
+                }
+                if (iconEl && live.icon) iconEl.textContent = live.icon;
+                if (stampEl) {
+                  const nowStr = new Date().toLocaleTimeString("en-IN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true,
+                    timeZone: "Asia/Kolkata"
+                  });
+                  stampEl.textContent = `📍 Karuppukurichi Central • Updated ${nowStr} IST`;
+                }
+              }
+            } catch {
+              if (stampEl) stampEl.textContent = "📍 Karuppukurichi Central • Cached Advisory";
+            } finally {
+              liveWeatherInFlight = null;
+              if (refreshBtn) refreshBtn.disabled = false;
+            }
+          })();
+          return liveWeatherInFlight;
         };
 
         if (refreshBtn && !refreshBtn.dataset.bound) {

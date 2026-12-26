@@ -1533,17 +1533,17 @@
     document.getElementById("adminQuickNotice").value = data.quickNotice || "";
     document.getElementById("adminContactPhone").value = data.contactPhone || "";
 
-    const roadSrc = data.images?.roadBoard || "images/road-board.png";
-    const busSrc = data.images?.busStand || "images/bus-stand.png";
+    const roadSrc = data.images?.roadBoard || "images/road-board.jpg";
+    const busSrc = data.images?.busStand || "images/bus-stand.jpg";
     const poovalurBusSrc = data.images?.poovalurBusStand || "images/poovalur-bus-stand.jpg";
     const villageSrc = data.images?.villageAddress || "images/village-address.jpg";
     const postSrc = data.images?.postOffice || "images/post-office.jpg";
 
     document.getElementById("adminRoadImg").value = roadSrc;
-    updatePreviewElement(document.getElementById("adminRoadPreview"), roadSrc, "images/road-board.png");
+    updatePreviewElement(document.getElementById("adminRoadPreview"), roadSrc, "images/road-board.jpg");
 
     document.getElementById("adminBusImg").value = busSrc;
-    updatePreviewElement(document.getElementById("adminBusPreview"), busSrc, "images/bus-stand.png");
+    updatePreviewElement(document.getElementById("adminBusPreview"), busSrc, "images/bus-stand.jpg");
     document.getElementById("adminBusPill").value = data.uiText?.busStopPill || "";
     document.getElementById("adminBusTag").value = data.uiText?.busStandTag || "";
     document.getElementById("adminBusTitle").value = data.uiText?.busStandTitle || "";
@@ -2151,8 +2151,8 @@
   document.getElementById("generalForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const logoImg = document.getElementById("adminLogoImg").value.trim() || "images/logo.png";
-    const roadImg = document.getElementById("adminRoadImg").value.trim() || "images/road-board.png";
-    const busImg = document.getElementById("adminBusImg").value.trim() || "images/bus-stand.png";
+    const roadImg = document.getElementById("adminRoadImg").value.trim() || "images/road-board.jpg";
+    const busImg = document.getElementById("adminBusImg").value.trim() || "images/bus-stand.jpg";
     const poovalurBusImg =
       document.getElementById("adminPoovalurBusImg").value.trim() || "images/poovalur-bus-stand.jpg";
     const villageImg = document.getElementById("adminVillageImg").value.trim() || "images/village-address.jpg";
@@ -2365,8 +2365,8 @@
 
   const CORE_IMAGE_SLOT_MAP = {
     logo: { inputId: "adminLogoImg", previewId: "adminLogoPreview", defaultPath: "images/logo.png", label: "Website Logo" },
-    roadBoard: { inputId: "adminRoadImg", previewId: "adminRoadPreview", defaultPath: "images/road-board.png", label: "Road Board Photo" },
-    busStand: { inputId: "adminBusImg", previewId: "adminBusPreview", defaultPath: "images/bus-stand.png", label: "Karuppukurichi Bus Photo" },
+    roadBoard: { inputId: "adminRoadImg", previewId: "adminRoadPreview", defaultPath: "images/road-board.jpg", label: "Road Board Photo" },
+    busStand: { inputId: "adminBusImg", previewId: "adminBusPreview", defaultPath: "images/bus-stand.jpg", label: "Karuppukurichi Bus Photo" },
     poovalurBusStand: { inputId: "adminPoovalurBusImg", previewId: "adminPoovalurBusPreview", defaultPath: "images/poovalur-bus-stand.jpg", label: "Poovalur Bus Photo" },
     villageAddress: { inputId: "adminVillageImg", previewId: "adminVillagePreview", defaultPath: "images/village-address.jpg", label: "Village Address Photo" },
     postOffice: { inputId: "adminPostImg", previewId: "adminPostPreview", defaultPath: "images/post-office.jpg", label: "Post Office Photo" }

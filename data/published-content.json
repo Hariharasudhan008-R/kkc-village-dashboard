@@ -117,8 +117,8 @@
     "events": [],
     "images": {
       "logo": "images/logo.png",
-      "busStand": "images/bus-stand.png",
-      "roadBoard": "images/road-board.png",
+      "busStand": "images/bus-stand.jpg",
+      "roadBoard": "images/road-board.jpg",
       "postOffice": "images/post-office.jpg",
       "villageAddress": "images/village-address.jpg",
       "poovalurBusStand": "images/poovalur-bus-stand.jpg"

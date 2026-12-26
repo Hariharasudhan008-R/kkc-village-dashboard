@@ -11,7 +11,6 @@
   <meta name="description" content="Karuppukurichi Village Dashboard — daily bus timings, water supply, Poovalur post office, emergency helplines, news, events, voice notes, photos, and videos." />
   <link rel="canonical" href="https://kkc-village-dashboard-loard.vercel.app/" />
   <title>Kkc village dashboard</title>
-  <link rel="preconnect" href="https://api.web3forms.com" crossorigin />
   <link rel="dns-prefetch" href="https://api.open-meteo.com" />
   <link rel="icon" type="image/png" href="images/logo.png" />
   <link rel="apple-touch-icon" href="images/logo.png" />
@@ -32,7 +31,7 @@
 
   <header class="glass-5 topbar">
     <div class="brand">
-      <img id="brandLogoImg" src="images/logo.png" alt="KKC Village Logo" class="brand-logo" />
+      <img id="brandLogoImg" src="images/logo.png" alt="KKC Village Logo" class="brand-logo" width="74" height="74" decoding="async" />
       <div>
         <h1 data-i18n="villageTitle">Karuppukurichi</h1>
         <p data-i18n="villageSub">Poovalur Post • Avudaiyarkovil • Pudukkottai</p>
@@ -69,19 +68,19 @@
   </header>
 
   <nav class="glass-5 nav-bar" role="tablist">
-    <button class="nav-tab active" data-section="home" data-i18n="navHome">Home</button>
-    <button class="nav-tab" data-section="bus" data-i18n="navBus">Bus Timings</button>
-    <button class="nav-tab" data-section="water" data-i18n="navWater">Water Supply</button>
-    <button class="nav-tab" data-section="location" data-i18n="navLocation">Location & Post</button>
-    <button class="nav-tab" data-section="feedback" data-i18n="navFeedback">Doubts & Feedback</button>
-    <button class="nav-tab" data-section="village-images" data-i18n="navVillageImages">Village Images</button>
-    <button class="nav-tab" data-section="village-videos" data-i18n="navVillageVideos">Village Videos</button>
-    <button class="nav-tab" data-section="events" data-i18n="navEvents">Events</button>
-    <button class="nav-tab" data-section="village-news" data-i18n="navNews">News & Alerts</button>
-    <button class="nav-tab" data-section="voice-notes" data-i18n="navVoiceNotes">Voice Notes</button>
-    <button class="nav-tab" data-section="services" data-i18n="navServices">Shops & Services</button>
-    <button class="nav-tab" data-section="security-policy" data-i18n="navSecurityPolicy">Security Policy</button>
-    <span class="nav-liquid-pill" id="navLiquidPill" aria-hidden="true"></span>
+    <button class="nav-tab active" role="tab" aria-selected="true" data-section="home" data-i18n="navHome">Home</button>
+    <button class="nav-tab" role="tab" aria-selected="false" data-section="bus" data-i18n="navBus">Bus Timings</button>
+    <button class="nav-tab" role="tab" aria-selected="false" data-section="water" data-i18n="navWater">Water Supply</button>
+    <button class="nav-tab" role="tab" aria-selected="false" data-section="location" data-i18n="navLocation">Location & Post</button>
+    <button class="nav-tab" role="tab" aria-selected="false" data-section="feedback" data-i18n="navFeedback">Doubts & Feedback</button>
+    <button class="nav-tab" role="tab" aria-selected="false" data-section="village-images" data-i18n="navVillageImages">Village Images</button>
+    <button class="nav-tab" role="tab" aria-selected="false" data-section="village-videos" data-i18n="navVillageVideos">Village Videos</button>
+    <button class="nav-tab" role="tab" aria-selected="false" data-section="events" data-i18n="navEvents">Events</button>
+    <button class="nav-tab" role="tab" aria-selected="false" data-section="village-news" data-i18n="navNews">News & Alerts</button>
+    <button class="nav-tab" role="tab" aria-selected="false" data-section="voice-notes" data-i18n="navVoiceNotes">Voice Notes</button>
+    <button class="nav-tab" role="tab" aria-selected="false" data-section="services" data-i18n="navServices">Shops & Services</button>
+    <button class="nav-tab" role="tab" aria-selected="false" data-section="security-policy" data-i18n="navSecurityPolicy">Security Policy</button>
+    <span class="nav-liquid-pill" id="navLiquidPill" role="presentation" aria-hidden="true"></span>
   </nav>
 
   <div id="villageTickerBar" class="glass-5 village-ticker-bar" aria-label="Live Village Ticker" hidden>
@@ -115,9 +114,11 @@
         <div class="photo-showcase road-board-frame">
           <img
             id="roadBoardImg"
-            src="images/road-board.png"
+            src="images/road-board.jpg"
             alt="Karuppukurichi Road Name Board"
             class="road-board-img"
+            width="820"
+            height="820"
             decoding="async"
             fetchpriority="high"
           />
@@ -285,9 +286,11 @@
         <div class="photo-showcase bus-stand-frame">
           <img
             id="busStandImg"
-            src="images/bus-stand.png"
+            src="images/bus-stand.jpg"
             alt="Karuppukurichi Bus Stand Place"
             class="bus-stand-img"
+            width="790"
+            height="820"
             loading="lazy"
             decoding="async"
           />
@@ -729,17 +732,17 @@
 
   <footer id="siteFooter" class="glass-5 site-footer" hidden></footer>
 
-  <script src="data/village-data.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/auto-translate.js"></script>
-  <script src="js/content-api.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/style-studio.js"></script>
-  <script src="js/video-style.js"></script>
-  <script src="js/glass-select.js"></script>
-  <script src="js/interactive-glow.js"></script>
-  <script src="js/copy-protect.js"></script>
-  <script src="js/media-lightbox.js"></script>
-  <script src="js/festival-effects.js"></script>
+  <script src="data/village-data.js" defer></script>
+  <script src="js/i18n.js" defer></script>
+  <script src="js/auto-translate.js" defer></script>
+  <script src="js/content-api.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/style-studio.js" defer></script>
+  <script src="js/video-style.js" defer></script>
+  <script src="js/glass-select.js" defer></script>
+  <script src="js/interactive-glow.js" defer></script>
+  <script src="js/copy-protect.js" defer></script>
+  <script src="js/media-lightbox.js" defer></script>
+  <script src="js/festival-effects.js" defer></script>
 </body>
 </html>
