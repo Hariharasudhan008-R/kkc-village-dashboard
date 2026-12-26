@@ -862,7 +862,7 @@
     document.querySelectorAll(".page-section").forEach((s) => s.classList.remove("active"));
     tab.classList.add("active");
     tab.setAttribute("aria-selected", "true");
-    moveLiquidPill(tab);
+    requestAnimationFrame(() => moveLiquidPill(tab));
     spawnTabRipple(tab, event);
     if (scrollTab) {
       tab.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
@@ -998,9 +998,13 @@
     navBar.addEventListener("pointercancel", finishDrag);
   }
 
+  let resizePillRaf = 0;
   window.addEventListener("resize", () => {
-    const activeTab = document.querySelector(".nav-tab.active");
-    moveLiquidPill(activeTab);
+    if (resizePillRaf) cancelAnimationFrame(resizePillRaf);
+    resizePillRaf = requestAnimationFrame(() => {
+      resizePillRaf = 0;
+      moveLiquidPill(document.querySelector(".nav-tab.active"));
+    });
   });
 
   if (navBar) {
