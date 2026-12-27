@@ -126,7 +126,7 @@ window.VILLAGE_DATA = {
     "busStandDesc": "Located at the Karuppukurichi main road entrance. All daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands.",
     "poovalurBusStandDesc": "Located at Poovalur near Karuppukurichi. Daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands."
   },
-  "savedAt": "2026-12-27T13:49:56.338Z",
+  "savedAt": "2026-12-27T13:53:32.890Z",
   "controls": {
     "cardStyle": "glass",
     "fontScale": "normal",
@@ -143,7 +143,7 @@ window.VILLAGE_DATA = {
     "defaultLang": "en",
     "densityMode": "comfortable",
     "defaultTheme": "liquid-glass",
-    "festivalMode": "auto",
+    "festivalMode": "newyear",
     "hoverPopMode": "smooth",
     "festivalTitle": "HAPPY NEW YEAR 2027!",
     "showLiveClock": true,
@@ -151,7 +151,7 @@ window.VILLAGE_DATA = {
     "maintenanceMsg": "",
     "showLiquidOrbs": true,
     "enableParticles": true,
-    "festivalMessage": "Wishing Karuppukurichi a bright, healthy, and prosperous 2027!",
+    "festivalMessage": "Wishing Karuppukurichi a bright, healthy, and prosperous 2027!🎉🎊",
     "motionIntensity": "vivid",
     "showNextBusCard": true,
     "showQuickAccess": true,
