@@ -23,8 +23,25 @@ for (const size of [192, 512]) {
 const html = fs.readFileSync('index.html', 'utf8');
 assert.ok(html.includes('href="/manifest.json"'));
 assert.ok(html.includes('name="theme-color"'));
-assert.ok(html.includes('src="js/pwa.js"'));
+const head = html.split('</head>')[0];
+assert.ok(head.includes('<script src="/js/pwa.js" async></script>'));
 new vm.Script(fs.readFileSync('js/pwa.js', 'utf8'));
+
+let registration;
+vm.runInNewContext(fs.readFileSync('js/pwa.js', 'utf8'), {
+  window: { isSecureContext: true, addEventListener() {} },
+  navigator: { serviceWorker: {
+    register(url, options) {
+      registration = { url, scope: options.scope };
+      return Promise.resolve();
+    },
+    ready: Promise.resolve({ active: { postMessage() {} } })
+  } },
+  document: { readyState: 'loading', addEventListener() {} },
+  console
+});
+assert.equal(registration?.url, '/sw.js');
+assert.equal(registration?.scope, '/');
 
 const listeners = {};
 const self = {
@@ -32,14 +49,15 @@ const self = {
   skipWaiting() { return Promise.resolve(); },
   addEventListener(name, handler) { listeners[name] = handler; }
 };
+const addedPaths = [];
 const caches = {
   async open() {
     return {
       async put() {},
-      async addAll(paths) {
-        for (const path of paths) {
-          assert.ok(path === '/' || fs.statSync(`.${path}`).isFile(), `Missing shell file ${path}`);
-        }
+      async match() { return undefined; },
+      async add(path) {
+        addedPaths.push(path);
+        assert.ok(path === '/' || fs.statSync(`.${path}`).isFile(), `Missing shell file ${path}`);
       }
     };
   }
@@ -66,7 +84,13 @@ assert.equal(isIntercepted('https://example.test/.well-known/assetlinks.json'), 
 assert.equal(isIntercepted('https://example.test/css/style.css'), true);
 let installation;
 listeners.install({ waitUntil(promise) { installation = promise; } });
-installation.then(() => {
+let warming;
+listeners.message({ data: { type: 'CACHE_PUBLIC_SHELL' }, waitUntil(promise) { warming = promise; } });
+Promise.all([installation, warming]).then(() => {
+  assert.ok(addedPaths.includes('/') && addedPaths.includes('/js/pwa.js'));
+  for (const path of addedPaths) {
+    assert.ok(path === '/' || fs.existsSync(`.${path}`), `Missing shell file ${path}`);
+  }
   console.log('PWA manifest, icons, shell files, and worker request routing checks passed.');
 }).catch(error => {
   console.error(error);

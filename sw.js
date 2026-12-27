@@ -1,6 +1,6 @@
 /* Public app shell only. Bump the version when changing the shell. */
 const CACHE_PREFIX = 'kkc-public-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v1`;
+const CACHE_NAME = `${CACHE_PREFIX}v2`;
 const SHELL = [
   '/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png',
   '/css/style.css', '/data/village-data.js', '/images/logo.png', '/images/road-board.jpg',
@@ -12,13 +12,32 @@ const SHELL = [
 const SHELL_PATHS = new Set(SHELL);
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    await self.skipWaiting();
+    try {
+      const cache = await caches.open(CACHE_NAME);
+      // Keep installation short. The remaining shell is warmed after activation.
+      await cache.add('/');
+    } catch {
+      // The worker can still serve network requests if storage is unavailable.
+    }
+  })());
+});
+
+self.addEventListener('message', event => {
+  if (event.data?.type !== 'CACHE_PUBLIC_SHELL') return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.allSettled(SHELL.map(async path => {
+      if (!(await cache.match(path))) await cache.add(path);
+    }));
+  })().catch(() => {}));
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(
     keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map(key => caches.delete(key))
-  )).then(() => self.clients.claim()));
+  )).catch(() => {}).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', event => {
