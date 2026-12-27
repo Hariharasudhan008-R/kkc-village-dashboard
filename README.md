@@ -2,7 +2,7 @@
 
 A fast, mobile-first digital community portal for **Karuppukurichi** village (Poovalur Post, Avudaiyarkovil Taluk, Pudukkottai District, Tamil Nadu). Visitors can access daily village information without logging in, while authorized admins manage every word, photo, video, voice note, effect, and setting live through a Supabase-authenticated **Admin Studio**.
 
-- **Version:** `v4.1.0` (2026-12-26)
+- **Version:** `v4.2.0` (2026-12-27)
 - **License:** [GNU General Public License v3.0 (GPL-3.0)](LICENSE)
 - **Security Policy:** [`SECURITY.md`](SECURITY.md)
 - **Terms & Conditions:** [`TERMS.md`](TERMS.md)
