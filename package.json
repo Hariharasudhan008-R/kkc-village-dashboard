@@ -24,6 +24,11 @@
   "files": [
     "index.html",
     "admin.html",
+    "manifest.json",
+    "site.webmanifest",
+    "sw.js",
+    "icon-192.png",
+    "icon-512.png",
     "css/",
     "js/",
     "data/",
@@ -37,8 +42,8 @@
     "TERMS.md"
   ],
   "scripts": {
-    "check": "node tests/check-pages.cjs",
-    "test": "node tests/check-pages.cjs"
+    "check": "node tests/check-pages.cjs && node tests/check-pwa.cjs",
+    "test": "node tests/check-pages.cjs && node tests/check-pwa.cjs"
   },
   "engines": {
     "node": "26.x"

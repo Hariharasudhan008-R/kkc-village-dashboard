@@ -6986,3 +6986,27 @@ body.motion-intensity-eco .poll-bar-fill {
   border-color: rgba(100, 116, 139, 0.38);
   box-shadow: none;
 }
+
+.install-app-dialog {
+  position: fixed;
+  inset: 0;
+  color: var(--text-main);
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  box-sizing: border-box;
+  padding: 24px;
+  margin: auto;
+}
+
+.install-app-dialog::backdrop {
+  background: rgba(6, 11, 25, 0.65);
+}
+
+.install-app-dialog h2 { margin-top: 0; }
+.install-app-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.install-app-actions [hidden] { display: none; }
+.install-app-help { font-size: 0.9rem; }
+
+@media (max-width: 480px) {
+  .install-app-actions > * { width: 100%; text-align: center; box-sizing: border-box; }
+}

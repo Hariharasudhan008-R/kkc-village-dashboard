@@ -221,6 +221,18 @@ Validates JavaScript syntax, HTML element ID references, `vercel.json` security 
 
 ---
 
+## Progressive Web App
+
+The public dashboard links to `manifest.json` and registers `sw.js` from the site root. The worker caches only the listed public app-shell files. API requests, Supabase traffic, admin pages and non-GET requests are left to the browser. Bump the cache version in `sw.js` when changing the cached shell.
+
+The header’s **Download / Install App** action opens the browser installation prompt when available and offers an Android APK link. Replace `APK_DOWNLOAD_URL` in `js/pwa.js` with the hosted signed APK URL after packaging. The current example.com URL is a placeholder.
+
+For PWABuilder, deploy the site over HTTPS and submit its public root URL. After choosing the Android package ID and signing certificate, publish the generated Digital Asset Links file at `/.well-known/assetlinks.json` on the same origin. Use the certificate fingerprint for the package actually distributed. No association file is included because those values are not yet known. Vercel has no catch-all rewrites in this project.
+
+The PNGs at `icon-192.png` and `icon-512.png` use the village logo on an opaque background with space for icon masks. The original artwork is preserved in `images/pwa-logo-source.png`. On Windows, run `scripts/generate-pwa-icons.ps1` to regenerate the icons from that source.
+
+Run `npm run check` or `npm test` for the existing project checks and PWA checks.
+
 ## Security Notes
 
 - Only public client keys (`SUPABASE_PUBLISHABLE_KEY`, `WEB3FORMS_ACCESS_KEY`) are served by `/api/config`.
