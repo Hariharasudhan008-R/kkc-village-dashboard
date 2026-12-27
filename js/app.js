@@ -1087,7 +1087,7 @@
 
   const liveClockEl = document.getElementById("liveIstClock");
   function updateLiveIstClock() {
-    if (!liveClockEl) return;
+    if (!liveClockEl || document.hidden) return;
     const activeLang = langSelect?.value || "en";
     const locale = activeLang === "en" ? "en-IN" : `${activeLang}-IN`;
     try {
@@ -1097,7 +1097,9 @@
         day: "2-digit",
         month: "short",
         hour: "2-digit",
-        minute: "2-digit"
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
       }).format(new Date());
       liveClockEl.textContent = activeLang === "ta" ? `🕒 ${formatted}` : `🕒 ${formatted} IST`;
     } catch {
@@ -1105,7 +1107,7 @@
     }
   }
   updateLiveIstClock();
-  window.setInterval(updateLiveIstClock, 30000);
+  window.setInterval(updateLiveIstClock, 1000);
 
   const shareBtn = document.getElementById("shareDashboardBtn");
   if (shareBtn) {
@@ -1642,9 +1644,25 @@
     }
 
     const renderCountdown = () => {
+      if (document.hidden && card.dataset.hasRendered === "1") return;
+      const now = new Date();
       const ist = getIstNowParts();
+      const istClockStr = new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      }).format(now).toUpperCase();
+      const istSecParts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kolkata",
+        second: "2-digit"
+      }).formatToParts(now);
+      const nowSec = Number(istSecParts.find((p) => p.type === "second")?.value || 0);
+      const totalNowSec = ist.totalMinutes * 60 + nowSec;
+
       const greetEl = document.getElementById("liveGreetingChip");
-      if (greetEl) greetEl.textContent = getGreetingByHour(ist.hour);
+      if (greetEl) greetEl.textContent = `${getGreetingByHour(ist.hour)} • 🕒 ${istClockStr} IST`;
 
       const allBuses = [
         ...(Array.isArray(data.buses) ? data.buses.map((b) => ({ ...b, stand: "Karuppukurichi" })) : []),
@@ -1661,32 +1679,39 @@
         if (metaEl) metaEl.textContent = "Tap to view all daily bus timings";
         if (pillEl) pillEl.textContent = "View Live";
         card.hidden = false;
+        card.dataset.hasRendered = "1";
         return;
       }
 
       const upcoming = allBuses
-        .map((b) => ({
-          ...b,
-          diff: b.mins >= ist.totalMinutes ? b.mins - ist.totalMinutes : b.mins + 1440 - ist.totalMinutes,
-          tomorrow: b.mins < ist.totalMinutes
-        }))
-        .sort((a, b) => a.diff - b.diff)[0];
+        .map((b) => {
+          const targetSec = b.mins * 60;
+          const diffSec = targetSec >= totalNowSec ? targetSec - totalNowSec : targetSec + 86400 - totalNowSec;
+          return { ...b, diffSec, tomorrow: targetSec < totalNowSec };
+        })
+        .sort((a, b) => a.diffSec - b.diffSec)[0];
 
-      const hrs = Math.floor(upcoming.diff / 60);
-      const mins = upcoming.diff % 60;
-      const countdownText = upcoming.diff === 0
+      const hrs = Math.floor(upcoming.diffSec / 3600);
+      const mins = Math.floor((upcoming.diffSec % 3600) / 60);
+      const secs = upcoming.diffSec % 60;
+      const countdownText = upcoming.diffSec === 0
         ? "Departing Now"
         : hrs > 0
-          ? `in ${hrs}h ${String(mins).padStart(2, "0")}m`
-          : `in ${mins} min`;
+          ? `in ${hrs}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`
+          : mins > 0
+            ? `in ${mins}m ${String(secs).padStart(2, "0")}s`
+            : `in ${secs}s`;
 
       if (routeEl) routeEl.textContent = `${upcoming.time} • ${upcoming.route || "Village Bus"}`;
       if (metaEl) metaEl.textContent = `${upcoming.stand} Bus Stand${upcoming.type ? ` • ${upcoming.type}` : ""}${upcoming.tomorrow ? " (Tomorrow)" : ""}`;
       if (pillEl) pillEl.textContent = countdownText;
       card.hidden = false;
+      card.dataset.hasRendered = "1";
     };
 
     renderCountdown();
+    if (window.__kkLiveBusTimer) clearInterval(window.__kkLiveBusTimer);
+    window.__kkLiveBusTimer = window.setInterval(renderCountdown, 1000);
     if (!card.dataset.clickBound) {
       card.dataset.clickBound = "1";
       card.addEventListener("click", () => {
