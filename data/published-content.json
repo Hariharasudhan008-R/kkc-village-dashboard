@@ -127,7 +127,7 @@
       "busStandDesc": "Located at the Karuppukurichi main road entrance. All daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands.",
       "poovalurBusStandDesc": "Located at Poovalur near Karuppukurichi. Daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands."
     },
-    "savedAt": "2026-12-26T05:00:41.238Z",
+    "savedAt": "2026-12-27T13:42:47.615Z",
     "controls": {
       "cardStyle": "classic",
       "fontScale": "normal",
@@ -137,15 +137,15 @@
       "showBgGrid": true,
       "showTicker": true,
       "tickerText": "",
-      "videoStyle": "none",
+      "videoStyle": "jjk-sukuna",
       "accentColor": "",
       "animeEffect": "none",
       "cornerStyle": "pill",
       "defaultLang": "en",
       "densityMode": "comfortable",
       "defaultTheme": "liquid-glass",
-      "festivalMode": "winter",
-      "hoverPopMode": "smooth",
+      "festivalMode": "newyear",
+      "hoverPopMode": "off",
       "festivalTitle": "",
       "showLiveClock": true,
       "hiddenSections": [],
@@ -153,7 +153,7 @@
       "showLiquidOrbs": true,
       "enableParticles": true,
       "festivalMessage": "",
-      "motionIntensity": "balanced",
+      "motionIntensity": "vivid",
       "showNextBusCard": true,
       "showQuickAccess": true,
       "showShareButton": true,
@@ -224,7 +224,7 @@
       "feedbackLinkUrl": "",
       "feedbackLinkLabel": "Open Feedback Link"
     },
-    "lastUpdated": "2026-12-26",
+    "lastUpdated": "2026-12-27",
     "quickNotice": "",
     "talukOffice": {
       "name": "Avudaiyarkovil Taluk / VAO",
@@ -369,5 +369,5 @@
     "videoStyleOverrides": {},
     "poovalurBusStandNote": "Located at Poovalur near Karuppukurichi. Daily town and mofussil buses stop here."
   },
-  "updated_at": "2026-12-26T05:00:42.118876+00:00"
+  "updated_at": "2026-12-27T13:42:49.496843+00:00"
 }
