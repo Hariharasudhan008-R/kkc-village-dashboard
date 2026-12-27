@@ -1,4 +1,4 @@
-# Karuppukurichi Village Dashboard `v4.1.0`
+# Karuppukurichi Village Dashboard `v4.2.0`
 
 A fast, mobile-first digital community portal for **Karuppukurichi** village (Poovalur Post, Avudaiyarkovil Taluk, Pudukkottai District, Tamil Nadu). Visitors can access daily village information without logging in, while authorized admins manage every word, photo, video, voice note, effect, and setting live through a Supabase-authenticated **Admin Studio**.
 
