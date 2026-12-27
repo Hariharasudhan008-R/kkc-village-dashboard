@@ -87,12 +87,6 @@ window.VILLAGE_DATA = {
     },
     {
       "note": "Daily Runs.",
-      "time": "12:00 AM",
-      "type": "TNSTC (BUS NO:2)",
-      "route": "ATG- AVK- KKC- PMR"
-    },
-    {
-      "note": "Daily Runs.",
       "time": "12:30 AM",
       "type": "TNSTC(BUS NO:2)",
       "route": "PMR- KKC- AVK- ATG"
@@ -126,7 +120,7 @@ window.VILLAGE_DATA = {
     "busStandDesc": "Located at the Karuppukurichi main road entrance. All daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands.",
     "poovalurBusStandDesc": "Located at Poovalur near Karuppukurichi. Daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands."
   },
-  "savedAt": "2026-12-27T13:53:32.890Z",
+  "savedAt": "2026-12-27T17:13:57.855Z",
   "controls": {
     "cardStyle": "glass",
     "fontScale": "normal",
