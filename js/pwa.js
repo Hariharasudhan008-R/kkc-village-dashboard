@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const APK_DOWNLOAD_URL = 'https://example.com/app-release-signed.apk';
+  const APK_DOWNLOAD_URL = 'https://github.com/Hariharasudhan008-R/kkc-village-dashboard/releases/download/v4.2.0/KKC.Village.apk';
   let installPrompt = null;
   let updateInstallState = () => {};
 

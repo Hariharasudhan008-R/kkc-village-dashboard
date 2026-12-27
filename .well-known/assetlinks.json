@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.kkc_village_dashboard_loard.twa",
+      "sha256_cert_fingerprints": [
+        "7E:03:69:8F:41:EB:E9:AE:7C:06:4E:23:A0:67:BB:25:F7:4F:0D:F3:88:78:F2:45:1D:A4:23:0A:B4:8C:3D:A7"
+      ]
+    }
+  }
+]
