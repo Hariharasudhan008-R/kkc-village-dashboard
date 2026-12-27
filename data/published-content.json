@@ -127,7 +127,7 @@
       "busStandDesc": "Located at the Karuppukurichi main road entrance. All daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands.",
       "poovalurBusStandDesc": "Located at Poovalur near Karuppukurichi. Daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands."
     },
-    "savedAt": "2026-12-27T17:17:45.003Z",
+    "savedAt": "2026-12-27T17:18:13.641Z",
     "controls": {
       "cardStyle": "glass",
       "fontScale": "normal",
@@ -164,7 +164,7 @@
       "enableCopyProtect": true,
       "showFeedbackRating": true,
       "showLanguagePicker": true,
-      "festivalEffectStyle": "effect-2",
+      "festivalEffectStyle": "effect-3",
       "showDirectFeedbackLink": true
     },
     "location": {
@@ -369,5 +369,5 @@
     "videoStyleOverrides": {},
     "poovalurBusStandNote": "Located at Poovalur near Karuppukurichi. Daily town and mofussil buses stop here."
   },
-  "updated_at": "2026-12-27T17:17:47.00329+00:00"
+  "updated_at": "2026-12-27T17:18:14.869344+00:00"
 }
