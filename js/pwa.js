@@ -5,14 +5,14 @@
   let installPrompt = null;
   let updateInstallState = () => {};
 
-  // Register as soon as this async head script executes, without waiting for page assets.
-  if ('serviceWorker' in navigator && window.isSecureContext) {
-    navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(() => navigator.serviceWorker.ready)
-      .then(registration => registration.active?.postMessage({ type: 'CACHE_PUBLIC_SHELL' }))
-      .catch(error => console.warn('PWA service worker registration failed:', error));
+  // Register Service Worker immediately on page load (no conditions blocking registration)
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker
+      .register('/sw.js', { scope: '/' })
+      .catch((error) => console.warn('PWA service worker registration failed:', error));
   }
 
-  window.addEventListener('beforeinstallprompt', event => {
+  window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     installPrompt = event;
     updateInstallState();
@@ -34,7 +34,9 @@
 
     updateInstallState = function () {
       if (!installButton) return;
-      const installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      const installed =
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        navigator.standalone === true;
       installButton.hidden = !installPrompt || installed;
       if (help) {
         help.textContent = installed

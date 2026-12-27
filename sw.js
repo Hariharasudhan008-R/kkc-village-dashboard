@@ -1,67 +1,105 @@
-/* Public app shell only. Bump the version when changing the shell. */
+/* Public app shell Service Worker — PWABuilder compliant.
+ * Network-first for HTML navigations, cache-first/SWR for static shell assets.
+ * Strictly bypasses all Supabase Auth/REST/Storage/Realtime, /api/*, /admin*,
+ * /_vercel/*, cross-origin requests, and non-GET requests.
+ */
 const CACHE_PREFIX = 'kkc-public-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v2`;
+const CACHE_NAME = `${CACHE_PREFIX}v3`;
 const SHELL = [
-  '/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png',
-  '/css/style.css', '/data/village-data.js', '/images/logo.png', '/images/road-board.jpg',
-  '/js/i18n.js', '/js/auto-translate.js', '/js/content-api.js', '/js/app.js',
-  '/js/style-studio.js', '/js/video-style.js', '/js/glass-select.js',
-  '/js/interactive-glow.js', '/js/copy-protect.js', '/js/media-lightbox.js',
-  '/js/festival-effects.js', '/js/pwa.js'
+  '/',
+  '/index.html',
+  '/manifest.json',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/css/style.css',
+  '/js/pwa.js'
 ];
-const SHELL_PATHS = new Set(SHELL);
 
-self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    await self.skipWaiting();
-    try {
-      const cache = await caches.open(CACHE_NAME);
-      // Keep installation short. The remaining shell is warmed after activation.
-      await cache.add('/');
-    } catch {
-      // The worker can still serve network requests if storage is unavailable.
-    }
-  })());
+function shouldBypass(url, request) {
+  if (request.method !== 'GET') return true;
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return true;
+  // Never intercept cross-origin traffic (Supabase Auth/Storage, Web3Forms, Open-Meteo, etc.)
+  if (url.origin !== self.location.origin) return true;
+  if (url.hostname.endsWith('.supabase.co')) return true;
+
+  const p = url.pathname;
+  if (p.startsWith('/api/')) return true;
+  if (p.startsWith('/admin')) return true;
+  if (p.startsWith('/_vercel/')) return true;
+  if (p.startsWith('/.well-known/')) return true;
+  if (p === '/sw.js') return true;
+
+  return false;
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => Promise.allSettled(SHELL.map((path) => cache.add(path))))
+      .catch(() => {})
+      .then(() => self.skipWaiting())
+  );
 });
 
-self.addEventListener('message', event => {
-  if (event.data?.type !== 'CACHE_PUBLIC_SHELL') return;
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    await Promise.allSettled(SHELL.map(async path => {
-      if (!(await cache.match(path))) await cache.add(path);
-    }));
-  })().catch(() => {}));
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        )
+      )
+      .catch(() => {})
+      .then(() => self.clients.claim())
+  );
 });
 
-self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(
-    keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map(key => caches.delete(key))
-  )).catch(() => {}).then(() => self.clients.claim()));
-});
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  let url;
+  try {
+    url = new URL(request.url);
+  } catch {
+    return;
+  }
 
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  if (request.method !== 'GET') return;
-  const url = new URL(request.url);
-  // Cross-origin traffic, including Supabase Auth and Storage, passes through untouched.
-  // Only explicitly listed static shell files are eligible for caching.
-  if (url.origin !== self.location.origin || url.search || !SHELL_PATHS.has(url.pathname)) return;
-  event.respondWith((async () => {
-    try {
-      const response = await fetch(request);
-      if (response.ok && response.type === 'basic') {
-        try {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(request, response.clone());
-        } catch {
-          // A full or unavailable cache must not prevent the network response.
-        }
-      }
-      return response;
-    } catch {
-      const cached = await caches.match(request, { cacheName: CACHE_NAME });
-      return cached || Response.error();
-    }
-  })());
+  if (shouldBypass(url, request)) return;
+
+  // Network-first for HTML navigations with cached offline fallback
+  if (request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html')) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() =>
+          caches.match(request, { cacheName: CACHE_NAME }).then((hit) => hit || caches.match('/index.html', { cacheName: CACHE_NAME }))
+        )
+    );
+    return;
+  }
+
+  // Cache-first with background refresh for same-origin static assets
+  event.respondWith(
+    caches.match(request, { cacheName: CACHE_NAME }).then((cached) => {
+      const networkFetch = fetch(request)
+        .then((response) => {
+          if (response && response.ok && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => cached || Response.error());
+      return cached || networkFetch;
+    })
+  );
 });
