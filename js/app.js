@@ -345,9 +345,12 @@
     const logoSrc = safeMediaSrc(data.images?.logo);
     if (logoImg && logoSrc) {
       logoImg.src = logoSrc;
-      document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((lnk) => {
-        lnk.href = logoSrc;
-      });
+      const isCustomLogo = !/(^|\/)images\/logo\.png$/i.test(logoSrc);
+      if (isCustomLogo) {
+        document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((lnk) => {
+          lnk.href = logoSrc;
+        });
+      }
     }
     const roadImg = document.getElementById("roadBoardImg");
     const busImg = document.getElementById("busStandImg");
