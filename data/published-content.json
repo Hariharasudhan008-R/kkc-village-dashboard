@@ -127,7 +127,7 @@
       "busStandDesc": "Located at the Karuppukurichi main road entrance. All daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands.",
       "poovalurBusStandDesc": "Located at Poovalur near Karuppukurichi. Daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands."
     },
-    "savedAt": "2026-12-27T17:15:09.824Z",
+    "savedAt": "2026-12-27T17:17:45.003Z",
     "controls": {
       "cardStyle": "glass",
       "fontScale": "normal",
@@ -146,13 +146,13 @@
       "defaultTheme": "liquid-glass",
       "festivalMode": "newyear",
       "hoverPopMode": "smooth",
-      "festivalTitle": "HAPPY NEW YEAR 2027!",
+      "festivalTitle": "ADVANCE HAPPY NEW YEAR 2027!",
       "showLiveClock": true,
       "hiddenSections": [],
       "maintenanceMsg": "",
       "showLiquidOrbs": true,
       "enableParticles": true,
-      "festivalMessage": "Wishing Karuppukurichi a bright, healthy, and prosperous 2027!🎉🎊",
+      "festivalMessage": "Wishing you a bright, joyful, and successful year ahead!🎉🎉🎊",
       "motionIntensity": "vivid",
       "showNextBusCard": true,
       "showQuickAccess": true,
@@ -164,7 +164,7 @@
       "enableCopyProtect": true,
       "showFeedbackRating": true,
       "showLanguagePicker": true,
-      "festivalEffectStyle": "effect-1",
+      "festivalEffectStyle": "effect-2",
       "showDirectFeedbackLink": true
     },
     "location": {
@@ -369,5 +369,5 @@
     "videoStyleOverrides": {},
     "poovalurBusStandNote": "Located at Poovalur near Karuppukurichi. Daily town and mofussil buses stop here."
   },
-  "updated_at": "2026-12-27T17:15:11.368887+00:00"
+  "updated_at": "2026-12-27T17:17:47.00329+00:00"
 }
