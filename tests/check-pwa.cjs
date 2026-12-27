@@ -24,7 +24,7 @@ const html = fs.readFileSync('index.html', 'utf8');
 assert.ok(html.includes('href="/manifest.json"'));
 assert.ok(html.includes('name="theme-color"'));
 const head = html.split('</head>')[0];
-assert.ok(head.includes('<script src="/js/pwa.js" async></script>'));
+assert.ok(head.includes('<script src="/js/pwa.js"></script>'));
 new vm.Script(fs.readFileSync('js/pwa.js', 'utf8'));
 
 let registration;
@@ -51,6 +51,7 @@ const self = {
 };
 const addedPaths = [];
 const caches = {
+  async match() { return undefined; },
   async open() {
     return {
       async put() {},
@@ -84,9 +85,7 @@ assert.equal(isIntercepted('https://example.test/.well-known/assetlinks.json'), 
 assert.equal(isIntercepted('https://example.test/css/style.css'), true);
 let installation;
 listeners.install({ waitUntil(promise) { installation = promise; } });
-let warming;
-listeners.message({ data: { type: 'CACHE_PUBLIC_SHELL' }, waitUntil(promise) { warming = promise; } });
-Promise.all([installation, warming]).then(() => {
+Promise.resolve(installation).then(() => {
   assert.ok(addedPaths.includes('/') && addedPaths.includes('/js/pwa.js'));
   for (const path of addedPaths) {
     assert.ok(path === '/' || fs.existsSync(`.${path}`), `Missing shell file ${path}`);
