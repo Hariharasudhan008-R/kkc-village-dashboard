@@ -293,7 +293,7 @@
     const verBadgeEl = document.getElementById("liveAppVersionBadge");
     if (verBadgeEl) {
       const metaVer = document.querySelector('meta[name="app-version"]')?.getAttribute("content") || "";
-      const liveVer = String(data.appVersion || metaVer || "4.1.0").trim().replace(/^v/i, "");
+      const liveVer = String(data.appVersion || metaVer || "4.2.0").trim().replace(/^v/i, "");
       if (liveVer) {
         verBadgeEl.textContent = `v${liveVer}`;
         verBadgeEl.title = `Karuppukurichi Village Dashboard v${liveVer}`;
@@ -1942,7 +1942,7 @@
       }
     }
 
-    // 4. Security Policy, GPL-3.0 License & Terms (both Home Screen & dedicated tab, v4.1.0)
+    // 4. Security Policy, GPL-3.0 License & Terms (both Home Screen & dedicated tab, v4.2.0)
     const secWrap = document.getElementById("homeSecurityPolicyWrap");
     const homeSecWrap = document.getElementById("homeScreenSecurityWrap");
     const secTab = document.querySelector('.nav-tab[data-section="security-policy"]');
@@ -1956,8 +1956,8 @@
         secWrap.hidden = false;
         if (homeSecWrap) homeSecWrap.hidden = false;
         if (secTab && !hiddenSet.has("security-policy")) secTab.hidden = false;
-        const supVer = sp.supportedVersion || "4.1.x";
-        const unsupVer = sp.unsupportedVersion || "< 4.1.0";
+        const supVer = sp.supportedVersion || "4.2.x";
+        const unsupVer = sp.unsupportedVersion || "< 4.2.0";
         const badgeEl = document.getElementById("secPolicyBadge");
         const homeBadgeEl = document.getElementById("homeSecBadge");
         const supCell = document.getElementById("secSupportedVerCell");

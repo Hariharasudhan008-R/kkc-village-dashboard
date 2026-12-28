@@ -64,6 +64,14 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
 
 ---
 
+## What's New in `v4.2.0` (2026-12-28)
+
+1. **📱 Android APK & PWABuilder PWA Release:** Added full Progressive Web App support (`manifest.json`, offline-capable `sw.js` bypassing Supabase Auth/Storage, crisp `192×192` & `512×512` icons, **`.well-known/assetlinks.json`** TWA verification), **Download / Install App** modal with direct **`KKC.Village.apk`** GitHub Release link, and Android install tip.
+2. **⚡ Live Seconds IST Clock, Mobile Auto-Detect & PageSpeed Fixes:** Optimized hero/logo images (`~96%` smaller), auto-detected Mobile vs Desktop/Windows performance mode, added live ticking `hh:mm:ss AM/PM IST` clock + exact seconds bus countdown, Google-spec `48/96/192` favicons + JSON-LD Site Name, live header version pill, and Vercel Mumbai (`bom1`) region with Web Analytics & Speed Insights.
+3. **Full Version & Database Sync (`v4.2.0`):** Updated `appVersion` and `securityPolicy` (`4.2.x` / `< 4.2.0`) across `index.html`, `admin.html`, `SECURITY.md`, `TERMS.md`, `package.json`, `data/`, `README.md`, `tests/check-pages.cjs`, live Supabase, GitHub Release `v4.2.0`, and Vercel Production.
+
+---
+
 ## What's New in `v4.1.0` (2026-12-26)
 
 1. **🛡️ Security Policy on Both Home Screen & Dedicated Tab:** Added a compact Liquid Glass Security Policy, Supported Versions (`4.1.x` Yes / `< 4.1.0` No), and GPL-3.0 License card right on the **Home Screen** with a **`View Full Policy & Terms →`** button jumping straight to the full **`Security Policy`** tab.
@@ -111,6 +119,7 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
 
 | Version | Date | Summary of Changes |
 | --- | --- | --- |
+| **`v4.2.0`** | **2026-12-28** | Released **Android APK (`KKC.Village.apk`) & PWA** (`manifest.json`, offline `sw.js`, `assetlinks.json`), **~96% smaller images**, **auto-detected mobile performance mode**, **live seconds IST clock & bus countdown**, Google-spec favicons & JSON-LD, live header version pill, and synced `4.2.0` / `4.2.x` across GitHub, Supabase & Vercel (`bom1`). |
 | **`v4.1.0`** | **2026-12-26** | Added Security Policy & GPL-3.0 License card to the **Home Screen** alongside the dedicated **`Security Policy`** tab (`4.1.x` Yes / `< 4.1.0` No) and synced across GitHub, Supabase & Vercel. |
 | **`v4.0.0`** | **2026-12-26** | Fixed Admin rapid-edit save/sync lag (non-blocking debounced GitHub sync + parallel blob/SHA uploads + resilient session refresh) and upgraded Security Policy supported versions to **`4.0.x`** (`< 4.0.0` unsupported). |
 | **`v2.10.0`** | **2026-12-26** | Added dedicated **`Security Policy`** dashboard tab (`2.10.x` Yes / `< 2.10.0` No) containing **GNU GPL v3.0 License** details & custom **Terms & Conditions** (`TERMS.md`), editable in Admin Studio Section 22, and synced across GitHub, Supabase & Vercel. |

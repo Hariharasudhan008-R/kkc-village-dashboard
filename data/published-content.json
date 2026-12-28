@@ -197,7 +197,7 @@
         "phone": ""
       }
     ],
-    "appVersion": "4.1.0",
+    "appVersion": "4.2.0",
     "highlights": [
       {
         "desc": "Green highway board marks the entrance to Karuppukurichi along the main road.",
@@ -349,8 +349,8 @@
       "advisoryUrl": "https://github.com/Hariharasudhan008-R/kkc-village-dashboard/security/advisories/new",
       "planTimeline": "Within 5 business days",
       "termsSummary": "By using Karuppukurichi Village Dashboard, you agree to these community terms:",
-      "supportedVersion": "4.1.x",
-      "unsupportedVersion": "< 4.1.0"
+      "supportedVersion": "4.2.x",
+      "unsupportedVersion": "< 4.2.0"
     },
     "weatherAdvisory": {
       "lat": 10.0668053,

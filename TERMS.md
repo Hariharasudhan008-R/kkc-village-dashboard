@@ -1,7 +1,7 @@
 # Terms & Conditions — Karuppukurichi Village Dashboard
 
-**Effective Version:** `v4.1.0`  
-**Last Updated:** `2026-12-26`  
+**Effective Version:** `v4.2.0`  
+**Last Updated:** `2026-12-28`  
 **License:** GNU General Public License v3.0 (`GPL-3.0`)
 
 By accessing or using **Karuppukurichi Village Dashboard** (https://kkc-village-dashboard-loard.vercel.app), you agree to the following community terms and conditions.
