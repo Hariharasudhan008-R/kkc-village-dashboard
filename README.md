@@ -7,9 +7,12 @@ A fast, mobile-first digital community portal for **Karuppukurichi** village (Po
 - **Security Policy:** [`SECURITY.md`](SECURITY.md)
 - **Terms & Conditions:** [`TERMS.md`](TERMS.md)
 - **Live Website:** [kkc-village-dashboard-loard.vercel.app](https://kkc-village-dashboard-loard.vercel.app)
+- **📱 Download Android APK (v4.2.0):** [KKC.Village.apk (5.3 MB)](https://github.com/Hariharasudhan008-R/kkc-village-dashboard/releases/download/v4.2.0/KKC.Village.apk)
 - **Direct Feedback Form:** [kkc-village-dashboard-loard.vercel.app/#feedback](https://kkc-village-dashboard-loard.vercel.app/#feedback)
 - **Admin Studio:** [kkc-village-dashboard-loard.vercel.app/admin.html](https://kkc-village-dashboard-loard.vercel.app/admin.html)
 - **GitHub Repository:** [Hariharasudhan008-R/kkc-village-dashboard](https://github.com/Hariharasudhan008-R/kkc-village-dashboard)
+
+> **Android APK Install Tip:** After downloading [`KKC.Village.apk`](https://github.com/Hariharasudhan008-R/kkc-village-dashboard/releases/download/v4.2.0/KKC.Village.apk), if Chrome shows a warning, tap **Download anyway**, open the file, and allow **Install unknown apps** to install. You can also install directly from Chrome using the **Download / Install App** button on the website!
 
 ---
 
