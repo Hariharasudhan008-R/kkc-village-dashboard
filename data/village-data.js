@@ -126,7 +126,7 @@ window.VILLAGE_DATA = {
     "busStandDesc": "Located at the Karuppukurichi main road entrance. All daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands.",
     "poovalurBusStandDesc": "Located at Poovalur near Karuppukurichi. Daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands."
   },
-  "savedAt": "2026-12-27T17:19:22.529Z",
+  "savedAt": "2026-12-28T11:16:14.389Z",
   "controls": {
     "cardStyle": "naruto-chakra",
     "fontScale": "normal",
@@ -143,7 +143,7 @@ window.VILLAGE_DATA = {
     "defaultLang": "en",
     "densityMode": "comfortable",
     "defaultTheme": "liquid-glass",
-    "festivalMode": "newyear",
+    "festivalMode": "auto",
     "hoverPopMode": "smooth",
     "festivalTitle": "ADVANCE HAPPY NEW YEAR 2027!",
     "showLiveClock": true,
@@ -163,7 +163,7 @@ window.VILLAGE_DATA = {
     "enableCopyProtect": true,
     "showFeedbackRating": true,
     "showLanguagePicker": true,
-    "festivalEffectStyle": "effect-3",
+    "festivalEffectStyle": "effect-2",
     "showDirectFeedbackLink": true
   },
   "location": {
@@ -223,7 +223,7 @@ window.VILLAGE_DATA = {
     "feedbackLinkUrl": "",
     "feedbackLinkLabel": "Open Feedback Link"
   },
-  "lastUpdated": "2026-12-27",
+  "lastUpdated": "2026-12-28",
   "quickNotice": "",
   "talukOffice": {
     "name": "Avudaiyarkovil Taluk / VAO",
