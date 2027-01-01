@@ -127,7 +127,7 @@
       "busStandDesc": "Located at the Karuppukurichi main road entrance. All daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands.",
       "poovalurBusStandDesc": "Located at Poovalur near Karuppukurichi. Daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands."
     },
-    "savedAt": "2026-12-30T05:01:09.951Z",
+    "savedAt": "2027-01-01T12:39:55.086Z",
     "controls": {
       "cardStyle": "naruto-chakra",
       "fontScale": "normal",
@@ -224,7 +224,7 @@
       "feedbackLinkUrl": "",
       "feedbackLinkLabel": "Open Feedback Link"
     },
-    "lastUpdated": "2026-12-30",
+    "lastUpdated": "2027-01-01",
     "quickNotice": "",
     "talukOffice": {
       "name": "Avudaiyarkovil Taluk / VAO",
@@ -238,7 +238,33 @@
     "announcement": "Daily bus timings, drinking water supply schedules, post office details, and village updates — all in one place.",
     "busStandNote": "Located right at the Karuppukurichi main road entrance. Daily town and mofussil buses stop here.",
     "contactPhone": "",
-    "stylePresets": [],
+    "stylePresets": [
+      {
+        "id": "preset-1798807195079-wacq",
+        "name": "Preset 1",
+        "settings": {
+          "cardStyle": "naruto-chakra",
+          "fontScale": "normal",
+          "layoutMode": "horizontal",
+          "motionMode": "naruto-rasengan",
+          "showBgGrid": true,
+          "videoStyle": "jjk-sukuna",
+          "accentColor": "#22f3e8",
+          "animeEffect": "naruto-chakra",
+          "cornerStyle": "pill",
+          "densityMode": "comfortable",
+          "defaultTheme": "liquid-glass",
+          "festivalMode": "auto",
+          "hoverPopMode": "smooth",
+          "showLiquidOrbs": true,
+          "enableParticles": true,
+          "motionIntensity": "vivid",
+          "enableVideoStyle": true,
+          "festivalEffectStyle": "effect-2"
+        },
+        "createdAt": "2027-01-01T12:39:55.079Z"
+      }
+    ],
     "villageLinks": [],
     "communityPoll": {
       "note": "Your selection is saved privately on this device.",
@@ -369,5 +395,5 @@
     "videoStyleOverrides": {},
     "poovalurBusStandNote": "Located at Poovalur near Karuppukurichi. Daily town and mofussil buses stop here."
   },
-  "updated_at": "2026-12-30T05:01:10.725268+00:00"
+  "updated_at": "2027-01-01T12:39:55.818078+00:00"
 }
