@@ -126,7 +126,7 @@ window.VILLAGE_DATA = {
     "busStandDesc": "Located at the Karuppukurichi main road entrance. All daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands.",
     "poovalurBusStandDesc": "Located at Poovalur near Karuppukurichi. Daily private and government buses stop here.\nNote: \nBus timings may vary by 5 to 10 minutes.\nAll morning (AM) bus timings will be updated at the Karuppukurichi Bus Stand.\nAll evening (PM) bus timings will be updated at the Poovalur Bus Stand.\nHowever, buses operating during both morning and evening schedules will stop at both bus stands."
   },
-  "savedAt": "2027-01-01T12:41:00.918Z",
+  "savedAt": "2027-01-02T08:02:33.824Z",
   "controls": {
     "cardStyle": "naruto-chakra",
     "fontScale": "normal",
@@ -143,7 +143,7 @@ window.VILLAGE_DATA = {
     "defaultLang": "en",
     "densityMode": "comfortable",
     "defaultTheme": "liquid-glass",
-    "festivalMode": "auto",
+    "festivalMode": "off",
     "hoverPopMode": "smooth",
     "festivalTitle": "",
     "showLiveClock": true,
@@ -223,7 +223,7 @@ window.VILLAGE_DATA = {
     "feedbackLinkUrl": "",
     "feedbackLinkLabel": "Open Feedback Link"
   },
-  "lastUpdated": "2027-01-01",
+  "lastUpdated": "2027-01-02",
   "quickNotice": "",
   "talukOffice": {
     "name": "Avudaiyarkovil Taluk / VAO",
